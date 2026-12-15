@@ -108,10 +108,6 @@ function normalizeEventCategory(rawCategory) {
   return String(rawCategory || "evenement").trim().toLowerCase();
 }
 
-function normalizeSessionType(rawType) {
-  return String(rawType || "seance").trim().toLowerCase();
-}
-
 function normalizePlayerStatus(rawStatus) {
   return String(rawStatus || "disponible").trim().toLowerCase();
 }
@@ -138,7 +134,6 @@ function getFilterState() {
   const sortEventMinEl = document.getElementById("sort-event-minute");
   const eventZoneEl = document.getElementById("filter-event-zone");
   const eventCatEl = document.getElementById("filter-event-category");
-  const sessionTypeEl = document.getElementById("filter-session-type");
   const sevEl = document.getElementById("filter-severity");
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
@@ -153,7 +148,6 @@ function getFilterState() {
     sortEventMinute: (sortEventMinEl && sortEventMinEl.value ? sortEventMinEl.value : "default").trim().toLowerCase(),
     eventZone: (eventZoneEl && eventZoneEl.value ? eventZoneEl.value : "ALL").trim().toLowerCase(),
     eventCategory: (eventCatEl && eventCatEl.value ? eventCatEl.value : "ALL").trim().toLowerCase(),
-    sessionType: (sessionTypeEl && sessionTypeEl.value ? sessionTypeEl.value : "ALL").trim().toLowerCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
     recruitmentNeeded: (recEl && recEl.value ? recEl.value : "all").trim().toLowerCase(),
     query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase(),
@@ -171,7 +165,6 @@ function resetFilters() {
   const sortEventMinEl = document.getElementById("sort-event-minute");
   const eventZoneEl = document.getElementById("filter-event-zone");
   const eventCatEl = document.getElementById("filter-event-category");
-  const sessionTypeEl = document.getElementById("filter-session-type");
   const sevEl = document.getElementById("filter-severity");
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
@@ -185,7 +178,6 @@ function resetFilters() {
   if (sortEventMinEl) sortEventMinEl.value = "default";
   if (eventZoneEl) eventZoneEl.value = "ALL";
   if (eventCatEl) eventCatEl.value = "ALL";
-  if (sessionTypeEl) sessionTypeEl.value = "ALL";
   if (sevEl) sevEl.value = "ALL";
   if (recEl) recEl.value = "all";
   if (qEl) qEl.value = "";
@@ -300,33 +292,6 @@ function renderCards(containerId, items, cardBuilder) {
   for (const item of bounded) {
     container.appendChild(cardBuilder(item));
   }
-}
-
-function buildSessionCard(s) {
-  const typeNorm = normalizeSessionType(s && s.session_type);
-  const typeVariant = typeNorm === "match" ? "warn" : typeNorm === "entrainement" ? "pos" : "neutral";
-  const card = document.createElement("article");
-  card.className = "item-card";
-
-  const head = document.createElement("div");
-  head.className = "item-head";
-  const title = document.createElement("strong");
-  title.className = "item-title";
-  title.textContent = `${s.date_iso || "Date N/A"} · ${s.opponent_or_focus || s.session_id || "Séance"}`;
-  head.appendChild(title);
-
-  const badges = document.createElement("div");
-  badges.className = "item-badges";
-  badges.appendChild(createBadge(`Type : ${typeNorm}`, typeVariant));
-  badges.appendChild(createBadge(s.has_video ? "Vidéo : oui" : "Vidéo : non", s.has_video ? "ok" : "neutral"));
-  head.appendChild(badges);
-  card.appendChild(head);
-
-  const meta = document.createElement("div");
-  meta.className = "item-meta";
-  meta.textContent = `Source : ${s.source_type || "N/A"} · Fiabilité : ${s.confidence_weight ?? "-"}`;
-  card.appendChild(meta);
-  return card;
 }
 
 function buildPlayerCard(p) {
@@ -518,13 +483,6 @@ function rerenderCurrentPayload() {
     : [];
   const allCandidates = Array.isArray(data.candidates) ? data.candidates : [];
 
-  const filteredSessions = allSessions.filter((s) => {
-    const typeNorm = normalizeSessionType(s && s.session_type);
-    const typeOk = filters.sessionType === "all" || typeNorm === filters.sessionType;
-    const label = `${s.session_id || ""} ${typeNorm} ${s.date_iso || ""} ${s.opponent_or_focus || ""} ${s.source_type || ""}`;
-    return typeOk && matchesQuery(label, filters.query);
-  });
-
   const baseFilteredPlayers = allPlayers.filter((p) => {
     const posOk = filters.position === "ALL" || String(p.primary_position || "").toUpperCase().includes(filters.position);
     const normStatus = normalizePlayerStatus(p.status);
@@ -588,7 +546,7 @@ function rerenderCurrentPayload() {
   setText("meta-club", data.club_id || "default_club");
   setText("meta-source", currentSourceLabel || "payload");
   setText("kpi-players", displayedPlayers.length);
-  setText("kpi-sessions", filteredSessions.length);
+  setText("kpi-sessions", allSessions.length);
   setText("kpi-events", filteredEvents.length);
   setText("kpi-gaps", displayedGapsCount);
   setText("kpi-candidates", filteredCandidates.length);
@@ -600,7 +558,6 @@ function rerenderCurrentPayload() {
       : "Aucune surcharge détectée sur la sélection."
   );
 
-  renderCards("list-sessions", filteredSessions, buildSessionCard);
   renderCards("list-players", displayedPlayers, buildPlayerCard);
   renderCards("list-gaps", filteredGaps, buildGapCard);
   renderCards("list-events", filteredEvents, buildEventCard);
@@ -732,7 +689,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "filter-event-zone", "filter-event-category", "filter-session-type", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "filter-event-zone", "filter-event-category", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
