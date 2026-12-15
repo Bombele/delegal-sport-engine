@@ -100,6 +100,10 @@ function matchMinuteRank(rawMinute) {
   return Math.max(0, Math.min(130, num));
 }
 
+function normalizeZoneTag(rawZone) {
+  return String(rawZone || "n/a").trim().toLowerCase();
+}
+
 function normalizePlayerStatus(rawStatus) {
   return String(rawStatus || "disponible").trim().toLowerCase();
 }
@@ -124,6 +128,7 @@ function getFilterState() {
   const sortFitEl = document.getElementById("sort-fit");
   const sortSevEl = document.getElementById("sort-severity");
   const sortEventMinEl = document.getElementById("sort-event-minute");
+  const eventZoneEl = document.getElementById("filter-event-zone");
   const sevEl = document.getElementById("filter-severity");
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
@@ -136,6 +141,7 @@ function getFilterState() {
     sortFit: (sortFitEl && sortFitEl.value ? sortFitEl.value : "default").trim().toLowerCase(),
     sortSeverity: (sortSevEl && sortSevEl.value ? sortSevEl.value : "default").trim().toLowerCase(),
     sortEventMinute: (sortEventMinEl && sortEventMinEl.value ? sortEventMinEl.value : "default").trim().toLowerCase(),
+    eventZone: (eventZoneEl && eventZoneEl.value ? eventZoneEl.value : "ALL").trim().toLowerCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
     recruitmentNeeded: (recEl && recEl.value ? recEl.value : "all").trim().toLowerCase(),
     query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase(),
@@ -151,6 +157,7 @@ function resetFilters() {
   const sortFitEl = document.getElementById("sort-fit");
   const sortSevEl = document.getElementById("sort-severity");
   const sortEventMinEl = document.getElementById("sort-event-minute");
+  const eventZoneEl = document.getElementById("filter-event-zone");
   const sevEl = document.getElementById("filter-severity");
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
@@ -162,6 +169,7 @@ function resetFilters() {
   if (sortFitEl) sortFitEl.value = "default";
   if (sortSevEl) sortSevEl.value = "default";
   if (sortEventMinEl) sortEventMinEl.value = "default";
+  if (eventZoneEl) eventZoneEl.value = "ALL";
   if (sevEl) sevEl.value = "ALL";
   if (recEl) recEl.value = "all";
   if (qEl) qEl.value = "";
@@ -374,7 +382,7 @@ function buildEventCard(e) {
 
   const badges = document.createElement("div");
   badges.className = "item-badges";
-  badges.appendChild(createBadge(`Zone : ${e.zone_tag || "n/a"}`, "pos"));
+  badges.appendChild(createBadge(`Zone : ${normalizeZoneTag(e.zone_tag)}`, "pos"));
   badges.appendChild(createBadge(`Fiabilité : ${e.confidence_weight ?? "-"}`, "neutral"));
   head.appendChild(badges);
   card.appendChild(head);
@@ -503,8 +511,10 @@ function rerenderCurrentPayload() {
   const filteredGaps = sortGapsBySeverity(baseFilteredGaps, filters.sortSeverity);
 
   const baseFilteredEvents = allEvents.filter((e) => {
-    const label = `${e.match_minute || ""} ${e.category || ""} ${e.zone_tag || ""}`;
-    return matchesQuery(label, filters.query);
+    const zoneNorm = normalizeZoneTag(e && e.zone_tag);
+    const zoneOk = filters.eventZone === "all" || zoneNorm === filters.eventZone;
+    const label = `${e.match_minute || ""} ${e.category || ""} ${zoneNorm}`;
+    return zoneOk && matchesQuery(label, filters.query);
   });
 
   const filteredEvents = sortEventsByMinute(baseFilteredEvents, filters.sortEventMinute);
@@ -667,7 +677,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "filter-event-zone", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
