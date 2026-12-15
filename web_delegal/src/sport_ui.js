@@ -102,6 +102,7 @@ function getFilterState() {
   const posEl = document.getElementById("filter-position");
   const statusEl = document.getElementById("filter-status");
   const sortEl = document.getElementById("sort-workload");
+  const sortFitEl = document.getElementById("sort-fit");
   const sevEl = document.getElementById("filter-severity");
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
@@ -109,6 +110,7 @@ function getFilterState() {
     position: (posEl && posEl.value ? posEl.value : "ALL").trim().toUpperCase(),
     status: (statusEl && statusEl.value ? statusEl.value : "all").trim().toLowerCase(),
     sortWorkload: (sortEl && sortEl.value ? sortEl.value : "default").trim().toLowerCase(),
+    sortFit: (sortFitEl && sortFitEl.value ? sortFitEl.value : "default").trim().toLowerCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
     query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase(),
     alertsOnly: Boolean(alertsOnlyEl && alertsOnlyEl.checked)
@@ -119,17 +121,19 @@ function resetFilters() {
   const posEl = document.getElementById("filter-position");
   const statusEl = document.getElementById("filter-status");
   const sortEl = document.getElementById("sort-workload");
+  const sortFitEl = document.getElementById("sort-fit");
   const sevEl = document.getElementById("filter-severity");
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
   if (posEl) posEl.value = "ALL";
   if (statusEl) statusEl.value = "all";
   if (sortEl) sortEl.value = "default";
+  if (sortFitEl) sortFitEl.value = "default";
   if (sevEl) sevEl.value = "ALL";
   if (qEl) qEl.value = "";
   if (alertsOnlyEl) alertsOnlyEl.checked = false;
   rerenderCurrentPayload();
-  setText("action-feedback", "Filtres et tri réinitialisés.");
+  setText("action-feedback", "Filtres et tris réinitialisés.");
 }
 
 function matchesQuery(text, query) {
@@ -159,6 +163,16 @@ function sortPlayersByWorkload(players, sortMode) {
     copy.sort((a, b) => clampScore100(b.workload_index) - clampScore100(a.workload_index));
   } else if (sortMode === "asc") {
     copy.sort((a, b) => clampScore100(a.workload_index) - clampScore100(b.workload_index));
+  }
+  return copy;
+}
+
+function sortCandidatesByFit(candidates, sortMode) {
+  const copy = Array.isArray(candidates) ? [...candidates] : [];
+  if (sortMode === "desc") {
+    copy.sort((a, b) => clampScore100(b.fit_score) - clampScore100(a.fit_score));
+  } else if (sortMode === "asc") {
+    copy.sort((a, b) => clampScore100(a.fit_score) - clampScore100(b.fit_score));
   }
   return copy;
 }
@@ -432,11 +446,13 @@ function rerenderCurrentPayload() {
     return matchesQuery(label, filters.query);
   });
 
-  const filteredCandidates = allCandidates.filter((c) => {
+  const baseFilteredCandidates = allCandidates.filter((c) => {
     const posOk = filters.position === "ALL" || String(c.position || "").toUpperCase().includes(filters.position);
     const label = `${c.full_name || ""} ${c.position || ""} ${c.current_club_or_level || ""} ${c.status || ""}`;
     return posOk && matchesQuery(label, filters.query);
   });
+
+  const filteredCandidates = sortCandidatesByFit(baseFilteredCandidates, filters.sortFit);
 
   const displayedGapsCount = Math.min(filteredGaps.length, MAX_RENDERED_ITEMS);
 
@@ -586,7 +602,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-status", "sort-workload", "filter-severity", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-position", "filter-status", "sort-workload", "sort-fit", "filter-severity", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
