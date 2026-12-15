@@ -100,12 +100,30 @@ function matchMinuteRank(rawMinute) {
   return Math.max(0, Math.min(130, num));
 }
 
+function sessionDateRank(rawDateIso) {
+  const str = String(rawDateIso || "").trim();
+  if (!str) return 0;
+  const parsed = Date.parse(str);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function normalizeHasVideo(rawHasVideo) {
+  if (typeof rawHasVideo === "boolean") return rawHasVideo;
+  if (typeof rawHasVideo === "number") return rawHasVideo !== 0;
+  const norm = String(rawHasVideo || "").trim().toLowerCase();
+  return norm === "true" || norm === "1" || norm === "yes" || norm === "oui";
+}
+
 function normalizeZoneTag(rawZone) {
   return String(rawZone || "n/a").trim().toLowerCase();
 }
 
 function normalizeEventCategory(rawCategory) {
   return String(rawCategory || "evenement").trim().toLowerCase();
+}
+
+function normalizeSessionType(rawType) {
+  return String(rawType || "seance").trim().toLowerCase();
 }
 
 function normalizePlayerStatus(rawStatus) {
@@ -132,8 +150,11 @@ function getFilterState() {
   const sortFitEl = document.getElementById("sort-fit");
   const sortSevEl = document.getElementById("sort-severity");
   const sortEventMinEl = document.getElementById("sort-event-minute");
+  const sortSessionDateEl = document.getElementById("sort-session-date");
   const eventZoneEl = document.getElementById("filter-event-zone");
   const eventCatEl = document.getElementById("filter-event-category");
+  const sessionTypeEl = document.getElementById("filter-session-type");
+  const sessionVideoEl = document.getElementById("filter-session-has-video");
   const sevEl = document.getElementById("filter-severity");
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
@@ -146,8 +167,11 @@ function getFilterState() {
     sortFit: (sortFitEl && sortFitEl.value ? sortFitEl.value : "default").trim().toLowerCase(),
     sortSeverity: (sortSevEl && sortSevEl.value ? sortSevEl.value : "default").trim().toLowerCase(),
     sortEventMinute: (sortEventMinEl && sortEventMinEl.value ? sortEventMinEl.value : "default").trim().toLowerCase(),
+    sortSessionDate: (sortSessionDateEl && sortSessionDateEl.value ? sortSessionDateEl.value : "default").trim().toLowerCase(),
     eventZone: (eventZoneEl && eventZoneEl.value ? eventZoneEl.value : "ALL").trim().toLowerCase(),
     eventCategory: (eventCatEl && eventCatEl.value ? eventCatEl.value : "ALL").trim().toLowerCase(),
+    sessionType: (sessionTypeEl && sessionTypeEl.value ? sessionTypeEl.value : "ALL").trim().toLowerCase(),
+    sessionHasVideo: (sessionVideoEl && sessionVideoEl.value ? sessionVideoEl.value : "all").trim().toLowerCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
     recruitmentNeeded: (recEl && recEl.value ? recEl.value : "all").trim().toLowerCase(),
     query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase(),
@@ -163,8 +187,11 @@ function resetFilters() {
   const sortFitEl = document.getElementById("sort-fit");
   const sortSevEl = document.getElementById("sort-severity");
   const sortEventMinEl = document.getElementById("sort-event-minute");
+  const sortSessionDateEl = document.getElementById("sort-session-date");
   const eventZoneEl = document.getElementById("filter-event-zone");
   const eventCatEl = document.getElementById("filter-event-category");
+  const sessionTypeEl = document.getElementById("filter-session-type");
+  const sessionVideoEl = document.getElementById("filter-session-has-video");
   const sevEl = document.getElementById("filter-severity");
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
@@ -176,8 +203,11 @@ function resetFilters() {
   if (sortFitEl) sortFitEl.value = "default";
   if (sortSevEl) sortSevEl.value = "default";
   if (sortEventMinEl) sortEventMinEl.value = "default";
+  if (sortSessionDateEl) sortSessionDateEl.value = "default";
   if (eventZoneEl) eventZoneEl.value = "ALL";
   if (eventCatEl) eventCatEl.value = "ALL";
+  if (sessionTypeEl) sessionTypeEl.value = "ALL";
+  if (sessionVideoEl) sessionVideoEl.value = "all";
   if (sevEl) sevEl.value = "ALL";
   if (recEl) recEl.value = "all";
   if (qEl) qEl.value = "";
@@ -247,6 +277,16 @@ function sortEventsByMinute(events, sortMode) {
   return copy;
 }
 
+function sortSessionsByDate(sessions, sortMode) {
+  const copy = Array.isArray(sessions) ? [...sessions] : [];
+  if (sortMode === "desc") {
+    copy.sort((a, b) => sessionDateRank(b && b.date_iso) - sessionDateRank(a && a.date_iso));
+  } else if (sortMode === "asc") {
+    copy.sort((a, b) => sessionDateRank(a && a.date_iso) - sessionDateRank(b && b.date_iso));
+  }
+  return copy;
+}
+
 function normalizeGapItem(rawGap, idx) {
   const g = rawGap && typeof rawGap === "object" ? rawGap : {};
   const gapId = String(g.gap_id || g.id || `g_${idx + 1}`).trim();
@@ -292,6 +332,34 @@ function renderCards(containerId, items, cardBuilder) {
   for (const item of bounded) {
     container.appendChild(cardBuilder(item));
   }
+}
+
+function buildSessionCard(s) {
+  const typeNorm = normalizeSessionType(s && s.session_type);
+  const typeVariant = typeNorm === "match" ? "warn" : typeNorm === "entrainement" ? "pos" : "neutral";
+  const hasVideo = normalizeHasVideo(s && s.has_video);
+  const card = document.createElement("article");
+  card.className = "item-card";
+
+  const head = document.createElement("div");
+  head.className = "item-head";
+  const title = document.createElement("strong");
+  title.className = "item-title";
+  title.textContent = `${s.date_iso || "Date N/A"} · ${s.opponent_or_focus || s.session_id || "Séance"}`;
+  head.appendChild(title);
+
+  const badges = document.createElement("div");
+  badges.className = "item-badges";
+  badges.appendChild(createBadge(`Type : ${typeNorm}`, typeVariant));
+  badges.appendChild(createBadge(hasVideo ? "Vidéo : oui" : "Vidéo : non", hasVideo ? "ok" : "neutral"));
+  head.appendChild(badges);
+  card.appendChild(head);
+
+  const meta = document.createElement("div");
+  meta.className = "item-meta";
+  meta.textContent = `Source : ${s.source_type || "N/A"} · Fiabilité : ${s.confidence_weight ?? "-"}`;
+  card.appendChild(meta);
+  return card;
 }
 
 function buildPlayerCard(p) {
@@ -483,6 +551,20 @@ function rerenderCurrentPayload() {
     : [];
   const allCandidates = Array.isArray(data.candidates) ? data.candidates : [];
 
+  const baseFilteredSessions = allSessions.filter((s) => {
+    const typeNorm = normalizeSessionType(s && s.session_type);
+    const typeOk = filters.sessionType === "all" || typeNorm === filters.sessionType;
+    const hasVideo = normalizeHasVideo(s && s.has_video);
+    const videoOk =
+      filters.sessionHasVideo === "all" ||
+      (filters.sessionHasVideo === "true" && hasVideo) ||
+      (filters.sessionHasVideo === "false" && !hasVideo);
+    const label = `${s.session_id || ""} ${typeNorm} ${hasVideo ? "video" : "sans_video"} ${s.date_iso || ""} ${s.opponent_or_focus || ""} ${s.source_type || ""}`;
+    return typeOk && videoOk && matchesQuery(label, filters.query);
+  });
+
+  const filteredSessions = sortSessionsByDate(baseFilteredSessions, filters.sortSessionDate);
+
   const baseFilteredPlayers = allPlayers.filter((p) => {
     const posOk = filters.position === "ALL" || String(p.primary_position || "").toUpperCase().includes(filters.position);
     const normStatus = normalizePlayerStatus(p.status);
@@ -546,7 +628,7 @@ function rerenderCurrentPayload() {
   setText("meta-club", data.club_id || "default_club");
   setText("meta-source", currentSourceLabel || "payload");
   setText("kpi-players", displayedPlayers.length);
-  setText("kpi-sessions", allSessions.length);
+  setText("kpi-sessions", filteredSessions.length);
   setText("kpi-events", filteredEvents.length);
   setText("kpi-gaps", displayedGapsCount);
   setText("kpi-candidates", filteredCandidates.length);
@@ -558,6 +640,7 @@ function rerenderCurrentPayload() {
       : "Aucune surcharge détectée sur la sélection."
   );
 
+  renderCards("list-sessions", filteredSessions, buildSessionCard);
   renderCards("list-players", displayedPlayers, buildPlayerCard);
   renderCards("list-gaps", filteredGaps, buildGapCard);
   renderCards("list-events", filteredEvents, buildEventCard);
@@ -689,7 +772,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "filter-event-zone", "filter-event-category", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "sort-session-date", "filter-event-zone", "filter-event-category", "filter-session-type", "filter-session-has-video", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
