@@ -374,6 +374,82 @@ function rerenderCurrentPayload() {
   syncActionSelectors(filteredGaps, filteredCandidates);
 }
 
+function buildOperationalSummaryText() {
+  const data = currentPayload && typeof currentPayload === "object" ? currentPayload : FALLBACK_PAYLOAD;
+  const clubId = data.club_id || "default_club";
+  const players = Array.isArray(data.players) ? data.players.slice(0, MAX_RENDERED_ITEMS) : [];
+  const gaps = Array.isArray(data.gaps) ? data.gaps.slice(0, MAX_RENDERED_ITEMS) : [];
+  const candidates = Array.isArray(data.candidates) ? data.candidates.slice(0, MAX_RENDERED_ITEMS) : [];
+
+  const alertLines = [];
+  for (const p of players) {
+    const check = evaluatePlayerWorkloadAlert(p);
+    if (check.isAlert) {
+      alertLines.push(`- ${p.full_name || p.player_id} (${p.primary_position || "GEN"}) : ${check.reasons.join(", ")}`);
+    }
+  }
+
+  const targetedGaps = [];
+  for (const g of gaps) {
+    if (g.recruitment_needed) {
+      targetedGaps.push(`- [${g.gap_id || "gap"}] ${g.title || ""} (${g.target_position || "GEN"}) -> Séance: ${g.training_action || "-"}`);
+    }
+  }
+
+  const shortlisted = [];
+  for (const c of candidates) {
+    if (String(c.status || "").toLowerCase() === "retenu_essai") {
+      shortlisted.push(`- ${c.full_name || c.candidate_id} (${c.position || "GEN"}) · Fit ${c.fit_score ?? 0}/100`);
+    }
+  }
+
+  return [
+    `RÉSUMÉ OPÉRATIONNEL — ${clubId}`,
+    `Alertes charge (${alertLines.length}) :`,
+    alertLines.length > 0 ? alertLines.join("\n") : "- Aucune alerte active.",
+    `Lacunes recrutement ciblé (${targetedGaps.length}) :`,
+    targetedGaps.length > 0 ? targetedGaps.join("\n") : "- Aucune lacune marquée recrutement_needed.",
+    `Candidats retenus (${shortlisted.length}) :`,
+    shortlisted.length > 0 ? shortlisted.join("\n") : "- Aucun candidat retenu à l'essai."
+  ].join("\n");
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = Boolean(document.execCommand("copy"));
+  } catch (_e) {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function copyOperationalSummary() {
+  const summary = buildOperationalSummaryText();
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(summary);
+      setText("action-feedback", "Résumé opérationnel copié dans le presse-papiers.");
+      return;
+    } catch (_err) {
+      // Repli vers execCommand ci-dessous
+    }
+  }
+  if (fallbackCopyText(summary)) {
+    setText("action-feedback", "Résumé opérationnel copié (mode secours).");
+  } else {
+    setText("action-feedback", "Copie presse-papiers refusée par le navigateur.");
+  }
+}
+
 function exportUpdatedJson() {
   const club = String((currentPayload && currentPayload.club_id) || "pilot_club").replace(/[^a-zA-Z0-9_-]/g, "_");
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -460,6 +536,11 @@ function bindControls() {
         rerenderCurrentPayload();
       }
     });
+  }
+
+  const btnCopySummary = document.getElementById("btn-copy-summary");
+  if (btnCopySummary) {
+    btnCopySummary.addEventListener("click", copyOperationalSummary);
   }
 
   const btnExportJson = document.getElementById("btn-export-json");
