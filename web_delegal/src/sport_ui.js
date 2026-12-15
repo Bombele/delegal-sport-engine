@@ -127,6 +127,29 @@ function evaluatePlayerWorkloadAlert(player) {
   };
 }
 
+function normalizeGapItem(rawGap, idx) {
+  const g = rawGap && typeof rawGap === "object" ? rawGap : {};
+  const gapId = String(g.gap_id || g.id || `g_${idx + 1}`).trim();
+  const title = String(g.title || g.label || g.domain || `Lacune ${gapId}`).trim();
+  const severity = String(g.severity || "modere").trim().toLowerCase();
+  const targetPosition = String(g.target_position || g.position || "GEN").trim().toUpperCase();
+  const trainingAction = String(g.training_action || g.action || "Ajuster séance ciblée.").trim();
+  const evidenceCount = Number.isFinite(Number(g.evidence_count)) ? Number(g.evidence_count) : 0;
+  const confidenceScore = g.confidence_score != null && g.confidence_score !== "" ? g.confidence_score : "-";
+  const recruitmentNeeded = Boolean(g.recruitment_needed);
+  return {
+    ...g,
+    gap_id: gapId,
+    title,
+    severity,
+    target_position: targetPosition,
+    training_action: trainingAction,
+    evidence_count: evidenceCount,
+    confidence_score: confidenceScore,
+    recruitment_needed: recruitmentNeeded
+  };
+}
+
 function createBadge(text, variant) {
   const span = document.createElement("span");
   span.className = `badge badge-${variant || "neutral"}`;
@@ -187,9 +210,9 @@ function buildPlayerCard(p) {
   return card;
 }
 
-function buildGapCard(g) {
-  const sev = String(g.severity || "modere").toLowerCase();
-  const variant = sev === "critique" ? "alert" : sev === "modere" ? "warn" : "neutral";
+function buildGapCard(rawGap) {
+  const g = normalizeGapItem(rawGap, 0);
+  const variant = g.severity === "critique" ? "alert" : g.severity === "modere" ? "warn" : "neutral";
   const card = document.createElement("article");
   card.className = "item-card";
 
@@ -197,13 +220,13 @@ function buildGapCard(g) {
   head.className = "item-head";
   const title = document.createElement("strong");
   title.className = "item-title";
-  title.textContent = g.title || g.gap_id || "Lacune identifiée";
+  title.textContent = g.title;
   head.appendChild(title);
 
   const badges = document.createElement("div");
   badges.className = "item-badges";
-  badges.appendChild(createBadge(String(g.severity || "modere").toUpperCase(), variant));
-  badges.appendChild(createBadge(`Poste : ${g.target_position || "GEN"}`, "pos"));
+  badges.appendChild(createBadge(g.severity.toUpperCase(), variant));
+  badges.appendChild(createBadge(`Poste : ${g.target_position}`, "pos"));
   if (g.recruitment_needed) {
     badges.appendChild(createBadge("Recrutement ciblé", "alert"));
   }
@@ -212,12 +235,12 @@ function buildGapCard(g) {
 
   const meta = document.createElement("div");
   meta.className = "item-meta";
-  meta.textContent = `Plan séance : ${g.training_action || "-"}`;
+  meta.textContent = `Plan séance : ${g.training_action}`;
   card.appendChild(meta);
 
   const note = document.createElement("div");
   note.className = "item-note";
-  note.textContent = `Preuves : ${g.evidence_count ?? 0} · Confiance : ${g.confidence_score ?? "-"}`;
+  note.textContent = `ID : ${g.gap_id} · Preuves : ${g.evidence_count} · Confiance : ${g.confidence_score}`;
   card.appendChild(note);
   return card;
 }
@@ -310,7 +333,9 @@ function rerenderCurrentPayload() {
   const allPlayers = Array.isArray(data.players) ? data.players : [];
   const allSessions = Array.isArray(data.sessions) ? data.sessions : [];
   const allEvents = Array.isArray(data.events) ? data.events : [];
-  const allGaps = Array.isArray(data.gaps) ? data.gaps : [];
+  const allGaps = Array.isArray(data.gaps)
+    ? data.gaps.slice(0, MAX_RENDERED_ITEMS).map((item, idx) => normalizeGapItem(item, idx))
+    : [];
   const allCandidates = Array.isArray(data.candidates) ? data.candidates : [];
 
   const baseFilteredPlayers = allPlayers.filter((p) => {
@@ -334,9 +359,9 @@ function rerenderCurrentPayload() {
     : baseFilteredPlayers;
 
   const filteredGaps = allGaps.filter((g) => {
-    const sevOk = filters.severity === "ALL" || String(g.severity || "").toLowerCase() === filters.severity;
-    const posOk = filters.position === "ALL" || String(g.target_position || "").toUpperCase().includes(filters.position);
-    const label = `${g.title || ""} ${g.target_position || ""} ${g.training_action || ""}`;
+    const sevOk = filters.severity === "ALL" || g.severity === filters.severity;
+    const posOk = filters.position === "ALL" || g.target_position.includes(filters.position);
+    const label = `${g.gap_id} ${g.title} ${g.target_position} ${g.training_action} ${g.severity}`;
     return sevOk && posOk && matchesQuery(label, filters.query);
   });
 
@@ -351,12 +376,14 @@ function rerenderCurrentPayload() {
     return posOk && matchesQuery(label, filters.query);
   });
 
+  const displayedGapsCount = Math.min(filteredGaps.length, MAX_RENDERED_ITEMS);
+
   setText("meta-club", data.club_id || "default_club");
   setText("meta-source", currentSourceLabel || "payload");
   setText("kpi-players", displayedPlayers.length);
   setText("kpi-sessions", allSessions.length);
   setText("kpi-events", filteredEvents.length);
-  setText("kpi-gaps", filteredGaps.length);
+  setText("kpi-gaps", displayedGapsCount);
   setText("kpi-candidates", filteredCandidates.length);
   setText("workload-alert-count", alertCount);
   setText(
@@ -378,7 +405,9 @@ function buildOperationalSummaryText() {
   const data = currentPayload && typeof currentPayload === "object" ? currentPayload : FALLBACK_PAYLOAD;
   const clubId = data.club_id || "default_club";
   const players = Array.isArray(data.players) ? data.players.slice(0, MAX_RENDERED_ITEMS) : [];
-  const gaps = Array.isArray(data.gaps) ? data.gaps.slice(0, MAX_RENDERED_ITEMS) : [];
+  const gaps = Array.isArray(data.gaps)
+    ? data.gaps.slice(0, MAX_RENDERED_ITEMS).map((item, idx) => normalizeGapItem(item, idx))
+    : [];
   const candidates = Array.isArray(data.candidates) ? data.candidates.slice(0, MAX_RENDERED_ITEMS) : [];
 
   const alertLines = [];
@@ -392,7 +421,7 @@ function buildOperationalSummaryText() {
   const targetedGaps = [];
   for (const g of gaps) {
     if (g.recruitment_needed) {
-      targetedGaps.push(`- [${g.gap_id || "gap"}] ${g.title || ""} (${g.target_position || "GEN"}) -> Séance: ${g.training_action || "-"}`);
+      targetedGaps.push(`- [${g.gap_id}] ${g.title} (${g.target_position}) -> Séance: ${g.training_action}`);
     }
   }
 
@@ -513,11 +542,13 @@ function bindControls() {
     btnAssignGap.addEventListener("click", () => {
       const gapSelect = document.getElementById("action-gap-select");
       const targetGapId = gapSelect ? gapSelect.value : "";
-      const gaps = Array.isArray(currentPayload.gaps) ? currentPayload.gaps : [];
+      const gaps = Array.isArray(currentPayload.gaps)
+        ? currentPayload.gaps.slice(0, MAX_RENDERED_ITEMS).map((item, idx) => normalizeGapItem(item, idx))
+        : [];
       const found = gaps.find((g) => g.gap_id === targetGapId);
       if (found) {
-        found.recruitment_needed = true;
-        setText("action-feedback", `Lacune ${found.gap_id} marquée "recrutement_needed=true" — Séance: ${found.training_action || "-"}`);
+        currentPayload.gaps = gaps.map((g) => (g.gap_id === targetGapId ? { ...g, recruitment_needed: true } : g));
+        setText("action-feedback", `Lacune ${found.gap_id} marquée "recrutement_needed=true" — Séance: ${found.training_action}`);
         rerenderCurrentPayload();
       }
     });
