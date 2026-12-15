@@ -19,7 +19,8 @@
     .card { background: #111827; border: 1px solid #1f2937; border-radius: 8px; padding: 14px; }
     .kpi-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; }
     .kpi-val { font-size: 1.5rem; font-weight: 800; color: #38bdf8; margin-top: 4px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, input[type="search"] { background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 6px 10px; }
     video { width: 100%; max-height: 340px; background: #020617; border-radius: 6px; margin-top: 10px; }
     ul { padding-left: 18px; margin: 8px 0 0; }
     li { margin-bottom: 6px; font-size: 0.92rem; color: #e2e8f0; }
@@ -54,6 +55,24 @@
       </section>
 
       <section class="card controls">
+        <label>Poste :
+          <select id="filter-position">
+            <option value="ALL">Tous</option>
+            <option value="DC">DC</option>
+            <option value="MDC">MDC</option>
+            <option value="DEF">DEF</option>
+            <option value="MIL">MIL</option>
+          </select>
+        </label>
+        <label>Gravité :
+          <select id="filter-severity">
+            <option value="ALL">Toutes</option>
+            <option value="critique">Critique</option>
+            <option value="modere">Modéré</option>
+            <option value="faible">Faible</option>
+          </select>
+        </label>
+        <label>Recherche : <input id="filter-query" type="search" placeholder="Nom, zone, action..." /></label>
         <label>Payload JSON : <input id="json-file-input" type="file" accept=".json,application/json" /></label>
         <label>Vidéo locale : <input id="video-file-input" type="file" accept="video/*" /></label>
       </section>

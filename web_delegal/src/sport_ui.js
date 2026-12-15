@@ -68,11 +68,30 @@ const FALLBACK_PAYLOAD = {
   ]
 };
 
+let currentPayload = FALLBACK_PAYLOAD;
+let currentSourceLabel = "démo locale";
+
 function setText(id, val) {
   const el = document.getElementById(id);
   if (el) {
     el.textContent = String(val);
   }
+}
+
+function getFilterState() {
+  const posEl = document.getElementById("filter-position");
+  const sevEl = document.getElementById("filter-severity");
+  const qEl = document.getElementById("filter-query");
+  return {
+    position: (posEl && posEl.value ? posEl.value : "ALL").trim().toUpperCase(),
+    severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
+    query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase()
+  };
+}
+
+function matchesQuery(text, query) {
+  if (!query) return true;
+  return String(text || "").toLowerCase().includes(query);
 }
 
 function renderList(containerId, items, formatter) {
@@ -82,7 +101,7 @@ function renderList(containerId, items, formatter) {
   const bounded = Array.isArray(items) ? items.slice(0, MAX_RENDERED_ITEMS) : [];
   if (bounded.length === 0) {
     const li = document.createElement("li");
-    li.textContent = "Aucune donnée disponible.";
+    li.textContent = "Aucune donnée correspondante.";
     ul.appendChild(li);
     return;
   }
@@ -104,37 +123,69 @@ function switchTab(tabName) {
   }
 }
 
-function applyPayload(payload, sourceLabel) {
-  const data = payload && typeof payload === "object" ? payload : FALLBACK_PAYLOAD;
-  const players = Array.isArray(data.players) ? data.players : [];
-  const sessions = Array.isArray(data.sessions) ? data.sessions : [];
-  const events = Array.isArray(data.events) ? data.events : [];
-  const gaps = Array.isArray(data.gaps) ? data.gaps : [];
-  const candidates = Array.isArray(data.candidates) ? data.candidates : [];
+function rerenderCurrentPayload() {
+  const data = currentPayload && typeof currentPayload === "object" ? currentPayload : FALLBACK_PAYLOAD;
+  const filters = getFilterState();
+
+  const allPlayers = Array.isArray(data.players) ? data.players : [];
+  const allSessions = Array.isArray(data.sessions) ? data.sessions : [];
+  const allEvents = Array.isArray(data.events) ? data.events : [];
+  const allGaps = Array.isArray(data.gaps) ? data.gaps : [];
+  const allCandidates = Array.isArray(data.candidates) ? data.candidates : [];
+
+  const filteredPlayers = allPlayers.filter((p) => {
+    const posOk = filters.position === "ALL" || String(p.primary_position || "").toUpperCase().includes(filters.position);
+    const label = `${p.full_name || ""} ${p.primary_position || ""} ${p.status || ""}`;
+    return posOk && matchesQuery(label, filters.query);
+  });
+
+  const filteredGaps = allGaps.filter((g) => {
+    const sevOk = filters.severity === "ALL" || String(g.severity || "").toLowerCase() === filters.severity;
+    const posOk = filters.position === "ALL" || String(g.target_position || "").toUpperCase().includes(filters.position);
+    const label = `${g.title || ""} ${g.target_position || ""} ${g.training_action || ""}`;
+    return sevOk && posOk && matchesQuery(label, filters.query);
+  });
+
+  const filteredEvents = allEvents.filter((e) => {
+    const label = `${e.match_minute || ""} ${e.category || ""} ${e.zone_tag || ""}`;
+    return matchesQuery(label, filters.query);
+  });
+
+  const filteredCandidates = allCandidates.filter((c) => {
+    const posOk = filters.position === "ALL" || String(c.position || "").toUpperCase().includes(filters.position);
+    const label = `${c.full_name || ""} ${c.position || ""} ${c.current_club_or_level || ""} ${c.status || ""}`;
+    return posOk && matchesQuery(label, filters.query);
+  });
 
   setText("meta-club", data.club_id || "default_club");
-  setText("meta-source", sourceLabel || "payload");
-  setText("kpi-players", players.length);
-  setText("kpi-sessions", sessions.length);
-  setText("kpi-events", events.length);
-  setText("kpi-gaps", gaps.length);
-  setText("kpi-candidates", candidates.length);
+  setText("meta-source", currentSourceLabel || "payload");
+  setText("kpi-players", filteredPlayers.length);
+  setText("kpi-sessions", allSessions.length);
+  setText("kpi-events", filteredEvents.length);
+  setText("kpi-gaps", filteredGaps.length);
+  setText("kpi-candidates", filteredCandidates.length);
 
-  renderList("list-players", players, (p) =>
+  renderList("list-players", filteredPlayers, (p) =>
     `${p.full_name || p.player_id} | ${p.primary_position || "GEN"} | État: ${p.status || "-"} | 14j: ${p.minutes_14d ?? 0} min | Charge: ${p.workload_index ?? 0}`
   );
 
-  renderList("list-gaps", gaps, (g) =>
+  renderList("list-gaps", filteredGaps, (g) =>
     `[${String(g.severity || "").toUpperCase()}] ${g.title || g.gap_id} — Poste: ${g.target_position || "GEN"} | Action: ${g.training_action || "-"}`
   );
 
-  renderList("list-events", events, (e) =>
+  renderList("list-events", filteredEvents, (e) =>
     `${e.match_minute || 0}' | ${e.category || "event"} | Zone: ${e.zone_tag || "-"} | Conf: ${e.confidence_weight ?? "-"}`
   );
 
-  renderList("list-candidates", candidates, (c) =>
+  renderList("list-candidates", filteredCandidates, (c) =>
     `${c.full_name || c.candidate_id} (${c.position || "GEN"}) — Fit: ${c.fit_score ?? 0}/100 | Niveau: ${c.current_club_or_level || "-"} [${c.status || ""}]`
   );
+}
+
+function applyPayload(payload, sourceLabel) {
+  currentPayload = payload && typeof payload === "object" ? payload : FALLBACK_PAYLOAD;
+  currentSourceLabel = sourceLabel || "payload";
+  rerenderCurrentPayload();
 }
 
 async function loadDefaultPayload() {
@@ -158,6 +209,14 @@ function bindControls() {
       const target = b.getAttribute("data-tab-btn");
       if (target) switchTab(target);
     });
+  }
+
+  for (const ctrlId of ["filter-position", "filter-severity", "filter-query"]) {
+    const el = document.getElementById(ctrlId);
+    if (el) {
+      el.addEventListener("input", rerenderCurrentPayload);
+      el.addEventListener("change", rerenderCurrentPayload);
+    }
   }
 
   const jsonInput = document.getElementById("json-file-input");
