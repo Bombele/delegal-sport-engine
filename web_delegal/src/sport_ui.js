@@ -4,7 +4,7 @@ const MINUTES_14D_ALERT_THRESHOLD = 240;
 
 const FALLBACK_PAYLOAD = {
   schema_version: "1.0.0",
-  generated_at_utc: "2026-12-14T00:00:00Z",
+  generated_at_utc: "2026-12-15T00:00:00Z",
   club_id: "pilot_club",
   players: [
     {
@@ -84,10 +84,12 @@ function getFilterState() {
   const posEl = document.getElementById("filter-position");
   const sevEl = document.getElementById("filter-severity");
   const qEl = document.getElementById("filter-query");
+  const alertsOnlyEl = document.getElementById("filter-alerts-only");
   return {
     position: (posEl && posEl.value ? posEl.value : "ALL").trim().toUpperCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
-    query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase()
+    query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase(),
+    alertsOnly: Boolean(alertsOnlyEl && alertsOnlyEl.checked)
   };
 }
 
@@ -175,7 +177,7 @@ function rerenderCurrentPayload() {
   const allGaps = Array.isArray(data.gaps) ? data.gaps : [];
   const allCandidates = Array.isArray(data.candidates) ? data.candidates : [];
 
-  const filteredPlayers = allPlayers.filter((p) => {
+  const baseFilteredPlayers = allPlayers.filter((p) => {
     const posOk = filters.position === "ALL" || String(p.primary_position || "").toUpperCase().includes(filters.position);
     const label = `${p.full_name || ""} ${p.primary_position || ""} ${p.status || ""}`;
     return posOk && matchesQuery(label, filters.query);
@@ -183,13 +185,17 @@ function rerenderCurrentPayload() {
 
   let alertCount = 0;
   const alertNames = [];
-  for (const p of filteredPlayers.slice(0, MAX_RENDERED_ITEMS)) {
+  for (const p of baseFilteredPlayers.slice(0, MAX_RENDERED_ITEMS)) {
     const check = evaluatePlayerWorkloadAlert(p);
     if (check.isAlert) {
       alertCount += 1;
       alertNames.push(`${p.full_name || p.player_id} (${check.reasons.join(", ")})`);
     }
   }
+
+  const displayedPlayers = filters.alertsOnly
+    ? baseFilteredPlayers.filter((p) => evaluatePlayerWorkloadAlert(p).isAlert)
+    : baseFilteredPlayers;
 
   const filteredGaps = allGaps.filter((g) => {
     const sevOk = filters.severity === "ALL" || String(g.severity || "").toLowerCase() === filters.severity;
@@ -211,7 +217,7 @@ function rerenderCurrentPayload() {
 
   setText("meta-club", data.club_id || "default_club");
   setText("meta-source", currentSourceLabel || "payload");
-  setText("kpi-players", filteredPlayers.length);
+  setText("kpi-players", displayedPlayers.length);
   setText("kpi-sessions", allSessions.length);
   setText("kpi-events", filteredEvents.length);
   setText("kpi-gaps", filteredGaps.length);
@@ -224,7 +230,7 @@ function rerenderCurrentPayload() {
       : "Aucune surcharge détectée sur la sélection."
   );
 
-  renderList("list-players", filteredPlayers, (p) => {
+  renderList("list-players", displayedPlayers, (p) => {
     const check = evaluatePlayerWorkloadAlert(p);
     const badge = check.isAlert ? `[ALERTE CHARGE: ${check.reasons.join(" / ")}]` : "[OK]";
     return `${badge} ${p.full_name || p.player_id} | ${p.primary_position || "GEN"} | État: ${p.status || "-"} | 14j: ${p.minutes_14d ?? 0} min | Charge: ${p.workload_index ?? 0}`;
@@ -290,7 +296,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-severity", "filter-query"]) {
+  for (const ctrlId of ["filter-position", "filter-severity", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
