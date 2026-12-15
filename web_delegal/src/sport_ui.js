@@ -208,6 +208,22 @@ function rerenderCurrentPayload() {
   syncActionSelectors(filteredGaps, filteredCandidates);
 }
 
+function exportUpdatedJson() {
+  const club = String((currentPayload && currentPayload.club_id) || "pilot_club").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const serialized = JSON.stringify(currentPayload, null, 2);
+  const blob = new Blob([serialized], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${club}_manager_state_${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setText("action-feedback", `Export JSON généré : ${a.download}`);
+}
+
 function applyPayload(payload, sourceLabel) {
   currentPayload = payload && typeof payload === "object" ? payload : FALLBACK_PAYLOAD;
   currentSourceLabel = sourceLabel || "payload";
@@ -273,6 +289,11 @@ function bindControls() {
         rerenderCurrentPayload();
       }
     });
+  }
+
+  const btnExportJson = document.getElementById("btn-export-json");
+  if (btnExportJson) {
+    btnExportJson.addEventListener("click", exportUpdatedJson);
   }
 
   const jsonInput = document.getElementById("json-file-input");
