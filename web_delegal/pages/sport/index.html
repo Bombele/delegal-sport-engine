@@ -22,6 +22,7 @@
     .kpi-val { font-size: 1.55rem; font-weight: 800; color: #38bdf8; margin-top: 4px; }
     .alert-banner { background: #171936; border: 1px solid #3730a3; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.88rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .alert-pill { display: inline-block; background: #991b1b; color: #fef2f2; font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 0.8rem; }
+    .info-pill { display: inline-block; background: #0c4a6e; color: #7dd3fc; font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 0.8rem; margin-left: 8px; }
     .toggle-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: #e2e8f0; cursor: pointer; margin-left: auto; }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.88rem; }
     select, input[type="search"], button.act { background: #09101f; color: #f8fafc; border: 1px solid #334155; border-radius: 7px; padding: 6px 10px; font-size: 0.86rem; }
@@ -53,7 +54,7 @@
     [data-tab-panel].active { display: block; }
     a { color: #38bdf8; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
     h3 { margin: 0 0 8px; font-size: 1.05rem; }
-    h4 { margin: 14px 0 6px; font-size: 0.95rem; color: #cbd5e1; }
+    h4 { margin: 14px 0 6px; font-size: 0.95rem; color: #cbd5e1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   </style>
 </head>
 <body>
@@ -218,7 +219,7 @@
       <section class="card" data-tab-panel="diagnostics">
         <h3>Diagnostics Club & Plan d'Entraînement</h3>
         <div id="list-gaps" class="cards-grid"></div>
-        <h4>Séances & Matchs enregistrés</h4>
+        <h4>Séances & Matchs enregistrés <span class="info-pill">Avec vidéo : <strong id="sessions-video-count">0</strong></span></h4>
         <div id="list-sessions" class="cards-grid"></div>
       </section>
 

@@ -565,6 +565,13 @@ function rerenderCurrentPayload() {
 
   const filteredSessions = sortSessionsByDate(baseFilteredSessions, filters.sortSessionDate);
 
+  let sessionsWithVideoCount = 0;
+  for (const s of filteredSessions.slice(0, MAX_RENDERED_ITEMS)) {
+    if (normalizeHasVideo(s && s.has_video)) {
+      sessionsWithVideoCount += 1;
+    }
+  }
+
   const baseFilteredPlayers = allPlayers.filter((p) => {
     const posOk = filters.position === "ALL" || String(p.primary_position || "").toUpperCase().includes(filters.position);
     const normStatus = normalizePlayerStatus(p.status);
@@ -632,6 +639,7 @@ function rerenderCurrentPayload() {
   setText("kpi-events", filteredEvents.length);
   setText("kpi-gaps", displayedGapsCount);
   setText("kpi-candidates", filteredCandidates.length);
+  setText("sessions-video-count", sessionsWithVideoCount);
   setText("workload-alert-count", alertCount);
   setText(
     "workload-alert-summary",
