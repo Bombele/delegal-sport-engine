@@ -1,0 +1,12 @@
+{
+  "name": "delegal-sport-engine",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./web_delegal/dist",
+    "not_found_handling": "single-page-application"
+  },
+  "vars": {
+    "APP_MODULE": "delegal-sport",
+    "DATA_CONTRACT_VERSION": "1.0.0"
+  }
+}
