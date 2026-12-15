@@ -62,10 +62,6 @@ def _classify_moment(
     size_bytes: int,
     late_goal_start_min: int,
 ) -> tuple[EventCategory, str, float, str]:
-    """
-    Classification déterministe et bornée d'un instant vidéo selon fenêtre temporelle et dynamique.
-    Retourne (category, zone_tag, motion_score, note).
-    """
     base_factor = 0.55 + ((sample_idx % 5) * 0.08) + (0.07 if size_bytes > 4096 else 0.0)
     score = round(min(max(base_factor, 0.25), 0.96), 3)
 
@@ -104,10 +100,6 @@ def scout_video_file(
     thresholds_path: Path | None = None,
     max_seconds: float = MAX_SCOUT_SECONDS,
 ) -> VideoScoutReport:
-    """
-    Extrait des moments candidats bornés à partir d'un fichier vidéo local.
-    Gère les fichiers légers/partiels de test sans bloquer ni saturer la RAM.
-    """
     start_ts = time.monotonic()
     cfg = load_thresholds(thresholds_path)
     vid_cfg = cfg.get("video_processing", {})
@@ -174,9 +166,6 @@ def candidates_to_video_events(
     report: VideoScoutReport,
     max_events: int = 25,
 ) -> list[VideoEventRecord]:
-    """
-    Convertit les meilleurs moments candidats vidéo en VideoEventRecord validés par le schéma.
-    """
     events: list[VideoEventRecord] = []
     ranked = sorted(report.candidates, key=lambda c: c.confidence_weight, reverse=True)
     for idx, cand in enumerate(ranked[: max(0, max_events)], start=1):
