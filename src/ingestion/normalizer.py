@@ -33,6 +33,30 @@ DEFAULT_THRESHOLDS: dict[str, Any] = {
             "manual_entry_only": 0.45,
         },
     },
+    "workload": {
+        "max_minutes_14d": 270.0,
+        "high_fatigue_minutes_14d": 220.0,
+        "max_workload_index": 85.0,
+    },
+    "tactical_diagnostics": {
+        "late_goal_window_start_min": 75,
+        "min_events_for_gap_alert": 3,
+    },
+    "video_processing": {
+        "sample_every_sec": 2.0,
+        "resize_width": 160,
+        "resize_height": 90,
+        "max_candidates_per_match": 120,
+        "retain_raw_video_days": 14,
+        "retain_keyframes_days": 90,
+    },
+    "retention": {
+        "retain_raw_video_days": 14,
+        "retain_keyframes_days": 90,
+        "retain_clips_days": 60,
+        "retain_diagnostics_days": 180,
+        "purge_tmp_older_than_hours": 1,
+    },
     "data_quality": {
         "max_reject_ratio": 0.15,
     },
@@ -77,26 +101,43 @@ class IngestionBundle:
 
 
 def load_thresholds(thresholds_path: Path | None = None) -> dict[str, Any]:
-    if thresholds_path is None or not thresholds_path.exists():
-        return DEFAULT_THRESHOLDS
-    with thresholds_path.open("r", encoding="utf-8") as handle:
-        loaded = json.load(handle)
-    if not isinstance(loaded, dict):
-        return DEFAULT_THRESHOLDS
-    merged = {
+    merged: dict[str, Any] = {
         "pilot_window": {
             **DEFAULT_THRESHOLDS["pilot_window"],
-            **(loaded.get("pilot_window") or {}),
-            "source_confidence_weights": {
-                **DEFAULT_THRESHOLDS["pilot_window"]["source_confidence_weights"],
-                **((loaded.get("pilot_window") or {}).get("source_confidence_weights") or {}),
-            },
+            "source_confidence_weights": dict(
+                DEFAULT_THRESHOLDS["pilot_window"]["source_confidence_weights"]
+            ),
         },
-        "data_quality": {
-            **DEFAULT_THRESHOLDS["data_quality"],
-            **(loaded.get("data_quality") or {}),
-        },
+        "workload": dict(DEFAULT_THRESHOLDS["workload"]),
+        "tactical_diagnostics": dict(DEFAULT_THRESHOLDS["tactical_diagnostics"]),
+        "video_processing": dict(DEFAULT_THRESHOLDS["video_processing"]),
+        "retention": dict(DEFAULT_THRESHOLDS["retention"]),
+        "data_quality": dict(DEFAULT_THRESHOLDS["data_quality"]),
     }
+
+    if thresholds_path is None or not thresholds_path.exists():
+        return merged
+
+    with thresholds_path.open("r", encoding="utf-8") as handle:
+        loaded = json.load(handle)
+
+    if not isinstance(loaded, dict):
+        return merged
+
+    for section_key in ("workload", "tactical_diagnostics", "video_processing", "retention", "data_quality"):
+        section_val = loaded.get(section_key)
+        if isinstance(section_val, dict):
+            merged[section_key].update(section_val)
+
+    pilot_val = loaded.get("pilot_window")
+    if isinstance(pilot_val, dict):
+        for k, v in pilot_val.items():
+            if k != "source_confidence_weights":
+                merged["pilot_window"][k] = v
+        weights_val = pilot_val.get("source_confidence_weights")
+        if isinstance(weights_val, dict):
+            merged["pilot_window"]["source_confidence_weights"].update(weights_val)
+
     return merged
 
 
@@ -333,7 +374,7 @@ def normalize_inputs(
                         bundle.degraded_sessions_count += 1
 
                     raw_events = row.get("events")
-                    if isinstance(raw_events, list) and has_video:
+                    if isinstance(raw_events, list):
                         for ev_idx, ev in enumerate(raw_events[:200], start=1):
                             if not isinstance(ev, dict):
                                 continue
