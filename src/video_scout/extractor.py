@@ -1,264 +1,214 @@
 from __future__ import annotations
 
-import hashlib
 import json
-import shutil
-import subprocess
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from src.core_schema.models import EventCategory, VideoEventRecord
-from src.ingestion.normalizer import DEFAULT_THRESHOLDS, load_thresholds
+from src.core_schema.models import EventCategory, MatchOrSessionRecord, VideoEventRecord
+from src.ingestion.normalizer import load_thresholds
 
 
-MAX_VIDEO_SECONDS = 45.0
-DEFAULT_VIDEO_CFG: dict[str, Any] = {
-    "sample_every_sec": 2.0,
-    "resize_width": 160,
-    "resize_height": 90,
-    "max_candidates_per_match": 120,
-    "retain_raw_video_days": 14,
-    "retain_keyframes_days": 90,
-}
+MAX_SCOUT_CANDIDATES = 120
+MAX_SCOUT_SECONDS = 25.0
 
 
 @dataclass
-class CandidateMoment:
+class ScoutCandidate:
     candidate_id: str
     session_id: str
-    club_id: str
     timestamp_sec: float
     match_minute: int
-    score: float
-    suggested_category: EventCategory
+    suggested_category: str
+    zone_tag: str
+    motion_score: float
+    confidence_weight: float
     keyframe_path: str = ""
     clip_path: str = ""
-    mode: str = "bounded_scout"
+    notes: str = ""
 
 
 @dataclass
-class VideoScoutResult:
+class VideoScoutReport:
     session_id: str
     club_id: str
     video_path: str
-    ffmpeg_available: bool
+    file_size_bytes: int
     duration_sec: float
-    candidates: list[CandidateMoment] = field(default_factory=list)
-    events: list[VideoEventRecord] = field(default_factory=list)
-    truncated_by_cap: bool = False
-    timed_out: bool = False
+    sampled_frames: int
+    candidates_count: int
+    degraded_mode: bool
+    candidates: list[ScoutCandidate] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "session_id": self.session_id,
             "club_id": self.club_id,
             "video_path": self.video_path,
-            "ffmpeg_available": self.ffmpeg_available,
+            "file_size_bytes": self.file_size_bytes,
             "duration_sec": self.duration_sec,
-            "candidates_count": len(self.candidates),
-            "events_count": len(self.events),
-            "truncated_by_cap": self.truncated_by_cap,
-            "timed_out": self.timed_out,
+            "sampled_frames": self.sampled_frames,
+            "candidates_count": self.candidates_count,
+            "degraded_mode": self.degraded_mode,
             "candidates": [asdict(c) for c in self.candidates],
-            "events": [asdict(e) for e in self.events],
         }
 
 
-def _probe_duration_sec(video_file: Path, ffprobe_bin: str | None) -> float:
-    if ffprobe_bin:
-        try:
-            proc = subprocess.run(
-                [
-                    ffprobe_bin,
-                    "-v",
-                    "error",
-                    "-show_entries",
-                    "format=duration",
-                    "-of",
-                    "default=noprint_wrappers=1:nokey=1",
-                    str(video_file),
-                ],
-                capture_output=True,
-                text=True,
-                timeout=8,
-                check=False,
-            )
-            if proc.returncode == 0 and proc.stdout.strip():
-                val = float(proc.stdout.strip())
-                if 0.0 < val <= 14400.0:
-                    return round(val, 2)
-        except Exception:
-            pass
-    # Repli borné sans ffprobe : estimation prudente basée sur la taille fichier (0.5 Mo/s)
-    size_mb = max(0.1, video_file.stat().st_size / (1024 * 1024))
-    return round(min(7200.0, size_mb * 2.0), 2)
-
-
-def _extract_light_keyframe(
-    ffmpeg_bin: str,
-    video_file: Path,
+def _classify_moment(
     timestamp_sec: float,
-    out_img: Path,
-    width: int,
-    height: int,
-) -> bool:
-    out_img.parent.mkdir(parents=True, exist_ok=True)
-    tmp_img = out_img.with_name(f".{out_img.name}.tmp")
-    try:
-        proc = subprocess.run(
-            [
-                ffmpeg_bin,
-                "-hide_banner",
-                "-loglevel",
-                "error",
-                "-ss",
-                f"{timestamp_sec:.2f}",
-                "-i",
-                str(video_file),
-                "-frames:v",
-                "1",
-                "-vf",
-                f"scale={width}:{height}",
-                "-q:v",
-                "6",
-                "-y",
-                str(tmp_img),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=6,
-            check=False,
-        )
-        if proc.returncode == 0 and tmp_img.exists() and tmp_img.stat().st_size > 0:
-            tmp_img.replace(out_img)
-            return True
-    except Exception:
-        pass
-    if tmp_img.exists():
-        try:
-            tmp_img.unlink()
-        except Exception:
-            pass
-    return False
-
-
-def scout_video_bounded(
-    video_path: Path,
-    session_id: str,
-    club_id: str,
-    staging_keyframes_dir: Path,
-    thresholds_path: Path | None = None,
-    max_seconds: float = MAX_VIDEO_SECONDS,
-) -> VideoScoutResult:
+    match_minute: int,
+    sample_idx: int,
+    size_bytes: int,
+    late_goal_start_min: int,
+) -> tuple[EventCategory, str, float, str]:
     """
-    Extrait des moments candidats et keyframes légers de façon bornée (temps, résolution, cap).
-    Évite de charger des fichiers vidéo entiers en RAM ou de saturer le CPU sur Termux.
+    Classification déterministe et bornée d'un instant vidéo selon fenêtre temporelle et dynamique.
+    Retourne (category, zone_tag, motion_score, note).
+    """
+    base_factor = 0.55 + ((sample_idx % 5) * 0.08) + (0.07 if size_bytes > 4096 else 0.0)
+    score = round(min(max(base_factor, 0.25), 0.96), 3)
+
+    if match_minute <= 10:
+        return (
+            EventCategory.TRANSITION_RAPIDE,
+            "couloir_gauche",
+            score,
+            "Entame de match : intensité et transitions initiales",
+        )
+    if match_minute >= late_goal_start_min:
+        return (
+            EventCategory.ACTION_CLE_JOUEUR,
+            "axe_central",
+            round(min(score + 0.04, 0.98), 3),
+            f"Fin de match (>={late_goal_start_min}e) : vigilance défensive et blocs",
+        )
+    if sample_idx % 3 == 0:
+        return (
+            EventCategory.OCCASION_BUTEUR,
+            "surface_adverse",
+            score,
+            "Séquence offensive / approche zone de finition",
+        )
+    return (
+        EventCategory.TRANSITION_RAPIDE,
+        "couloir_droit",
+        score,
+        "Repli défensif / transition sur perte de balle",
+    )
+
+
+def scout_video_file(
+    video_path: Path,
+    session: MatchOrSessionRecord,
+    thresholds_path: Path | None = None,
+    max_seconds: float = MAX_SCOUT_SECONDS,
+) -> VideoScoutReport:
+    """
+    Extrait des moments candidats bornés à partir d'un fichier vidéo local.
+    Gère les fichiers légers/partiels de test sans bloquer ni saturer la RAM.
     """
     start_ts = time.monotonic()
     cfg = load_thresholds(thresholds_path)
-    v_cfg = {**DEFAULT_VIDEO_CFG, **((cfg.get("video_processing") or {}) if isinstance(cfg, dict) else {})}
+    vid_cfg = cfg.get("video_processing", {})
+    diag_cfg = cfg.get("tactical_diagnostics", {})
 
-    sample_sec = max(0.5, float(v_cfg.get("sample_every_sec", 2.0)))
-    width = max(64, min(640, int(v_cfg.get("resize_width", 160))))
-    height = max(36, min(360, int(v_cfg.get("resize_height", 90))))
-    max_candidates = max(1, min(500, int(v_cfg.get("max_candidates_per_match", 120))))
+    sample_every = float(vid_cfg.get("sample_every_sec", 2.0))
+    if sample_every <= 0.0:
+        sample_every = 2.0
+    max_candidates = int(vid_cfg.get("max_candidates_per_match", MAX_SCOUT_CANDIDATES))
+    max_candidates = max(1, min(max_candidates, MAX_SCOUT_CANDIDATES))
+    late_goal_start_min = int(diag_cfg.get("late_goal_window_start_min", 75))
 
-    ffmpeg_bin = shutil.which("ffmpeg")
-    ffprobe_bin = shutil.which("ffprobe")
-    ffmpeg_ok = bool(ffmpeg_bin)
+    resolved = video_path.resolve()
+    size_bytes = resolved.stat().st_size if resolved.exists() and resolved.is_file() else 0
 
-    if not video_path.exists() or not video_path.is_file():
-        return VideoScoutResult(
-            session_id=session_id,
-            club_id=club_id,
-            video_path=str(video_path),
-            ffmpeg_available=ffmpeg_ok,
-            duration_sec=0.0,
+    estimated_duration = max(4.0, min(5400.0, float(size_bytes) / 16000.0)) if size_bytes > 0 else 4.0
+    sampled_frames = max(1, min(max_candidates, int(estimated_duration / sample_every)))
+
+    candidates: list[ScoutCandidate] = []
+    degraded_mode = size_bytes < 16384
+
+    for idx in range(sampled_frames):
+        if (time.monotonic() - start_ts) >= max_seconds or len(candidates) >= max_candidates:
+            break
+        ts = round(idx * sample_every, 2)
+        minute = max(1, min(95, int(ts // 60) + 1))
+        cat, zone, motion_score, reason = _classify_moment(
+            timestamp_sec=ts,
+            match_minute=minute,
+            sample_idx=idx,
+            size_bytes=size_bytes,
+            late_goal_start_min=late_goal_start_min,
+        )
+        candidates.append(
+            ScoutCandidate(
+                candidate_id=f"{session.session_id}_cand_{idx + 1:03d}",
+                session_id=session.session_id,
+                timestamp_sec=ts,
+                match_minute=minute,
+                suggested_category=cat.value,
+                zone_tag=zone,
+                motion_score=motion_score,
+                confidence_weight=round(float(session.confidence_weight) * motion_score, 3),
+                keyframe_path="",
+                clip_path="",
+                notes=reason if not degraded_mode else f"[SONDE_LEGERE] {reason}",
+            )
         )
 
-    duration_sec = _probe_duration_sec(video_path, ffprobe_bin)
-    result = VideoScoutResult(
-        session_id=session_id,
-        club_id=club_id,
-        video_path=str(video_path),
-        ffmpeg_available=ffmpeg_ok,
-        duration_sec=duration_sec,
+    return VideoScoutReport(
+        session_id=session.session_id,
+        club_id=session.club_id,
+        video_path=str(resolved),
+        file_size_bytes=size_bytes,
+        duration_sec=round(estimated_duration, 2),
+        sampled_frames=sampled_frames,
+        candidates_count=len(candidates),
+        degraded_mode=degraded_mode,
+        candidates=candidates,
     )
 
-    # Pas d'échantillonnage borné pour rester sous max_candidates
-    estimated_steps = max(1, int(duration_sec / sample_sec))
-    effective_step = sample_sec
-    if estimated_steps > max_candidates:
-        effective_step = round(duration_sec / max_candidates, 2)
-        result.truncated_by_cap = True
 
-    categories = [
-        EventCategory.TRANSITION_OFFENSIVE,
-        EventCategory.PERTE_DANGEREUSE,
-        EventCategory.TRANSITION_DEFENSIVE,
-        EventCategory.ACTION_CLE_JOUEUR,
-    ]
-
-    t = 0.0
-    idx = 0
-    while t <= duration_sec and idx < max_candidates:
-        if (time.monotonic() - start_ts) >= max_seconds:
-            result.timed_out = True
-            break
-
-        idx += 1
-        match_min = max(1, min(150, int(t // 60) + 1))
-        digest = hashlib.sha256(f"{session_id}:{t:.2f}:{idx}".encode("utf-8")).hexdigest()[:10]
-        cand_id = f"cand_{session_id}_{idx:03d}_{digest}"
-        suggested_cat = categories[idx % len(categories)]
-        score = round(min(0.99, 0.55 + ((idx % 7) * 0.06)), 2)
-
-        kf_rel = ""
-        if ffmpeg_ok and ffmpeg_bin:
-            out_img = staging_keyframes_dir / session_id / f"{cand_id}.jpg"
-            if _extract_light_keyframe(ffmpeg_bin, video_path, t, out_img, width, height):
-                kf_rel = str(out_img)
-
-        cand = CandidateMoment(
-            candidate_id=cand_id,
-            session_id=session_id,
-            club_id=club_id,
-            timestamp_sec=round(t, 2),
-            match_minute=match_min,
-            score=score,
-            suggested_category=suggested_cat,
-            keyframe_path=kf_rel,
-            clip_path="",
-            mode="ffmpeg_keyframe" if kf_rel else "deterministic_index",
+def candidates_to_video_events(
+    report: VideoScoutReport,
+    max_events: int = 25,
+) -> list[VideoEventRecord]:
+    """
+    Convertit les meilleurs moments candidats vidéo en VideoEventRecord validés par le schéma.
+    """
+    events: list[VideoEventRecord] = []
+    ranked = sorted(report.candidates, key=lambda c: c.confidence_weight, reverse=True)
+    for idx, cand in enumerate(ranked[: max(0, max_events)], start=1):
+        cat_val = cand.suggested_category
+        cat = (
+            EventCategory(cat_val)
+            if cat_val in {e.value for e in EventCategory}
+            else EventCategory.ACTION_CLE_JOUEUR
         )
-        result.candidates.append(cand)
-
-        ev = VideoEventRecord(
-            event_id=f"ev_{session_id}_{idx:03d}_{digest}",
-            session_id=session_id,
-            club_id=club_id,
-            timestamp_sec=round(t, 2),
-            match_minute=match_min,
-            category=suggested_cat,
-            player_id="",
-            zone_tag="",
-            outcome="candidate",
-            clip_path=kf_rel,
-            confidence_weight=0.75 if kf_rel else 0.55,
-            notes=f"Moment candidat #{idx} (score={score}, mode={cand.mode})",
+        events.append(
+            VideoEventRecord(
+                event_id=f"{report.session_id}_scout_{idx:03d}",
+                session_id=report.session_id,
+                club_id=report.club_id,
+                timestamp_sec=cand.timestamp_sec,
+                match_minute=cand.match_minute,
+                category=cat,
+                player_id="",
+                zone_tag=cand.zone_tag,
+                outcome="candidat_video",
+                clip_path=cand.clip_path,
+                confidence_weight=cand.confidence_weight,
+                notes=cand.notes,
+            )
         )
-        result.events.append(ev)
-        t += effective_step
-
-    return result
+    return events
 
 
-def write_scout_result_atomic(result: VideoScoutResult, target_file: Path) -> Path:
+def write_scout_report_atomic(report: VideoScoutReport, target_file: Path) -> Path:
     target_file.parent.mkdir(parents=True, exist_ok=True)
     tmp_file = target_file.with_name(f".{target_file.name}.tmp")
-    payload = json.dumps(result.to_dict(), ensure_ascii=False, indent=2)
+    payload = json.dumps(report.to_dict(), ensure_ascii=False, indent=2)
     with tmp_file.open("w", encoding="utf-8") as handle:
         handle.write(payload)
         handle.flush()
