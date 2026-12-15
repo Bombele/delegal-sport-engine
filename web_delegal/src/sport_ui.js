@@ -123,6 +123,30 @@ function switchTab(tabName) {
   }
 }
 
+function syncActionSelectors(gaps, candidates) {
+  const gapSelect = document.getElementById("action-gap-select");
+  if (gapSelect) {
+    gapSelect.innerHTML = "";
+    for (const g of gaps.slice(0, MAX_RENDERED_ITEMS)) {
+      const opt = document.createElement("option");
+      opt.value = g.gap_id || "";
+      opt.textContent = `${g.gap_id || "gap"} — ${g.title || ""}`;
+      gapSelect.appendChild(opt);
+    }
+  }
+
+  const candSelect = document.getElementById("action-candidate-select");
+  if (candSelect) {
+    candSelect.innerHTML = "";
+    for (const c of candidates.slice(0, MAX_RENDERED_ITEMS)) {
+      const opt = document.createElement("option");
+      opt.value = c.candidate_id || "";
+      opt.textContent = `${c.full_name || c.candidate_id} (${c.position || "GEN"})`;
+      candSelect.appendChild(opt);
+    }
+  }
+}
+
 function rerenderCurrentPayload() {
   const data = currentPayload && typeof currentPayload === "object" ? currentPayload : FALLBACK_PAYLOAD;
   const filters = getFilterState();
@@ -180,6 +204,8 @@ function rerenderCurrentPayload() {
   renderList("list-candidates", filteredCandidates, (c) =>
     `${c.full_name || c.candidate_id} (${c.position || "GEN"}) — Fit: ${c.fit_score ?? 0}/100 | Niveau: ${c.current_club_or_level || "-"} [${c.status || ""}]`
   );
+
+  syncActionSelectors(filteredGaps, filteredCandidates);
 }
 
 function applyPayload(payload, sourceLabel) {
@@ -217,6 +243,36 @@ function bindControls() {
       el.addEventListener("input", rerenderCurrentPayload);
       el.addEventListener("change", rerenderCurrentPayload);
     }
+  }
+
+  const btnAssignGap = document.getElementById("btn-assign-gap");
+  if (btnAssignGap) {
+    btnAssignGap.addEventListener("click", () => {
+      const gapSelect = document.getElementById("action-gap-select");
+      const targetGapId = gapSelect ? gapSelect.value : "";
+      const gaps = Array.isArray(currentPayload.gaps) ? currentPayload.gaps : [];
+      const found = gaps.find((g) => g.gap_id === targetGapId);
+      if (found) {
+        found.recruitment_needed = true;
+        setText("action-feedback", `Lacune ${found.gap_id} marquée "recrutement_needed=true" — Séance: ${found.training_action || "-"}`);
+        rerenderCurrentPayload();
+      }
+    });
+  }
+
+  const btnShortlist = document.getElementById("btn-shortlist-candidate");
+  if (btnShortlist) {
+    btnShortlist.addEventListener("click", () => {
+      const candSelect = document.getElementById("action-candidate-select");
+      const targetCandId = candSelect ? candSelect.value : "";
+      const cands = Array.isArray(currentPayload.candidates) ? currentPayload.candidates : [];
+      const found = cands.find((c) => c.candidate_id === targetCandId);
+      if (found) {
+        found.status = "retenu_essai";
+        setText("action-feedback", `Candidat ${found.full_name || found.candidate_id} passé en statut "retenu_essai".`);
+        rerenderCurrentPayload();
+      }
+    });
   }
 
   const jsonInput = document.getElementById("json-file-input");

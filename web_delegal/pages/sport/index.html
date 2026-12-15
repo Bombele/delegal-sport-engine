@@ -20,7 +20,8 @@
     .kpi-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; }
     .kpi-val { font-size: 1.5rem; font-weight: 800; color: #38bdf8; margin-top: 4px; }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    select, input[type="search"] { background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 6px 10px; }
+    select, input[type="search"], button.act { background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 6px 10px; }
+    button.act { background: #0369a1; border-color: #38bdf8; font-weight: 600; cursor: pointer; }
     video { width: 100%; max-height: 340px; background: #020617; border-radius: 6px; margin-top: 10px; }
     ul { padding-left: 18px; margin: 8px 0 0; }
     li { margin-bottom: 6px; font-size: 0.92rem; color: #e2e8f0; }
@@ -75,6 +76,14 @@
         <label>Recherche : <input id="filter-query" type="search" placeholder="Nom, zone, action..." /></label>
         <label>Payload JSON : <input id="json-file-input" type="file" accept=".json,application/json" /></label>
         <label>Vidéo locale : <input id="video-file-input" type="file" accept="video/*" /></label>
+      </section>
+
+      <section class="card controls">
+        <select id="action-gap-select"></select>
+        <button id="btn-assign-gap" class="act" type="button">Cibler recrutement lacune</button>
+        <select id="action-candidate-select"></select>
+        <button id="btn-shortlist-candidate" class="act" type="button">Retenir candidat</button>
+        <span id="action-feedback" style="font-size:0.86rem; color:#38bdf8;"></span>
       </section>
 
       <section class="card active" data-tab-panel="effectif">
