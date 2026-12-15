@@ -128,6 +128,13 @@
             <option value="faible">Faible</option>
           </select>
         </label>
+        <label>Recrutement lacune :
+          <select id="filter-recruitment-needed">
+            <option value="all">Tous</option>
+            <option value="true">Recrutement requis</option>
+            <option value="false">Séance uniquement</option>
+          </select>
+        </label>
         <label>Recherche : <input id="filter-query" type="search" placeholder="Nom, zone, action..." /></label>
         <button id="btn-reset-filters" class="act act-secondary" type="button">Réinitialiser filtres</button>
         <label>Payload JSON : <input id="json-file-input" type="file" accept=".json,application/json" /></label>

@@ -109,6 +109,7 @@ function getFilterState() {
   const sortEl = document.getElementById("sort-workload");
   const sortFitEl = document.getElementById("sort-fit");
   const sevEl = document.getElementById("filter-severity");
+  const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
   return {
@@ -118,6 +119,7 @@ function getFilterState() {
     sortWorkload: (sortEl && sortEl.value ? sortEl.value : "default").trim().toLowerCase(),
     sortFit: (sortFitEl && sortFitEl.value ? sortFitEl.value : "default").trim().toLowerCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
+    recruitmentNeeded: (recEl && recEl.value ? recEl.value : "all").trim().toLowerCase(),
     query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase(),
     alertsOnly: Boolean(alertsOnlyEl && alertsOnlyEl.checked)
   };
@@ -130,6 +132,7 @@ function resetFilters() {
   const sortEl = document.getElementById("sort-workload");
   const sortFitEl = document.getElementById("sort-fit");
   const sevEl = document.getElementById("filter-severity");
+  const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
   if (posEl) posEl.value = "ALL";
@@ -138,6 +141,7 @@ function resetFilters() {
   if (sortEl) sortEl.value = "default";
   if (sortFitEl) sortFitEl.value = "default";
   if (sevEl) sevEl.value = "ALL";
+  if (recEl) recEl.value = "all";
   if (qEl) qEl.value = "";
   if (alertsOnlyEl) alertsOnlyEl.checked = false;
   rerenderCurrentPayload();
@@ -446,8 +450,12 @@ function rerenderCurrentPayload() {
   const filteredGaps = allGaps.filter((g) => {
     const sevOk = filters.severity === "ALL" || g.severity === filters.severity;
     const posOk = filters.position === "ALL" || g.target_position.includes(filters.position);
+    const recOk =
+      filters.recruitmentNeeded === "all" ||
+      (filters.recruitmentNeeded === "true" && g.recruitment_needed) ||
+      (filters.recruitmentNeeded === "false" && !g.recruitment_needed);
     const label = `${g.gap_id} ${g.title} ${g.target_position} ${g.training_action} ${g.severity}`;
-    return sevOk && posOk && matchesQuery(label, filters.query);
+    return sevOk && posOk && recOk && matchesQuery(label, filters.query);
   });
 
   const filteredEvents = allEvents.filter((e) => {
@@ -613,7 +621,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "filter-severity", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
