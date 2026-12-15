@@ -93,6 +93,19 @@ function getFilterState() {
   };
 }
 
+function resetFilters() {
+  const posEl = document.getElementById("filter-position");
+  const sevEl = document.getElementById("filter-severity");
+  const qEl = document.getElementById("filter-query");
+  const alertsOnlyEl = document.getElementById("filter-alerts-only");
+  if (posEl) posEl.value = "ALL";
+  if (sevEl) sevEl.value = "ALL";
+  if (qEl) qEl.value = "";
+  if (alertsOnlyEl) alertsOnlyEl.checked = false;
+  rerenderCurrentPayload();
+  setText("action-feedback", "Filtres réinitialisés.");
+}
+
 function matchesQuery(text, query) {
   if (!query) return true;
   return String(text || "").toLowerCase().includes(query);
@@ -302,6 +315,11 @@ function bindControls() {
       el.addEventListener("input", rerenderCurrentPayload);
       el.addEventListener("change", rerenderCurrentPayload);
     }
+  }
+
+  const btnResetFilters = document.getElementById("btn-reset-filters");
+  if (btnResetFilters) {
+    btnResetFilters.addEventListener("click", resetFilters);
   }
 
   const btnAssignGap = document.getElementById("btn-assign-gap");
