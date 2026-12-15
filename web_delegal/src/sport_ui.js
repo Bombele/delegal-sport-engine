@@ -98,9 +98,14 @@ function normalizePlayerStatus(rawStatus) {
   return String(rawStatus || "disponible").trim().toLowerCase();
 }
 
+function normalizeCandidateStatus(rawStatus) {
+  return String(rawStatus || "a_evaluer").trim().toLowerCase();
+}
+
 function getFilterState() {
   const posEl = document.getElementById("filter-position");
   const statusEl = document.getElementById("filter-status");
+  const candStatusEl = document.getElementById("filter-candidate-status");
   const sortEl = document.getElementById("sort-workload");
   const sortFitEl = document.getElementById("sort-fit");
   const sevEl = document.getElementById("filter-severity");
@@ -109,6 +114,7 @@ function getFilterState() {
   return {
     position: (posEl && posEl.value ? posEl.value : "ALL").trim().toUpperCase(),
     status: (statusEl && statusEl.value ? statusEl.value : "all").trim().toLowerCase(),
+    candidateStatus: (candStatusEl && candStatusEl.value ? candStatusEl.value : "all").trim().toLowerCase(),
     sortWorkload: (sortEl && sortEl.value ? sortEl.value : "default").trim().toLowerCase(),
     sortFit: (sortFitEl && sortFitEl.value ? sortFitEl.value : "default").trim().toLowerCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
@@ -120,6 +126,7 @@ function getFilterState() {
 function resetFilters() {
   const posEl = document.getElementById("filter-position");
   const statusEl = document.getElementById("filter-status");
+  const candStatusEl = document.getElementById("filter-candidate-status");
   const sortEl = document.getElementById("sort-workload");
   const sortFitEl = document.getElementById("sort-fit");
   const sevEl = document.getElementById("filter-severity");
@@ -127,6 +134,7 @@ function resetFilters() {
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
   if (posEl) posEl.value = "ALL";
   if (statusEl) statusEl.value = "all";
+  if (candStatusEl) candStatusEl.value = "all";
   if (sortEl) sortEl.value = "default";
   if (sortFitEl) sortFitEl.value = "default";
   if (sevEl) sevEl.value = "ALL";
@@ -330,6 +338,7 @@ function buildEventCard(e) {
 function buildCandidateCard(c) {
   const score = clampScore100(c.fit_score);
   const scoreVariant = score >= 80 ? "ok" : score >= 65 ? "pos" : "warn";
+  const normStatus = normalizeCandidateStatus(c.status);
   const card = document.createElement("article");
   card.className = "item-card";
 
@@ -344,7 +353,7 @@ function buildCandidateCard(c) {
   badges.className = "item-badges";
   badges.appendChild(createBadge(c.position || "GEN", "pos"));
   badges.appendChild(createBadge(`Fit : ${score}/100`, scoreVariant));
-  badges.appendChild(createBadge(c.status || "a_evaluer", c.status === "retenu_essai" ? "warn" : "neutral"));
+  badges.appendChild(createBadge(normStatus, normStatus === "retenu_essai" ? "warn" : "neutral"));
   head.appendChild(badges);
   card.appendChild(head);
 
@@ -448,8 +457,10 @@ function rerenderCurrentPayload() {
 
   const baseFilteredCandidates = allCandidates.filter((c) => {
     const posOk = filters.position === "ALL" || String(c.position || "").toUpperCase().includes(filters.position);
-    const label = `${c.full_name || ""} ${c.position || ""} ${c.current_club_or_level || ""} ${c.status || ""}`;
-    return posOk && matchesQuery(label, filters.query);
+    const normCandStatus = normalizeCandidateStatus(c.status);
+    const candStatusOk = filters.candidateStatus === "all" || normCandStatus === filters.candidateStatus;
+    const label = `${c.full_name || ""} ${c.position || ""} ${c.current_club_or_level || ""} ${normCandStatus}`;
+    return posOk && candStatusOk && matchesQuery(label, filters.query);
   });
 
   const filteredCandidates = sortCandidatesByFit(baseFilteredCandidates, filters.sortFit);
@@ -505,7 +516,7 @@ function buildOperationalSummaryText() {
 
   const shortlisted = [];
   for (const c of candidates) {
-    if (String(c.status || "").toLowerCase() === "retenu_essai") {
+    if (normalizeCandidateStatus(c.status) === "retenu_essai") {
       shortlisted.push(`- ${c.full_name || c.candidate_id} (${c.position || "GEN"}) · Fit ${clampScore100(c.fit_score)}/100`);
     }
   }
@@ -602,7 +613,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-status", "sort-workload", "sort-fit", "filter-severity", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "filter-severity", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
