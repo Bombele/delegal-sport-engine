@@ -80,8 +80,8 @@ function setText(id, val) {
   }
 }
 
-function clampFitScore(rawScore) {
-  const num = Number(rawScore);
+function clampScore100(rawValue) {
+  const num = Number(rawValue);
   if (!Number.isFinite(num)) return 0;
   return Math.max(0, Math.min(100, num));
 }
@@ -182,6 +182,8 @@ function renderCards(containerId, items, cardBuilder) {
 
 function buildPlayerCard(p) {
   const check = evaluatePlayerWorkloadAlert(p);
+  const clampedLoad = clampScore100(p.workload_index);
+  const loadVariant = clampedLoad >= WORKLOAD_ALERT_THRESHOLD ? "alert" : clampedLoad >= 70 ? "warn" : "ok";
   const card = document.createElement("article");
   card.className = `item-card ${check.isAlert ? "item-card-alert" : ""}`;
 
@@ -204,8 +206,16 @@ function buildPlayerCard(p) {
 
   const meta = document.createElement("div");
   meta.className = "item-meta";
-  meta.textContent = `Volume 14j : ${p.minutes_14d ?? 0} min · Indice charge : ${p.workload_index ?? 0}`;
+  meta.textContent = `Volume 14j : ${p.minutes_14d ?? 0} min · Indice charge : ${clampedLoad}/100 (seuil ${WORKLOAD_ALERT_THRESHOLD})`;
   card.appendChild(meta);
+
+  const track = document.createElement("div");
+  track.className = "fit-track";
+  const fill = document.createElement("div");
+  fill.className = `fit-fill fit-fill-${loadVariant}`;
+  fill.style.width = `${clampedLoad}%`;
+  track.appendChild(fill);
+  card.appendChild(track);
 
   if (check.isAlert) {
     const note = document.createElement("div");
@@ -272,7 +282,7 @@ function buildEventCard(e) {
 }
 
 function buildCandidateCard(c) {
-  const score = clampFitScore(c.fit_score);
+  const score = clampScore100(c.fit_score);
   const scoreVariant = score >= 80 ? "ok" : score >= 65 ? "pos" : "warn";
   const card = document.createElement("article");
   card.className = "item-card";
@@ -444,7 +454,7 @@ function buildOperationalSummaryText() {
   const shortlisted = [];
   for (const c of candidates) {
     if (String(c.status || "").toLowerCase() === "retenu_essai") {
-      shortlisted.push(`- ${c.full_name || c.candidate_id} (${c.position || "GEN"}) · Fit ${clampFitScore(c.fit_score)}/100`);
+      shortlisted.push(`- ${c.full_name || c.candidate_id} (${c.position || "GEN"}) · Fit ${clampScore100(c.fit_score)}/100`);
     }
   }
 
