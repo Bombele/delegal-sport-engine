@@ -94,6 +94,12 @@ function clampScore100(rawValue) {
   return Math.max(0, Math.min(100, num));
 }
 
+function matchMinuteRank(rawMinute) {
+  const num = Number(rawMinute);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.min(130, num));
+}
+
 function normalizePlayerStatus(rawStatus) {
   return String(rawStatus || "disponible").trim().toLowerCase();
 }
@@ -117,6 +123,7 @@ function getFilterState() {
   const sortEl = document.getElementById("sort-workload");
   const sortFitEl = document.getElementById("sort-fit");
   const sortSevEl = document.getElementById("sort-severity");
+  const sortEventMinEl = document.getElementById("sort-event-minute");
   const sevEl = document.getElementById("filter-severity");
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
@@ -128,6 +135,7 @@ function getFilterState() {
     sortWorkload: (sortEl && sortEl.value ? sortEl.value : "default").trim().toLowerCase(),
     sortFit: (sortFitEl && sortFitEl.value ? sortFitEl.value : "default").trim().toLowerCase(),
     sortSeverity: (sortSevEl && sortSevEl.value ? sortSevEl.value : "default").trim().toLowerCase(),
+    sortEventMinute: (sortEventMinEl && sortEventMinEl.value ? sortEventMinEl.value : "default").trim().toLowerCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
     recruitmentNeeded: (recEl && recEl.value ? recEl.value : "all").trim().toLowerCase(),
     query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase(),
@@ -142,6 +150,7 @@ function resetFilters() {
   const sortEl = document.getElementById("sort-workload");
   const sortFitEl = document.getElementById("sort-fit");
   const sortSevEl = document.getElementById("sort-severity");
+  const sortEventMinEl = document.getElementById("sort-event-minute");
   const sevEl = document.getElementById("filter-severity");
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
@@ -152,6 +161,7 @@ function resetFilters() {
   if (sortEl) sortEl.value = "default";
   if (sortFitEl) sortFitEl.value = "default";
   if (sortSevEl) sortSevEl.value = "default";
+  if (sortEventMinEl) sortEventMinEl.value = "default";
   if (sevEl) sevEl.value = "ALL";
   if (recEl) recEl.value = "all";
   if (qEl) qEl.value = "";
@@ -207,6 +217,16 @@ function sortGapsBySeverity(gaps, sortMode) {
     copy.sort((a, b) => severityRank(b.severity) - severityRank(a.severity));
   } else if (sortMode === "asc") {
     copy.sort((a, b) => severityRank(a.severity) - severityRank(b.severity));
+  }
+  return copy;
+}
+
+function sortEventsByMinute(events, sortMode) {
+  const copy = Array.isArray(events) ? [...events] : [];
+  if (sortMode === "asc") {
+    copy.sort((a, b) => matchMinuteRank(a.match_minute) - matchMinuteRank(b.match_minute));
+  } else if (sortMode === "desc") {
+    copy.sort((a, b) => matchMinuteRank(b.match_minute) - matchMinuteRank(a.match_minute));
   }
   return copy;
 }
@@ -482,10 +502,12 @@ function rerenderCurrentPayload() {
 
   const filteredGaps = sortGapsBySeverity(baseFilteredGaps, filters.sortSeverity);
 
-  const filteredEvents = allEvents.filter((e) => {
+  const baseFilteredEvents = allEvents.filter((e) => {
     const label = `${e.match_minute || ""} ${e.category || ""} ${e.zone_tag || ""}`;
     return matchesQuery(label, filters.query);
   });
+
+  const filteredEvents = sortEventsByMinute(baseFilteredEvents, filters.sortEventMinute);
 
   const baseFilteredCandidates = allCandidates.filter((c) => {
     const posOk = filters.position === "ALL" || String(c.position || "").toUpperCase().includes(filters.position);
@@ -645,7 +667,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
