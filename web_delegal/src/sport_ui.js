@@ -22,6 +22,14 @@ const FALLBACK_PAYLOAD = {
       status: "blesse",
       minutes_14d: 285,
       workload_index: 92.0
+    },
+    {
+      player_id: "p_003",
+      full_name: "Mateo Silva",
+      primary_position: "DC",
+      status: "incertain",
+      minutes_14d: 195,
+      workload_index: 74.0
     }
   ],
   sessions: [
@@ -86,13 +94,19 @@ function clampScore100(rawValue) {
   return Math.max(0, Math.min(100, num));
 }
 
+function normalizePlayerStatus(rawStatus) {
+  return String(rawStatus || "disponible").trim().toLowerCase();
+}
+
 function getFilterState() {
   const posEl = document.getElementById("filter-position");
+  const statusEl = document.getElementById("filter-status");
   const sevEl = document.getElementById("filter-severity");
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
   return {
     position: (posEl && posEl.value ? posEl.value : "ALL").trim().toUpperCase(),
+    status: (statusEl && statusEl.value ? statusEl.value : "ALL").trim().toLowerCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
     query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase(),
     alertsOnly: Boolean(alertsOnlyEl && alertsOnlyEl.checked)
@@ -101,10 +115,12 @@ function getFilterState() {
 
 function resetFilters() {
   const posEl = document.getElementById("filter-position");
+  const statusEl = document.getElementById("filter-status");
   const sevEl = document.getElementById("filter-severity");
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
   if (posEl) posEl.value = "ALL";
+  if (statusEl) statusEl.value = "ALL";
   if (sevEl) sevEl.value = "ALL";
   if (qEl) qEl.value = "";
   if (alertsOnlyEl) alertsOnlyEl.checked = false;
@@ -184,6 +200,8 @@ function buildPlayerCard(p) {
   const check = evaluatePlayerWorkloadAlert(p);
   const clampedLoad = clampScore100(p.workload_index);
   const loadVariant = clampedLoad >= WORKLOAD_ALERT_THRESHOLD ? "alert" : clampedLoad >= 70 ? "warn" : "ok";
+  const normStatus = normalizePlayerStatus(p.status);
+  const statusVariant = normStatus === "blesse" ? "alert" : normStatus === "incertain" ? "warn" : "ok";
   const card = document.createElement("article");
   card.className = `item-card ${check.isAlert ? "item-card-alert" : ""}`;
 
@@ -197,7 +215,7 @@ function buildPlayerCard(p) {
   const badges = document.createElement("div");
   badges.className = "item-badges";
   badges.appendChild(createBadge(p.primary_position || "GEN", "pos"));
-  badges.appendChild(createBadge(p.status || "statut", p.status === "blesse" ? "warn" : "ok"));
+  badges.appendChild(createBadge(normStatus, statusVariant));
   if (check.isAlert) {
     badges.appendChild(createBadge("Alerte charge", "alert"));
   }
@@ -366,8 +384,10 @@ function rerenderCurrentPayload() {
 
   const baseFilteredPlayers = allPlayers.filter((p) => {
     const posOk = filters.position === "ALL" || String(p.primary_position || "").toUpperCase().includes(filters.position);
-    const label = `${p.full_name || ""} ${p.primary_position || ""} ${p.status || ""}`;
-    return posOk && matchesQuery(label, filters.query);
+    const normStatus = normalizePlayerStatus(p.status);
+    const statusOk = filters.status === "all" || normStatus === filters.status;
+    const label = `${p.full_name || ""} ${p.primary_position || ""} ${normStatus}`;
+    return posOk && statusOk && matchesQuery(label, filters.query);
   });
 
   let alertCount = 0;
@@ -550,7 +570,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-severity", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-position", "filter-status", "filter-severity", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
