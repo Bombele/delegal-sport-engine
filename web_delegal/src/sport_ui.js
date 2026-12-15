@@ -101,12 +101,14 @@ function normalizePlayerStatus(rawStatus) {
 function getFilterState() {
   const posEl = document.getElementById("filter-position");
   const statusEl = document.getElementById("filter-status");
+  const sortEl = document.getElementById("sort-workload");
   const sevEl = document.getElementById("filter-severity");
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
   return {
     position: (posEl && posEl.value ? posEl.value : "ALL").trim().toUpperCase(),
-    status: (statusEl && statusEl.value ? statusEl.value : "ALL").trim().toLowerCase(),
+    status: (statusEl && statusEl.value ? statusEl.value : "all").trim().toLowerCase(),
+    sortWorkload: (sortEl && sortEl.value ? sortEl.value : "default").trim().toLowerCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
     query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase(),
     alertsOnly: Boolean(alertsOnlyEl && alertsOnlyEl.checked)
@@ -116,16 +118,18 @@ function getFilterState() {
 function resetFilters() {
   const posEl = document.getElementById("filter-position");
   const statusEl = document.getElementById("filter-status");
+  const sortEl = document.getElementById("sort-workload");
   const sevEl = document.getElementById("filter-severity");
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
   if (posEl) posEl.value = "ALL";
-  if (statusEl) statusEl.value = "ALL";
+  if (statusEl) statusEl.value = "all";
+  if (sortEl) sortEl.value = "default";
   if (sevEl) sevEl.value = "ALL";
   if (qEl) qEl.value = "";
   if (alertsOnlyEl) alertsOnlyEl.checked = false;
   rerenderCurrentPayload();
-  setText("action-feedback", "Filtres réinitialisés.");
+  setText("action-feedback", "Filtres et tri réinitialisés.");
 }
 
 function matchesQuery(text, query) {
@@ -147,6 +151,16 @@ function evaluatePlayerWorkloadAlert(player) {
     isAlert: reasons.length > 0,
     reasons
   };
+}
+
+function sortPlayersByWorkload(players, sortMode) {
+  const copy = Array.isArray(players) ? [...players] : [];
+  if (sortMode === "desc") {
+    copy.sort((a, b) => clampScore100(b.workload_index) - clampScore100(a.workload_index));
+  } else if (sortMode === "asc") {
+    copy.sort((a, b) => clampScore100(a.workload_index) - clampScore100(b.workload_index));
+  }
+  return copy;
 }
 
 function normalizeGapItem(rawGap, idx) {
@@ -400,9 +414,11 @@ function rerenderCurrentPayload() {
     }
   }
 
-  const displayedPlayers = filters.alertsOnly
+  const alertsFiltered = filters.alertsOnly
     ? baseFilteredPlayers.filter((p) => evaluatePlayerWorkloadAlert(p).isAlert)
     : baseFilteredPlayers;
+
+  const displayedPlayers = sortPlayersByWorkload(alertsFiltered, filters.sortWorkload);
 
   const filteredGaps = allGaps.filter((g) => {
     const sevOk = filters.severity === "ALL" || g.severity === filters.severity;
@@ -570,7 +586,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-status", "filter-severity", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-position", "filter-status", "sort-workload", "filter-severity", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
