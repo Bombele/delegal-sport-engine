@@ -3,69 +3,85 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Delegal Sport — Interface Club & Vidéo</title>
+  <title>Delegal Sport — Manager Desk</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; }
-    header { background: #1e293b; padding: 14px 20px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    main { max-width: 1100px; margin: 20px auto; padding: 0 16px; display: grid; gap: 16px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; }
-    .kpi-val { font-size: 1.6rem; font-weight: 700; color: #38bdf8; }
-    .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-    video { width: 100%; max-height: 360px; background: #020617; border-radius: 6px; margin-top: 10px; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #0b1120; color: #f8fafc; }
+    .topbar { background: linear-gradient(90deg, #0f172a, #172554); border-bottom: 1px solid #1e3a8a; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-weight: 800; letter-spacing: 0.04em; color: #38bdf8; }
+    .layout { max-width: 1180px; margin: 16px auto; padding: 0 14px; display: grid; grid-template-columns: 220px 1fr; gap: 14px; }
+    @media (max-width: 780px) { .layout { grid-template-columns: 1fr; } }
+    .sidebar { background: #111827; border: 1px solid #1f2937; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; height: fit-content; }
+    .nav-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 10px 12px; text-align: left; font-weight: 600; cursor: pointer; }
+    .nav-btn.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
+    .content { display: grid; gap: 14px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 8px; padding: 14px; }
+    .kpi-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; color: #38bdf8; margin-top: 4px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    video { width: 100%; max-height: 340px; background: #020617; border-radius: 6px; margin-top: 10px; }
     ul { padding-left: 18px; margin: 8px 0 0; }
     li { margin-bottom: 6px; font-size: 0.92rem; color: #e2e8f0; }
-    a { color: #38bdf8; text-decoration: none; }
+    [data-tab-panel] { display: none; }
+    [data-tab-panel].active { display: block; }
+    a { color: #38bdf8; text-decoration: none; font-size: 0.9rem; }
   </style>
 </head>
 <body>
-  <header>
+  <header class="topbar">
     <div>
-      <strong>DELEGAL SPORT</strong> — Club: <span id="meta-club">-</span> | Source: <span id="meta-source">-</span>
+      <span class="brand">DELEGAL SPORT MANAGER</span> — Club: <strong id="meta-club">-</strong> | Source: <span id="meta-source">-</span>
     </div>
-    <nav>
-      <a href="../../index.html">Accueil Delegal</a>
-    </nav>
+    <a href="../../index.html">Accueil</a>
   </header>
 
-  <main>
-    <section class="card controls">
-      <label>
-        Charger payload JSON :
-        <input id="json-file-input" type="file" accept=".json,application/json" />
-      </label>
-      <label>
-        Charger vidéo locale (test) :
-        <input id="video-file-input" type="file" accept="video/*" />
-      </label>
-      <div id="video-meta" style="width:100%; font-size:0.88rem; color:#94a3b8;">
-        Aucune vidéo chargée pour le moment.
-      </div>
-      <video id="video-preview" controls playsinline></video>
-    </section>
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="nav-btn active" data-tab-btn="effectif">Effectif & Charge</button>
+      <button class="nav-btn" data-tab-btn="diagnostics">Diagnostics & Tactique</button>
+      <button class="nav-btn" data-tab-btn="video">Vidéo & Moments Clés</button>
+      <button class="nav-btn" data-tab-btn="recrutement">Recrutement & Cibles</button>
+    </aside>
 
-    <section class="kpis">
-      <div class="card"><div>Joueurs</div><div id="kpi-players" class="kpi-val">0</div></div>
-      <div class="card"><div>Séances / Matchs</div><div id="kpi-sessions" class="kpi-val">0</div></div>
-      <div class="card"><div>Événements</div><div id="kpi-events" class="kpi-val">0</div></div>
-      <div class="card"><div>Lacunes détectées</div><div id="kpi-gaps" class="kpi-val">0</div></div>
-    </section>
+    <main class="content">
+      <section class="kpis">
+        <div class="card"><div class="kpi-label">Joueurs</div><div id="kpi-players" class="kpi-val">0</div></div>
+        <div class="card"><div class="kpi-label">Séances / Matchs</div><div id="kpi-sessions" class="kpi-val">0</div></div>
+        <div class="card"><div class="kpi-label">Événements</div><div id="kpi-events" class="kpi-val">0</div></div>
+        <div class="card"><div class="kpi-label">Lacunes</div><div id="kpi-gaps" class="kpi-val">0</div></div>
+        <div class="card"><div class="kpi-label">Candidats</div><div id="kpi-candidates" class="kpi-val">0</div></div>
+      </section>
 
-    <section class="card">
-      <h3>Lacunes & Actions d'Entraînement</h3>
-      <ul id="list-gaps"></ul>
-    </section>
+      <section class="card controls">
+        <label>Payload JSON : <input id="json-file-input" type="file" accept=".json,application/json" /></label>
+        <label>Vidéo locale : <input id="video-file-input" type="file" accept="video/*" /></label>
+      </section>
 
-    <section class="card">
-      <h3>Événements & Moments Clés</h3>
-      <ul id="list-events"></ul>
-    </section>
+      <section class="card active" data-tab-panel="effectif">
+        <h3>Effectif, Disponibilité & Charge (14 jours)</h3>
+        <ul id="list-players"></ul>
+      </section>
 
-    <section class="card">
-      <h3>Profilage Recrutement</h3>
-      <ul id="list-candidates"></ul>
-    </section>
-  </main>
+      <section class="card" data-tab-panel="diagnostics">
+        <h3>Diagnostics Club & Plan d'Entraînement</h3>
+        <ul id="list-gaps"></ul>
+      </section>
+
+      <section class="card" data-tab-panel="video">
+        <h3>Lecteur Vidéo & Événements / Moments Clés</h3>
+        <div id="video-meta" style="font-size:0.88rem; color:#94a3b8;">Aucune vidéo locale chargée.</div>
+        <video id="video-preview" controls playsinline></video>
+        <h4 style="margin-top:14px; margin-bottom:6px;">Événements détectés / consignés</h4>
+        <ul id="list-events"></ul>
+      </section>
+
+      <section class="card" data-tab-panel="recrutement">
+        <h3>Profilage Recrutement & Adéquation Poste</h3>
+        <ul id="list-candidates"></ul>
+      </section>
+    </main>
+  </div>
 
   <script src="../../src/sport_ui.js"></script>
 </body>

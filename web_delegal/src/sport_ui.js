@@ -6,12 +6,20 @@ const FALLBACK_PAYLOAD = {
   club_id: "pilot_club",
   players: [
     {
-      player_id: "p_01",
-      full_name: "Joueur Démo 1",
+      player_id: "p_001",
+      full_name: "Lucas Martin",
       primary_position: "DC",
       status: "disponible",
-      minutes_14d: 180,
-      workload_index: 68.0
+      minutes_14d: 240,
+      workload_index: 78.0
+    },
+    {
+      player_id: "p_002",
+      full_name: "Noah Laurent",
+      primary_position: "MDC",
+      status: "blesse",
+      minutes_14d: 285,
+      workload_index: 92.0
     }
   ],
   sessions: [
@@ -51,10 +59,10 @@ const FALLBACK_PAYLOAD = {
   candidates: [
     {
       candidate_id: "c_01",
-      full_name: "Profil Cible 1",
-      position: "DC",
-      current_club_or_level: "Provincial",
-      fit_score: 78.5,
+      full_name: "Samir Haddad",
+      position: "MDC",
+      current_club_or_level: "P1 / D3 Amateur",
+      fit_score: 81.5,
       status: "a_evaluer"
     }
   ]
@@ -74,7 +82,7 @@ function renderList(containerId, items, formatter) {
   const bounded = Array.isArray(items) ? items.slice(0, MAX_RENDERED_ITEMS) : [];
   if (bounded.length === 0) {
     const li = document.createElement("li");
-    li.textContent = "Aucun élément enregistré.";
+    li.textContent = "Aucune donnée disponible.";
     ul.appendChild(li);
     return;
   }
@@ -82,6 +90,17 @@ function renderList(containerId, items, formatter) {
     const li = document.createElement("li");
     li.textContent = formatter(item);
     ul.appendChild(li);
+  }
+}
+
+function switchTab(tabName) {
+  const panels = document.querySelectorAll("[data-tab-panel]");
+  const buttons = document.querySelectorAll("[data-tab-btn]");
+  for (const p of panels) {
+    p.classList.toggle("active", p.getAttribute("data-tab-panel") === tabName);
+  }
+  for (const b of buttons) {
+    b.classList.toggle("active", b.getAttribute("data-tab-btn") === tabName);
   }
 }
 
@@ -99,6 +118,11 @@ function applyPayload(payload, sourceLabel) {
   setText("kpi-sessions", sessions.length);
   setText("kpi-events", events.length);
   setText("kpi-gaps", gaps.length);
+  setText("kpi-candidates", candidates.length);
+
+  renderList("list-players", players, (p) =>
+    `${p.full_name || p.player_id} | ${p.primary_position || "GEN"} | État: ${p.status || "-"} | 14j: ${p.minutes_14d ?? 0} min | Charge: ${p.workload_index ?? 0}`
+  );
 
   renderList("list-gaps", gaps, (g) =>
     `[${String(g.severity || "").toUpperCase()}] ${g.title || g.gap_id} — Poste: ${g.target_position || "GEN"} | Action: ${g.training_action || "-"}`
@@ -109,7 +133,7 @@ function applyPayload(payload, sourceLabel) {
   );
 
   renderList("list-candidates", candidates, (c) =>
-    `${c.full_name || c.candidate_id} (${c.position || "GEN"}) — Score: ${c.fit_score ?? 0}/100 [${c.status || ""}]`
+    `${c.full_name || c.candidate_id} (${c.position || "GEN"}) — Fit: ${c.fit_score ?? 0}/100 | Niveau: ${c.current_club_or_level || "-"} [${c.status || ""}]`
   );
 }
 
@@ -128,6 +152,14 @@ async function loadDefaultPayload() {
 }
 
 function bindControls() {
+  const buttons = document.querySelectorAll("[data-tab-btn]");
+  for (const b of buttons) {
+    b.addEventListener("click", () => {
+      const target = b.getAttribute("data-tab-btn");
+      if (target) switchTab(target);
+    });
+  }
+
   const jsonInput = document.getElementById("json-file-input");
   if (jsonInput) {
     jsonInput.addEventListener("change", (ev) => {
@@ -157,7 +189,7 @@ function bindControls() {
       vidPlayer.src = url;
       const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
       if (vidMeta) {
-        vidMeta.textContent = `Fichier chargé : ${file.name} (${sizeMb} Mo). Pour extraire les keyframes/événements, placez-le dans data/incoming/matches/ et lancez src/pipeline/runner.py.`;
+        vidMeta.textContent = `Vidéo chargée : ${file.name} (${sizeMb} Mo). Pour extraction pipeline complète, placez-la dans data/incoming/matches/ et lancez runner.py.`;
       }
     });
   }
@@ -165,5 +197,6 @@ function bindControls() {
 
 document.addEventListener("DOMContentLoaded", () => {
   bindControls();
+  switchTab("effectif");
   loadDefaultPayload();
 });
