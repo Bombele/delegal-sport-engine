@@ -104,6 +104,10 @@ function normalizeZoneTag(rawZone) {
   return String(rawZone || "n/a").trim().toLowerCase();
 }
 
+function normalizeEventCategory(rawCategory) {
+  return String(rawCategory || "evenement").trim().toLowerCase();
+}
+
 function normalizePlayerStatus(rawStatus) {
   return String(rawStatus || "disponible").trim().toLowerCase();
 }
@@ -129,6 +133,7 @@ function getFilterState() {
   const sortSevEl = document.getElementById("sort-severity");
   const sortEventMinEl = document.getElementById("sort-event-minute");
   const eventZoneEl = document.getElementById("filter-event-zone");
+  const eventCatEl = document.getElementById("filter-event-category");
   const sevEl = document.getElementById("filter-severity");
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
@@ -142,6 +147,7 @@ function getFilterState() {
     sortSeverity: (sortSevEl && sortSevEl.value ? sortSevEl.value : "default").trim().toLowerCase(),
     sortEventMinute: (sortEventMinEl && sortEventMinEl.value ? sortEventMinEl.value : "default").trim().toLowerCase(),
     eventZone: (eventZoneEl && eventZoneEl.value ? eventZoneEl.value : "ALL").trim().toLowerCase(),
+    eventCategory: (eventCatEl && eventCatEl.value ? eventCatEl.value : "ALL").trim().toLowerCase(),
     severity: (sevEl && sevEl.value ? sevEl.value : "ALL").trim().toLowerCase(),
     recruitmentNeeded: (recEl && recEl.value ? recEl.value : "all").trim().toLowerCase(),
     query: (qEl && qEl.value ? qEl.value : "").trim().toLowerCase(),
@@ -158,6 +164,7 @@ function resetFilters() {
   const sortSevEl = document.getElementById("sort-severity");
   const sortEventMinEl = document.getElementById("sort-event-minute");
   const eventZoneEl = document.getElementById("filter-event-zone");
+  const eventCatEl = document.getElementById("filter-event-category");
   const sevEl = document.getElementById("filter-severity");
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
@@ -170,6 +177,7 @@ function resetFilters() {
   if (sortSevEl) sortSevEl.value = "default";
   if (sortEventMinEl) sortEventMinEl.value = "default";
   if (eventZoneEl) eventZoneEl.value = "ALL";
+  if (eventCatEl) eventCatEl.value = "ALL";
   if (sevEl) sevEl.value = "ALL";
   if (recEl) recEl.value = "all";
   if (qEl) qEl.value = "";
@@ -370,6 +378,7 @@ function buildGapCard(rawGap) {
 }
 
 function buildEventCard(e) {
+  const catNorm = normalizeEventCategory(e && e.category);
   const card = document.createElement("article");
   card.className = "item-card";
 
@@ -377,11 +386,12 @@ function buildEventCard(e) {
   head.className = "item-head";
   const title = document.createElement("strong");
   title.className = "item-title";
-  title.textContent = `${e.match_minute ?? 0}' · ${e.category || "Événement"}`;
+  title.textContent = `${e.match_minute ?? 0}' · ${catNorm}`;
   head.appendChild(title);
 
   const badges = document.createElement("div");
   badges.className = "item-badges";
+  badges.appendChild(createBadge(`Catégorie : ${catNorm}`, "warn"));
   badges.appendChild(createBadge(`Zone : ${normalizeZoneTag(e.zone_tag)}`, "pos"));
   badges.appendChild(createBadge(`Fiabilité : ${e.confidence_weight ?? "-"}`, "neutral"));
   head.appendChild(badges);
@@ -512,9 +522,11 @@ function rerenderCurrentPayload() {
 
   const baseFilteredEvents = allEvents.filter((e) => {
     const zoneNorm = normalizeZoneTag(e && e.zone_tag);
+    const catNorm = normalizeEventCategory(e && e.category);
     const zoneOk = filters.eventZone === "all" || zoneNorm === filters.eventZone;
-    const label = `${e.match_minute || ""} ${e.category || ""} ${zoneNorm}`;
-    return zoneOk && matchesQuery(label, filters.query);
+    const catOk = filters.eventCategory === "all" || catNorm === filters.eventCategory;
+    const label = `${e.match_minute || ""} ${catNorm} ${zoneNorm}`;
+    return zoneOk && catOk && matchesQuery(label, filters.query);
   });
 
   const filteredEvents = sortEventsByMinute(baseFilteredEvents, filters.sortEventMinute);
@@ -677,7 +689,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "filter-event-zone", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "filter-event-zone", "filter-event-category", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
