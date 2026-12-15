@@ -1,4 +1,6 @@
 const MAX_RENDERED_ITEMS = 100;
+const WORKLOAD_ALERT_THRESHOLD = 85;
+const MINUTES_14D_ALERT_THRESHOLD = 240;
 
 const FALLBACK_PAYLOAD = {
   schema_version: "1.0.0",
@@ -94,6 +96,22 @@ function matchesQuery(text, query) {
   return String(text || "").toLowerCase().includes(query);
 }
 
+function evaluatePlayerWorkloadAlert(player) {
+  const workload = Number(player && player.workload_index != null ? player.workload_index : 0);
+  const mins14d = Number(player && player.minutes_14d != null ? player.minutes_14d : 0);
+  const reasons = [];
+  if (!Number.isNaN(workload) && workload >= WORKLOAD_ALERT_THRESHOLD) {
+    reasons.push(`Charge ${workload}>=${WORKLOAD_ALERT_THRESHOLD}`);
+  }
+  if (!Number.isNaN(mins14d) && mins14d >= MINUTES_14D_ALERT_THRESHOLD) {
+    reasons.push(`14j ${mins14d}>=${MINUTES_14D_ALERT_THRESHOLD}min`);
+  }
+  return {
+    isAlert: reasons.length > 0,
+    reasons
+  };
+}
+
 function renderList(containerId, items, formatter) {
   const ul = document.getElementById(containerId);
   if (!ul) return;
@@ -163,6 +181,16 @@ function rerenderCurrentPayload() {
     return posOk && matchesQuery(label, filters.query);
   });
 
+  let alertCount = 0;
+  const alertNames = [];
+  for (const p of filteredPlayers.slice(0, MAX_RENDERED_ITEMS)) {
+    const check = evaluatePlayerWorkloadAlert(p);
+    if (check.isAlert) {
+      alertCount += 1;
+      alertNames.push(`${p.full_name || p.player_id} (${check.reasons.join(", ")})`);
+    }
+  }
+
   const filteredGaps = allGaps.filter((g) => {
     const sevOk = filters.severity === "ALL" || String(g.severity || "").toLowerCase() === filters.severity;
     const posOk = filters.position === "ALL" || String(g.target_position || "").toUpperCase().includes(filters.position);
@@ -188,10 +216,19 @@ function rerenderCurrentPayload() {
   setText("kpi-events", filteredEvents.length);
   setText("kpi-gaps", filteredGaps.length);
   setText("kpi-candidates", filteredCandidates.length);
-
-  renderList("list-players", filteredPlayers, (p) =>
-    `${p.full_name || p.player_id} | ${p.primary_position || "GEN"} | État: ${p.status || "-"} | 14j: ${p.minutes_14d ?? 0} min | Charge: ${p.workload_index ?? 0}`
+  setText("workload-alert-count", alertCount);
+  setText(
+    "workload-alert-summary",
+    alertCount > 0
+      ? `Alertes actives : ${alertNames.join(" ; ")}`
+      : "Aucune surcharge détectée sur la sélection."
   );
+
+  renderList("list-players", filteredPlayers, (p) => {
+    const check = evaluatePlayerWorkloadAlert(p);
+    const badge = check.isAlert ? `[ALERTE CHARGE: ${check.reasons.join(" / ")}]` : "[OK]";
+    return `${badge} ${p.full_name || p.player_id} | ${p.primary_position || "GEN"} | État: ${p.status || "-"} | 14j: ${p.minutes_14d ?? 0} min | Charge: ${p.workload_index ?? 0}`;
+  });
 
   renderList("list-gaps", filteredGaps, (g) =>
     `[${String(g.severity || "").toUpperCase()}] ${g.title || g.gap_id} — Poste: ${g.target_position || "GEN"} | Action: ${g.training_action || "-"}`

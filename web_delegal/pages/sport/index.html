@@ -19,6 +19,8 @@
     .card { background: #111827; border: 1px solid #1f2937; border-radius: 8px; padding: 14px; }
     .kpi-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; }
     .kpi-val { font-size: 1.5rem; font-weight: 800; color: #38bdf8; margin-top: 4px; }
+    .alert-banner { background: #1e1b4b; border: 1px solid #4338ca; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.9rem; }
+    .alert-pill { display: inline-block; background: #991b1b; color: #fef2f2; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     select, input[type="search"], button.act { background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 6px 10px; }
     button.act { background: #0369a1; border-color: #38bdf8; font-weight: 600; cursor: pointer; }
@@ -89,6 +91,10 @@
 
       <section class="card active" data-tab-panel="effectif">
         <h3>Effectif, Disponibilité & Charge (14 jours)</h3>
+        <div class="alert-banner">
+          <span class="alert-pill">Alertes charge: <strong id="workload-alert-count">0</strong></span>
+          <span id="workload-alert-summary">Aucune surcharge détectée sur la sélection.</span>
+        </div>
         <ul id="list-players"></ul>
       </section>
 
