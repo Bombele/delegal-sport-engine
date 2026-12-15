@@ -80,6 +80,12 @@ function setText(id, val) {
   }
 }
 
+function clampFitScore(rawScore) {
+  const num = Number(rawScore);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.min(100, num));
+}
+
 function getFilterState() {
   const posEl = document.getElementById("filter-position");
   const sevEl = document.getElementById("filter-severity");
@@ -266,6 +272,8 @@ function buildEventCard(e) {
 }
 
 function buildCandidateCard(c) {
+  const score = clampFitScore(c.fit_score);
+  const scoreVariant = score >= 80 ? "ok" : score >= 65 ? "pos" : "warn";
   const card = document.createElement("article");
   card.className = "item-card";
 
@@ -279,7 +287,7 @@ function buildCandidateCard(c) {
   const badges = document.createElement("div");
   badges.className = "item-badges";
   badges.appendChild(createBadge(c.position || "GEN", "pos"));
-  badges.appendChild(createBadge(`Fit : ${c.fit_score ?? 0}/100`, "ok"));
+  badges.appendChild(createBadge(`Fit : ${score}/100`, scoreVariant));
   badges.appendChild(createBadge(c.status || "a_evaluer", c.status === "retenu_essai" ? "warn" : "neutral"));
   head.appendChild(badges);
   card.appendChild(head);
@@ -288,6 +296,14 @@ function buildCandidateCard(c) {
   meta.className = "item-meta";
   meta.textContent = `Niveau / Club : ${c.current_club_or_level || "-"}`;
   card.appendChild(meta);
+
+  const track = document.createElement("div");
+  track.className = "fit-track";
+  const fill = document.createElement("div");
+  fill.className = `fit-fill fit-fill-${scoreVariant}`;
+  fill.style.width = `${score}%`;
+  track.appendChild(fill);
+  card.appendChild(track);
   return card;
 }
 
@@ -428,7 +444,7 @@ function buildOperationalSummaryText() {
   const shortlisted = [];
   for (const c of candidates) {
     if (String(c.status || "").toLowerCase() === "retenu_essai") {
-      shortlisted.push(`- ${c.full_name || c.candidate_id} (${c.position || "GEN"}) · Fit ${c.fit_score ?? 0}/100`);
+      shortlisted.push(`- ${c.full_name || c.candidate_id} (${c.position || "GEN"}) · Fit ${clampFitScore(c.fit_score)}/100`);
     }
   }
 
