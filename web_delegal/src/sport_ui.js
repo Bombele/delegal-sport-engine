@@ -116,10 +116,10 @@ function evaluatePlayerWorkloadAlert(player) {
   const mins14d = Number(player && player.minutes_14d != null ? player.minutes_14d : 0);
   const reasons = [];
   if (!Number.isNaN(workload) && workload >= WORKLOAD_ALERT_THRESHOLD) {
-    reasons.push(`Charge ${workload}>=${WORKLOAD_ALERT_THRESHOLD}`);
+    reasons.push(`Charge ${workload} >= ${WORKLOAD_ALERT_THRESHOLD}`);
   }
   if (!Number.isNaN(mins14d) && mins14d >= MINUTES_14D_ALERT_THRESHOLD) {
-    reasons.push(`14j ${mins14d}>=${MINUTES_14D_ALERT_THRESHOLD}min`);
+    reasons.push(`14j ${mins14d} >= ${MINUTES_14D_ALERT_THRESHOLD} min`);
   }
   return {
     isAlert: reasons.length > 0,
@@ -127,22 +127,145 @@ function evaluatePlayerWorkloadAlert(player) {
   };
 }
 
-function renderList(containerId, items, formatter) {
-  const ul = document.getElementById(containerId);
-  if (!ul) return;
-  ul.innerHTML = "";
+function createBadge(text, variant) {
+  const span = document.createElement("span");
+  span.className = `badge badge-${variant || "neutral"}`;
+  span.textContent = text;
+  return span;
+}
+
+function renderCards(containerId, items, cardBuilder) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = "";
   const bounded = Array.isArray(items) ? items.slice(0, MAX_RENDERED_ITEMS) : [];
   if (bounded.length === 0) {
-    const li = document.createElement("li");
-    li.textContent = "Aucune donnée correspondante.";
-    ul.appendChild(li);
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "Aucune donnée correspondante pour les filtres actifs.";
+    container.appendChild(empty);
     return;
   }
   for (const item of bounded) {
-    const li = document.createElement("li");
-    li.textContent = formatter(item);
-    ul.appendChild(li);
+    container.appendChild(cardBuilder(item));
   }
+}
+
+function buildPlayerCard(p) {
+  const check = evaluatePlayerWorkloadAlert(p);
+  const card = document.createElement("article");
+  card.className = `item-card ${check.isAlert ? "item-card-alert" : ""}`;
+
+  const head = document.createElement("div");
+  head.className = "item-head";
+  const title = document.createElement("strong");
+  title.className = "item-title";
+  title.textContent = p.full_name || p.player_id || "Joueur";
+  head.appendChild(title);
+
+  const badges = document.createElement("div");
+  badges.className = "item-badges";
+  badges.appendChild(createBadge(p.primary_position || "GEN", "pos"));
+  badges.appendChild(createBadge(p.status || "statut", p.status === "blesse" ? "warn" : "ok"));
+  if (check.isAlert) {
+    badges.appendChild(createBadge("Alerte charge", "alert"));
+  }
+  head.appendChild(badges);
+  card.appendChild(head);
+
+  const meta = document.createElement("div");
+  meta.className = "item-meta";
+  meta.textContent = `Volume 14j : ${p.minutes_14d ?? 0} min · Indice charge : ${p.workload_index ?? 0}`;
+  card.appendChild(meta);
+
+  if (check.isAlert) {
+    const note = document.createElement("div");
+    note.className = "item-note";
+    note.textContent = `Seuil dépassé : ${check.reasons.join(" · ")}`;
+    card.appendChild(note);
+  }
+  return card;
+}
+
+function buildGapCard(g) {
+  const sev = String(g.severity || "modere").toLowerCase();
+  const variant = sev === "critique" ? "alert" : sev === "modere" ? "warn" : "neutral";
+  const card = document.createElement("article");
+  card.className = "item-card";
+
+  const head = document.createElement("div");
+  head.className = "item-head";
+  const title = document.createElement("strong");
+  title.className = "item-title";
+  title.textContent = g.title || g.gap_id || "Lacune identifiée";
+  head.appendChild(title);
+
+  const badges = document.createElement("div");
+  badges.className = "item-badges";
+  badges.appendChild(createBadge(String(g.severity || "modere").toUpperCase(), variant));
+  badges.appendChild(createBadge(`Poste : ${g.target_position || "GEN"}`, "pos"));
+  if (g.recruitment_needed) {
+    badges.appendChild(createBadge("Recrutement ciblé", "alert"));
+  }
+  head.appendChild(badges);
+  card.appendChild(head);
+
+  const meta = document.createElement("div");
+  meta.className = "item-meta";
+  meta.textContent = `Plan séance : ${g.training_action || "-"}`;
+  card.appendChild(meta);
+
+  const note = document.createElement("div");
+  note.className = "item-note";
+  note.textContent = `Preuves : ${g.evidence_count ?? 0} · Confiance : ${g.confidence_score ?? "-"}`;
+  card.appendChild(note);
+  return card;
+}
+
+function buildEventCard(e) {
+  const card = document.createElement("article");
+  card.className = "item-card";
+
+  const head = document.createElement("div");
+  head.className = "item-head";
+  const title = document.createElement("strong");
+  title.className = "item-title";
+  title.textContent = `${e.match_minute ?? 0}' · ${e.category || "Événement"}`;
+  head.appendChild(title);
+
+  const badges = document.createElement("div");
+  badges.className = "item-badges";
+  badges.appendChild(createBadge(`Zone : ${e.zone_tag || "n/a"}`, "pos"));
+  badges.appendChild(createBadge(`Fiabilité : ${e.confidence_weight ?? "-"}`, "neutral"));
+  head.appendChild(badges);
+  card.appendChild(head);
+  return card;
+}
+
+function buildCandidateCard(c) {
+  const card = document.createElement("article");
+  card.className = "item-card";
+
+  const head = document.createElement("div");
+  head.className = "item-head";
+  const title = document.createElement("strong");
+  title.className = "item-title";
+  title.textContent = c.full_name || c.candidate_id || "Candidat";
+  head.appendChild(title);
+
+  const badges = document.createElement("div");
+  badges.className = "item-badges";
+  badges.appendChild(createBadge(c.position || "GEN", "pos"));
+  badges.appendChild(createBadge(`Fit : ${c.fit_score ?? 0}/100`, "ok"));
+  badges.appendChild(createBadge(c.status || "a_evaluer", c.status === "retenu_essai" ? "warn" : "neutral"));
+  head.appendChild(badges);
+  card.appendChild(head);
+
+  const meta = document.createElement("div");
+  meta.className = "item-meta";
+  meta.textContent = `Niveau / Club : ${c.current_club_or_level || "-"}`;
+  card.appendChild(meta);
+  return card;
 }
 
 function switchTab(tabName) {
@@ -243,23 +366,10 @@ function rerenderCurrentPayload() {
       : "Aucune surcharge détectée sur la sélection."
   );
 
-  renderList("list-players", displayedPlayers, (p) => {
-    const check = evaluatePlayerWorkloadAlert(p);
-    const badge = check.isAlert ? `[ALERTE CHARGE: ${check.reasons.join(" / ")}]` : "[OK]";
-    return `${badge} ${p.full_name || p.player_id} | ${p.primary_position || "GEN"} | État: ${p.status || "-"} | 14j: ${p.minutes_14d ?? 0} min | Charge: ${p.workload_index ?? 0}`;
-  });
-
-  renderList("list-gaps", filteredGaps, (g) =>
-    `[${String(g.severity || "").toUpperCase()}] ${g.title || g.gap_id} — Poste: ${g.target_position || "GEN"} | Action: ${g.training_action || "-"}`
-  );
-
-  renderList("list-events", filteredEvents, (e) =>
-    `${e.match_minute || 0}' | ${e.category || "event"} | Zone: ${e.zone_tag || "-"} | Conf: ${e.confidence_weight ?? "-"}`
-  );
-
-  renderList("list-candidates", filteredCandidates, (c) =>
-    `${c.full_name || c.candidate_id} (${c.position || "GEN"}) — Fit: ${c.fit_score ?? 0}/100 | Niveau: ${c.current_club_or_level || "-"} [${c.status || ""}]`
-  );
+  renderCards("list-players", displayedPlayers, buildPlayerCard);
+  renderCards("list-gaps", filteredGaps, buildGapCard);
+  renderCards("list-events", filteredEvents, buildEventCard);
+  renderCards("list-candidates", filteredCandidates, buildCandidateCard);
 
   syncActionSelectors(filteredGaps, filteredCandidates);
 }
