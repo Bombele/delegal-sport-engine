@@ -3,259 +3,300 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Delegal Sport — Manager Desk</title>
+  <title>DeLegal Sport — Pilote Club &amp; Scouting</title>
   <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --alert: #ef4444;
+      --border: #334155;
+    }
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #070d19; color: #f8fafc; line-height: 1.45; }
-    .topbar { background: linear-gradient(90deg, #0b1326, #172554); border-bottom: 1px solid #1e3a8a; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .brand { font-weight: 800; letter-spacing: 0.05em; color: #38bdf8; }
-    .meta-pill { font-size: 0.84rem; color: #cbd5e1; }
-    .layout { max-width: 1180px; margin: 16px auto; padding: 0 14px; display: grid; grid-template-columns: 228px 1fr; gap: 14px; }
-    @media (max-width: 780px) { .layout { grid-template-columns: 1fr; } }
-    .sidebar { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; height: fit-content; }
-    .nav-btn { background: #162033; color: #e2e8f0; border: 1px solid #293852; border-radius: 8px; padding: 10px 12px; text-align: left; font-weight: 600; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
-    .nav-btn.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
-    .content { display: grid; gap: 14px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; }
-    .kpi-label { font-size: 0.74rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 1.55rem; font-weight: 800; color: #38bdf8; margin-top: 4px; }
-    .alert-banner { background: #171936; border: 1px solid #3730a3; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.88rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .billing-banner { background: #0c2338; border: 1px solid #0369a1; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #e0f2fe; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .alert-pill { display: inline-block; background: #991b1b; color: #fef2f2; font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 0.8rem; }
-    .info-pill { display: inline-block; background: #0c4a6e; color: #7dd3fc; font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 0.8rem; margin-left: 8px; }
-    .muted-pill { display: inline-block; background: #1e293b; color: #cbd5e1; font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 0.8rem; }
-    .toggle-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: #e2e8f0; cursor: pointer; margin-left: auto; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.88rem; }
-    select, input[type="search"], button.act { background: #09101f; color: #f8fafc; border: 1px solid #334155; border-radius: 7px; padding: 6px 10px; font-size: 0.86rem; }
-    button.act { background: #0369a1; border-color: #38bdf8; font-weight: 600; cursor: pointer; }
-    button.act-secondary { background: #162033; border-color: #475569; }
-    video { width: 100%; max-height: 340px; background: #020617; border-radius: 8px; margin-top: 10px; }
-    .cards-grid { display: grid; gap: 10px; margin-top: 10px; }
-    .item-card { background: #131d31; border: 1px solid #24334d; border-radius: 8px; padding: 11px 13px; display: grid; gap: 5px; }
-    .item-card-alert { border-color: #ef4444; background: #1e1624; }
-    .item-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .item-title { font-size: 0.96rem; color: #f8fafc; }
-    .item-badges { display: flex; flex-wrap: wrap; gap: 6px; }
-    .badge { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
-    .badge-pos { background: #0c4a6e; color: #7dd3fc; }
-    .badge-ok { background: #14532d; color: #86efac; }
-    .badge-warn { background: #78350f; color: #fde68a; }
-    .badge-alert { background: #7f1d1d; color: #fca5a5; }
-    .badge-neutral { background: #1e293b; color: #cbd5e1; }
-    .item-meta { font-size: 0.86rem; color: #cbd5e1; }
-    .item-note { font-size: 0.82rem; color: #94a3b8; }
-    .fit-track { width: 100%; height: 6px; background: #09101f; border-radius: 999px; overflow: hidden; margin-top: 2px; }
-    .fit-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
-    .fit-fill-ok { background: #22c55e; }
-    .fit-fill-pos { background: #38bdf8; }
-    .fit-fill-warn { background: #f59e0b; }
-    .fit-fill-alert { background: #ef4444; }
-    .empty-state { font-size: 0.88rem; color: #94a3b8; padding: 8px 0; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #090f1d;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .meta-bar { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+    .meta-pill { background: var(--panel); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }
+    main { max-width: 1180px; margin: 0 auto; padding: 18px 20px 40px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .banner {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    select, input[type="search"], button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+    }
+    button { cursor: pointer; background: #0284c7; border-color: #0284c7; font-weight: 600; }
+    button.secondary { background: var(--card); border-color: var(--border); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
+    .tab-btn.active { background: var(--accent); color: #06101e; border-color: var(--accent); }
     [data-tab-panel] { display: none; }
     [data-tab-panel].active { display: block; }
-    a { color: #38bdf8; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
-    h3 { margin: 0 0 8px; font-size: 1.05rem; }
-    h4 { margin: 14px 0 6px; font-size: 0.95rem; color: #cbd5e1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-card-alert { border-color: var(--alert); }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .item-title { font-size: 0.98rem; }
+    .item-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .badge-ok { border-color: var(--ok); color: #86efac; }
+    .badge-warn { border-color: var(--warn); color: #fde68a; }
+    .badge-alert { border-color: var(--alert); color: #fca5a5; }
+    .badge-pos { border-color: var(--accent); color: #bae6fd; }
+    .item-meta, .item-note { font-size: 0.82rem; color: var(--muted); }
+    .fit-track { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .fit-fill { height: 100%; }
+    .fit-fill-ok { background: var(--ok); }
+    .fit-fill-pos { background: var(--accent); }
+    .fit-fill-warn { background: var(--warn); }
+    .fit-fill-alert { background: var(--alert); }
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .io-box {
+      margin-top: 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+    video { max-width: 100%; max-height: 240px; border-radius: 8px; background: #000; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="meta-pill">
-      <span class="brand">DELEGAL SPORT MANAGER</span> — Club : <strong id="meta-club">-</strong> · Source : <span id="meta-source">-</span>
+  <header>
+    <div class="brand">
+      <h1>DeLegal Sport — Pilote Club &amp; Scouting</h1>
+      <p>Charge, lacunes collectives, dosage &amp; simulation, recrutement</p>
     </div>
-    <a href="../../index.html">Accueil</a>
+    <div class="meta-bar">
+      <span class="meta-pill">Périmètre : <strong id="meta-club">-</strong></span>
+      <span class="meta-pill">Source : <strong id="meta-source">-</strong></span>
+    </div>
   </header>
 
-  <div class="layout">
-    <aside class="sidebar">
-      <button class="nav-btn active" data-tab-btn="effectif">Effectif & Charge</button>
-      <button class="nav-btn" data-tab-btn="diagnostics">Diagnostics & Tactique</button>
-      <button class="nav-btn" data-tab-btn="video">Vidéo & Moments Clés</button>
-      <button class="nav-btn" data-tab-btn="recrutement">Recrutement & Cibles</button>
-    </aside>
+  <main>
+    <section class="kpis" aria-label="Indicateurs clés">
+      <div class="kpi"><div class="label">Joueurs affichés</div><div class="val" id="kpi-players">0</div></div>
+      <div class="kpi"><div class="label">Séances / Matchs</div><div class="val" id="kpi-sessions">0</div></div>
+      <div class="kpi"><div class="label">Événements match</div><div class="val" id="kpi-events">0</div></div>
+      <div class="kpi"><div class="label">Lacunes identifiées</div><div class="val" id="kpi-gaps">0</div></div>
+      <div class="kpi"><div class="label">Candidats scouting</div><div class="val" id="kpi-candidates">0</div></div>
+    </section>
 
-    <main class="content">
-      <section class="kpis">
-        <div class="card"><div class="kpi-label">Joueurs</div><div id="kpi-players" class="kpi-val">0</div></div>
-        <div class="card"><div class="kpi-label">Séances / Matchs</div><div id="kpi-sessions" class="kpi-val">0</div></div>
-        <div class="card"><div class="kpi-label">Événements</div><div id="kpi-events" class="kpi-val">0</div></div>
-        <div class="card"><div class="kpi-label">Lacunes</div><div id="kpi-gaps" class="kpi-val">0</div></div>
-        <div class="card"><div class="kpi-label">Candidats</div><div id="kpi-candidates" class="kpi-val">0</div></div>
-      </section>
+    <section class="banner" aria-label="Alertes charge et synthèses">
+      <div>
+        <strong>Alertes charge :</strong> <span id="workload-alert-count">0</span> — <span id="workload-alert-summary">-</span>
+      </div>
+      <div>
+        <strong>Vidéo séances :</strong> <span id="sessions-video-count">0</span> avec vidéo / <span id="sessions-no-video-count">0</span> sans vidéo
+      </div>
+    </section>
 
-      <section class="card billing-banner">
-        <span class="badge badge-pos">Facturation simulée</span>
-        <span id="billing-simulation-summary">Chargement de la simulation de facturation...</span>
-      </section>
+    <section class="banner" aria-label="Simulation facturation">
+      <div><strong>Cas &amp; missions :</strong> <span id="billing-simulation-summary">-</span></div>
+    </section>
 
-      <section class="card controls">
-        <label>Dossier / Club :
-          <select id="filter-case-club">
-            <option value="ALL">Tous (RDC / VEN / BEL)</option>
-            <option value="tp_mazembe">TP Mazembe (RDC)</option>
-            <option value="caracas_fc">Caracas FC (Venezuela)</option>
-            <option value="tempo_overijse">Tempo Overijse (Belgique)</option>
-          </select>
-        </label>
-        <label>Poste :
-          <select id="filter-position">
-            <option value="ALL">Tous</option>
-            <option value="DC">DC</option>
-            <option value="MDC">MDC</option>
-            <option value="DEF">DEF</option>
-            <option value="MIL">MIL</option>
-          </select>
-        </label>
-        <label>Statut joueur :
-          <select id="filter-status">
-            <option value="all">Tous</option>
-            <option value="disponible">Disponible</option>
-            <option value="blesse">Blessé</option>
-            <option value="incertain">Incertain</option>
-          </select>
-        </label>
-        <label>Statut candidat :
-          <select id="filter-candidate-status">
-            <option value="all">Tous</option>
-            <option value="a_evaluer">À évaluer</option>
-            <option value="retenu_essai">Retenu essai</option>
-          </select>
-        </label>
-        <label>Tri charge :
-          <select id="sort-workload">
-            <option value="default">Ordre source</option>
-            <option value="desc">Charge décroissante</option>
-            <option value="asc">Charge croissante</option>
-          </select>
-        </label>
-        <label>Tri fit :
-          <select id="sort-fit">
-            <option value="default">Ordre source</option>
-            <option value="desc">Fit décroissant</option>
-            <option value="asc">Fit croissant</option>
-          </select>
-        </label>
-        <label>Tri gravité :
-          <select id="sort-severity">
-            <option value="default">Ordre source</option>
-            <option value="desc">Gravité décroissante</option>
-            <option value="asc">Gravité croissante</option>
-          </select>
-        </label>
-        <label>Tri minute :
-          <select id="sort-event-minute">
-            <option value="default">Ordre source</option>
-            <option value="asc">Minute croissante</option>
-            <option value="desc">Minute décroissante</option>
-          </select>
-        </label>
-        <label>Tri date séance :
-          <select id="sort-session-date">
-            <option value="default">Ordre source</option>
-            <option value="desc">Plus récente d'abord</option>
-            <option value="asc">Plus ancienne d'abord</option>
-          </select>
-        </label>
-        <label>Zone événement :
-          <select id="filter-event-zone">
-            <option value="all">Toutes</option>
-            <option value="axe_central">axe_central</option>
-            <option value="couloir_gauche">couloir_gauche</option>
-            <option value="couloir_droit">couloir_droit</option>
-            <option value="surface_adverse">surface_adverse</option>
-          </select>
-        </label>
-        <label>Catégorie événement :
-          <select id="filter-event-category">
-            <option value="ALL">Toutes</option>
-            <option value="but_encaisse">but_encaisse</option>
-            <option value="but_marque">but_marque</option>
-            <option value="perte_balle_haute">perte_balle_haute</option>
-            <option value="tir_cadre">tir_cadre</option>
-          </select>
-        </label>
-        <label>Type séance :
-          <select id="filter-session-type">
-            <option value="ALL">Tous</option>
-            <option value="match">match</option>
-            <option value="entrainement">entrainement</option>
-            <option value="recuperation">recuperation</option>
-          </select>
-        </label>
-        <label>Vidéo séance :
-          <select id="filter-session-has-video">
-            <option value="all">Tous</option>
-            <option value="true">Avec vidéo</option>
-            <option value="false">Sans vidéo</option>
-          </select>
-        </label>
-        <label>Gravité :
-          <select id="filter-severity">
-            <option value="ALL">Toutes</option>
-            <option value="critique">Critique</option>
-            <option value="modere">Modéré</option>
-            <option value="faible">Faible</option>
-          </select>
-        </label>
-        <label>Recrutement lacune :
-          <select id="filter-recruitment-needed">
-            <option value="all">Tous</option>
-            <option value="true">Recrutement requis</option>
-            <option value="false">Séance uniquement</option>
-          </select>
-        </label>
-        <label>Recherche : <input id="filter-query" type="search" placeholder="Nom, zone, action..." /></label>
-        <button id="btn-reset-filters" class="act act-secondary" type="button">Réinitialiser filtres</button>
-        <label>Payload JSON : <input id="json-file-input" type="file" accept=".json,application/json" /></label>
-        <label>Vidéo locale : <input id="video-file-input" type="file" accept="video/*" /></label>
-      </section>
+    <section class="controls" aria-label="Filtres et tris">
+      <label>Pays :
+        <select id="filter-country">
+          <option value="ALL">Tous pays</option>
+          <option value="belgique">Belgique</option>
+          <option value="france">France</option>
+          <option value="argentine">Argentine</option>
+          <option value="afrique_du_sud">Afrique du Sud</option>
+          <option value="colombie">Colombie</option>
+          <option value="rdc">RDC</option>
+          <option value="venezuela">Venezuela</option>
+        </select>
+      </label>
+      <label>Cas / Club :
+        <select id="filter-case-club">
+          <option value="ALL">Tous</option>
+          <option value="tempo_overijse_lab">Tempo Overijse (BE)</option>
+          <option value="fr_tactical_lab">Scénario France (FR)</option>
+          <option value="ar_scouting_lab">Scénario Argentine (AR)</option>
+          <option value="za_afrique_lab">Scénario Afrique du Sud (ZA)</option>
+          <option value="tp_mazembe">TP Mazembe</option>
+          <option value="caracas_fc">Caracas FC</option>
+          <option value="tempo_overijse">Tempo Overijse</option>
+        </select>
+      </label>
+      <label>Poste :
+        <select id="filter-position">
+          <option value="ALL">Tous</option>
+          <option value="MDC">MDC</option>
+          <option value="DC">DC</option>
+          <option value="DEF">DEF</option>
+          <option value="MIL">MIL</option>
+        </select>
+      </label>
+      <label>Statut joueur :
+        <select id="filter-status">
+          <option value="all">Tous</option>
+          <option value="disponible">Disponible</option>
+          <option value="incertain">Incertain</option>
+          <option value="blesse">Blessé</option>
+        </select>
+      </label>
+      <label>Tri charge :
+        <select id="sort-workload">
+          <option value="default">Par défaut</option>
+          <option value="desc">Charge décroissante</option>
+          <option value="asc">Charge croissante</option>
+        </select>
+      </label>
+      <label>Gravité lacune :
+        <select id="filter-severity">
+          <option value="ALL">Toutes</option>
+          <option value="critique">Critique</option>
+          <option value="modere">Modéré</option>
+          <option value="faible">Faible</option>
+        </select>
+      </label>
+      <label>Recrutement :
+        <select id="filter-recruitment-needed">
+          <option value="all">Tous</option>
+          <option value="true">Recrutement requis</option>
+          <option value="false">Entraînement seul</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="filter-alerts-only" /> Alertes charge uniquement</label>
+      <input type="search" id="filter-query" placeholder="Recherche texte..." />
+      <button type="button" class="secondary" id="btn-reset-filters">Réinitialiser</button>
+    </section>
 
-      <section class="card controls">
-        <select id="action-gap-select"></select>
-        <button id="btn-assign-gap" class="act" type="button">Cibler recrutement lacune</button>
-        <select id="action-candidate-select"></select>
-        <button id="btn-shortlist-candidate" class="act" type="button">Retenir candidat</button>
-        <button id="btn-copy-summary" class="act act-secondary" type="button">Copier résumé</button>
-        <button id="btn-export-json" class="act" type="button">Exporter état JSON</button>
-        <span id="action-feedback" style="font-size:0.86rem; color:#38bdf8;"></span>
-      </section>
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" class="tab-btn active" data-tab-btn="effectif">Effectif &amp; Charge</button>
+      <button type="button" class="tab-btn" data-tab-btn="lacunes">Lacunes &amp; Plans</button>
+      <button type="button" class="tab-btn" data-tab-btn="scouting">Scouting</button>
+      <button type="button" class="tab-btn" data-tab-btn="seances">Séances &amp; Matchs</button>
+      <button type="button" class="tab-btn" data-tab-btn="evenements">Événements</button>
+    </nav>
 
-      <section class="card active" data-tab-panel="effectif">
-        <h3>Effectif, Disponibilité & Charge (14 jours)</h3>
-        <div class="alert-banner">
-          <span class="alert-pill">Alertes charge : <strong id="workload-alert-count">0</strong></span>
-          <span id="workload-alert-summary">Aucune surcharge détectée sur la sélection.</span>
-          <label class="toggle-lbl"><input id="filter-alerts-only" type="checkbox" /> Uniquement alertes charge</label>
-        </div>
-        <div id="list-players" class="cards-grid"></div>
-      </section>
+    <section data-tab-panel="effectif" class="active">
+      <div class="grid-cards" id="list-players"></div>
+    </section>
+    <section data-tab-panel="lacunes">
+      <div class="grid-cards" id="list-gaps"></div>
+    </section>
+    <section data-tab-panel="scouting">
+      <div class="grid-cards" id="list-candidates"></div>
+    </section>
+    <section data-tab-panel="seances">
+      <div class="grid-cards" id="list-sessions"></div>
+    </section>
+    <section data-tab-panel="evenements">
+      <div class="grid-cards" id="list-events"></div>
+    </section>
 
-      <section class="card" data-tab-panel="diagnostics">
-        <h3>Diagnostics Club & Plan d'Entraînement</h3>
-        <div id="list-gaps" class="cards-grid"></div>
-        <h4>
-          Séances & Matchs enregistrés
-          <span class="info-pill">Avec vidéo : <strong id="sessions-video-count">0</strong></span>
-          <span class="muted-pill">Sans vidéo : <strong id="sessions-no-video-count">0</strong></span>
-        </h4>
-        <div id="list-sessions" class="cards-grid"></div>
-      </section>
+    <section class="controls" aria-label="Actions rapides" style="margin-top:16px;">
+      <select id="action-gap-select"></select>
+      <button type="button" id="btn-assign-gap">Marquer recrutement_needed</button>
+      <select id="action-candidate-select"></select>
+      <button type="button" id="btn-shortlist-candidate">Passer en retenu_essai</button>
+      <button type="button" class="secondary" id="btn-copy-summary">Copier résumé</button>
+      <button type="button" class="secondary" id="btn-export-json">Exporter JSON</button>
+      <span id="action-feedback" class="item-note"></span>
+    </section>
 
-      <section class="card" data-tab-panel="video">
-        <h3>Lecteur Vidéo & Événements / Moments Clés</h3>
-        <div id="video-meta" class="item-note">Aucune vidéo locale chargée.</div>
-        <video id="video-preview" controls playsinline></video>
-        <h4>Événements détectés / consignés</h4>
-        <div id="list-events" class="cards-grid"></div>
-      </section>
-
-      <section class="card" data-tab-panel="recrutement">
-        <h3>Profilage Recrutement & Adéquation Poste</h3>
-        <div id="list-candidates" class="cards-grid"></div>
-      </section>
-    </main>
-  </div>
+    <section class="io-box" aria-label="Chargement local JSON et vidéo">
+      <div>
+        <label>Charger JSON local : <input type="file" id="json-file-input" accept=".json,application/json" /></label>
+      </div>
+      <div>
+        <label>Prévisualiser vidéo locale : <input type="file" id="video-file-input" accept="video/*" /></label>
+        <div id="video-meta" class="item-note"></div>
+        <video id="video-preview" controls></video>
+      </div>
+    </section>
+  </main>
 
   <script src="../../src/sport_ui.js"></script>
 </body>

@@ -269,6 +269,43 @@ function normalizeTrackingStatus(rawTracking) {
   return "planifie";
 }
 
+function normalizeCountryKey(rawVal) {
+  const norm = String(rawVal || "").trim().toLowerCase().replace(/\s+/g, "_");
+  if (norm.includes("afrique") || norm === "za") return "afrique_du_sud";
+  if (norm.includes("belg") || norm.includes("overijse") || norm === "be") return "belgique";
+  if (norm.includes("franc") || norm === "fr") return "france";
+  if (norm.includes("argent") || norm === "ar") return "argentine";
+  if (norm.includes("colomb") || norm === "co") return "colombie";
+  if (norm.includes("rdc") || norm.includes("mazembe") || norm.includes("congo")) return "rdc";
+  if (norm.includes("venez") || norm.includes("caracas") || norm === "ve") return "venezuela";
+  return norm;
+}
+
+function buildClubCountryMap(data) {
+  const map = new Map();
+  const casesList = Array.isArray(data && data.active_cases) ? data.active_cases : [];
+  for (const cs of casesList) {
+    if (!cs || typeof cs !== "object") continue;
+    const cid = String(cs.club_id || "").trim().toLowerCase();
+    const reg = normalizeCountryKey(cs.region || cs.country || cs.club_name || cid);
+    if (cid && reg) {
+      map.set(cid, reg);
+    }
+  }
+  return map;
+}
+
+function matchesCountry(itemClubId, selectedCountry, clubCountryMap, fallbackText = "") {
+  if (!selectedCountry || selectedCountry === "all") return true;
+  const cid = String(itemClubId || "").trim().toLowerCase();
+  if (cid && clubCountryMap.has(cid)) {
+    return clubCountryMap.get(cid) === selectedCountry;
+  }
+  const inferred = normalizeCountryKey(`${cid} ${fallbackText}`);
+  if (!inferred) return true;
+  return inferred === selectedCountry;
+}
+
 function getPlayerDosage(player) {
   const p = player && typeof player === "object" ? player : {};
   const d = p.prescription_dosage && typeof p.prescription_dosage === "object" ? p.prescription_dosage : {};
@@ -299,6 +336,7 @@ function severityRank(rawSeverity) {
 }
 
 function getFilterState() {
+  const countryEl = document.getElementById("filter-country");
   const caseEl = document.getElementById("filter-case-club");
   const posEl = document.getElementById("filter-position");
   const statusEl = document.getElementById("filter-status");
@@ -317,6 +355,7 @@ function getFilterState() {
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
   return {
+    country: (countryEl && countryEl.value ? countryEl.value : "ALL").trim().toLowerCase(),
     caseClub: (caseEl && caseEl.value ? caseEl.value : "ALL").trim().toLowerCase(),
     position: (posEl && posEl.value ? posEl.value : "ALL").trim().toUpperCase(),
     status: (statusEl && statusEl.value ? statusEl.value : "all").trim().toLowerCase(),
@@ -338,6 +377,7 @@ function getFilterState() {
 }
 
 function resetFilters() {
+  const countryEl = document.getElementById("filter-country");
   const caseEl = document.getElementById("filter-case-club");
   const posEl = document.getElementById("filter-position");
   const statusEl = document.getElementById("filter-status");
@@ -355,6 +395,7 @@ function resetFilters() {
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
+  if (countryEl) countryEl.value = "ALL";
   if (caseEl) caseEl.value = "ALL";
   if (posEl) posEl.value = "ALL";
   if (statusEl) statusEl.value = "all";
@@ -505,11 +546,13 @@ function renderCards(containerId, items, cardBuilder) {
   }
 }
 
-function updateBillingSummary(data, selectedCaseClub) {
+function updateBillingSummary(data, selectedCaseClub, selectedCountry) {
   const casesList = Array.isArray(data && data.active_cases) ? data.active_cases : [];
-  const filteredCases = selectedCaseClub === "all"
-    ? casesList
-    : casesList.filter((cs) => String(cs && cs.club_id ? cs.club_id : "").trim().toLowerCase() === selectedCaseClub);
+  const filteredCases = casesList.filter((cs) => {
+    const clubOk = selectedCaseClub === "all" || String(cs && cs.club_id ? cs.club_id : "").trim().toLowerCase() === selectedCaseClub;
+    const countryOk = selectedCountry === "all" || normalizeCountryKey(cs && (cs.region || cs.country || cs.club_name || cs.club_id)) === selectedCountry;
+    return clubOk && countryOk;
+  });
 
   if (filteredCases.length === 0) {
     setText("billing-simulation-summary", "Aucune simulation de facturation rattachée à la sélection courante.");
@@ -524,7 +567,7 @@ function updateBillingSummary(data, selectedCaseClub) {
       : sim.estimated_amount_eur != null
         ? `${sim.estimated_amount_eur} EUR`
         : "À calibrer";
-    lines.push(`${cs.club_name || cs.club_id} (${cs.region || "N/A"}) : ${sim.offer_type || "Mission"} — ${amt} [${sim.simulation_status || "simulation"}]`);
+    lines.push(`${cs.club_name || cs.club_id} (${cs.region || "N/A"}) : ${sim.offer_type || cs.focus || "Mission"} — ${amt} [${sim.simulation_status || cs.source_mode || "simulation"}]`);
   }
   setText("billing-simulation-summary", lines.join(" · "));
 }
@@ -650,7 +693,7 @@ function buildPlayerCard(p) {
   actionRow.className = "item-head";
   const trackBtn = document.createElement("button");
   trackBtn.type = "button";
-  trackBtn.className = "act act-secondary";
+  trackBtn.className = "act secondary";
   trackBtn.textContent = "Consigner 1 séance suivie";
   trackBtn.addEventListener("click", () => advancePlayerTracking(p.player_id));
   actionRow.appendChild(trackBtn);
@@ -797,6 +840,7 @@ function syncActionSelectors(gaps, candidates) {
 function rerenderCurrentPayload() {
   const data = currentPayload && typeof currentPayload === "object" ? currentPayload : FALLBACK_PAYLOAD;
   const filters = getFilterState();
+  const clubCountryMap = buildClubCountryMap(data);
 
   const allPlayers = Array.isArray(data.players) ? data.players : [];
   const allSessions = Array.isArray(data.sessions) ? data.sessions : [];
@@ -808,6 +852,7 @@ function rerenderCurrentPayload() {
 
   const baseFilteredSessions = allSessions.filter((s) => {
     if (!matchesCaseClub(s && s.club_id, filters.caseClub)) return false;
+    if (!matchesCountry(s && s.club_id, filters.country, clubCountryMap, `${s.session_id || ""} ${s.opponent_or_focus || ""}`)) return false;
     const typeNorm = normalizeSessionType(s && s.session_type);
     const typeOk = filters.sessionType === "all" || typeNorm === filters.sessionType;
     const hasVideo = normalizeHasVideo(s && s.has_video);
@@ -833,6 +878,7 @@ function rerenderCurrentPayload() {
 
   const baseFilteredPlayers = allPlayers.filter((p) => {
     if (!matchesCaseClub(p && p.club_id, filters.caseClub)) return false;
+    if (!matchesCountry(p && p.club_id, filters.country, clubCountryMap, `${p.player_id || ""} ${p.full_name || ""}`)) return false;
     const posOk = filters.position === "ALL" || String(p.primary_position || "").toUpperCase().includes(filters.position);
     const normStatus = normalizePlayerStatus(p.status);
     const statusOk = filters.status === "all" || normStatus === filters.status;
@@ -858,6 +904,7 @@ function rerenderCurrentPayload() {
 
   const baseFilteredGaps = allGaps.filter((g) => {
     if (!matchesCaseClub(g && g.club_id, filters.caseClub)) return false;
+    if (!matchesCountry(g && g.club_id, filters.country, clubCountryMap, `${g.gap_id || ""} ${g.title || ""}`)) return false;
     const sevOk = filters.severity === "ALL" || g.severity === filters.severity;
     const posOk = filters.position === "ALL" || g.target_position.includes(filters.position);
     const recOk =
@@ -872,6 +919,7 @@ function rerenderCurrentPayload() {
 
   const baseFilteredEvents = allEvents.filter((e) => {
     if (!matchesCaseClub(e && e.club_id, filters.caseClub)) return false;
+    if (!matchesCountry(e && e.club_id, filters.country, clubCountryMap, `${e.event_id || ""} ${e.zone_tag || ""}`)) return false;
     const zoneNorm = normalizeZoneTag(e && e.zone_tag);
     const catNorm = normalizeEventCategory(e && e.category);
     const zoneOk = filters.eventZone === "all" || zoneNorm === filters.eventZone;
@@ -894,7 +942,11 @@ function rerenderCurrentPayload() {
 
   const displayedGapsCount = Math.min(filteredGaps.length, MAX_RENDERED_ITEMS);
 
-  setText("meta-club", filters.caseClub === "all" ? (data.club_id || "default_club") : filters.caseClub);
+  const scopeLabel = filters.country !== "all"
+    ? `${filters.country}`
+    : (filters.caseClub !== "all" ? filters.caseClub : (data.club_id || "default_club"));
+
+  setText("meta-club", scopeLabel);
   setText("meta-source", currentSourceLabel || "payload");
   setText("kpi-players", displayedPlayers.length);
   setText("kpi-sessions", filteredSessions.length);
@@ -911,7 +963,7 @@ function rerenderCurrentPayload() {
       : "Aucune surcharge détectée sur la sélection."
   );
 
-  updateBillingSummary(data, filters.caseClub);
+  updateBillingSummary(data, filters.caseClub, filters.country);
 
   renderCards("list-sessions", filteredSessions, buildSessionCard);
   renderCards("list-players", displayedPlayers, buildPlayerCard);
@@ -1048,7 +1100,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-case-club", "filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "sort-session-date", "filter-event-zone", "filter-event-category", "filter-session-type", "filter-session-has-video", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-country", "filter-case-club", "filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "sort-session-date", "filter-event-zone", "filter-event-category", "filter-session-type", "filter-session-has-video", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
