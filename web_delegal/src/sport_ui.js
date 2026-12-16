@@ -70,6 +70,18 @@ const FALLBACK_PAYLOAD = {
         sets_x_reps: "3 séries x 6 répétitions (récup. 90s)",
         tracking_status: "en_cours",
         completed_sessions: 1
+      },
+      projected_progression: {
+        simulated_sessions: 3,
+        overload_risk: false,
+        projected_ratings: {
+          technique: 83.2,
+          tactique: 84.2,
+          physique: 79.2,
+          endurance_fraicheur: 72.8
+        },
+        projected_workload_index: 82.6,
+        projected_playstyle: "sentinelle_recuperation_axiale"
       }
     },
     {
@@ -94,6 +106,18 @@ const FALLBACK_PAYLOAD = {
         sets_x_reps: "4 séries x 5 répétitions (récup. 75s)",
         tracking_status: "planifie",
         completed_sessions: 0
+      },
+      projected_progression: {
+        simulated_sessions: 3,
+        overload_risk: false,
+        projected_ratings: {
+          technique: 79.2,
+          tactique: 84.2,
+          physique: 79.2,
+          endurance_fraicheur: 73.3
+        },
+        projected_workload_index: 80.6,
+        projected_playstyle: "defenseur_couverture_et_duels"
       }
     },
     {
@@ -118,6 +142,18 @@ const FALLBACK_PAYLOAD = {
         sets_x_reps: "4 séries x 8 répétitions (récup. 60s)",
         tracking_status: "valide",
         completed_sessions: 3
+      },
+      projected_progression: {
+        simulated_sessions: 3,
+        overload_risk: false,
+        projected_ratings: {
+          technique: 81.6,
+          tactique: 81.7,
+          physique: 84.7,
+          endurance_fraicheur: 77.9
+        },
+        projected_workload_index: 66.6,
+        projected_playstyle: "defenseur_couverture_et_duels"
       }
     }
   ],
@@ -550,8 +586,11 @@ function buildPlayerCard(p) {
   const statusVariant = normStatus === "blesse" ? "alert" : normStatus === "incertain" ? "warn" : "ok";
   const ratings = p && typeof p.ratings === "object" && p.ratings ? p.ratings : {};
   const dosage = getPlayerDosage(p);
+  const proj = p && typeof p.projected_progression === "object" && p.projected_progression ? p.projected_progression : null;
+  const projRatings = proj && typeof proj.projected_ratings === "object" && proj.projected_ratings ? proj.projected_ratings : {};
+  const hasOverloadRisk = Boolean(proj && proj.overload_risk);
   const card = document.createElement("article");
-  card.className = `item-card ${check.isAlert ? "item-card-alert" : ""}`;
+  card.className = `item-card ${(check.isAlert || hasOverloadRisk) ? "item-card-alert" : ""}`;
 
   const head = document.createElement("div");
   head.className = "item-head";
@@ -571,6 +610,9 @@ function buildPlayerCard(p) {
   if (check.isAlert) {
     badges.appendChild(createBadge("Alerte charge", "alert"));
   }
+  if (hasOverloadRisk) {
+    badges.appendChild(createBadge("Risque surcharge", "alert"));
+  }
   head.appendChild(badges);
   card.appendChild(head);
 
@@ -588,6 +630,13 @@ function buildPlayerCard(p) {
   dosageMeta.className = "item-meta";
   dosageMeta.textContent = `Plan individuel : ${p.individual_training_plan || "Travail ciblé au poste."} | Temps: ${dosage.duration_minutes} min · Dosage: ${dosage.sets_x_reps}`;
   card.appendChild(dosageMeta);
+
+  if (proj) {
+    const projMeta = document.createElement("div");
+    projMeta.className = "item-note";
+    projMeta.textContent = `Projection (${proj.simulated_sessions ?? 3} séances) — Tech: ${projRatings.technique ?? "-"} · Tact: ${projRatings.tactique ?? "-"} · Phys: ${projRatings.physique ?? "-"} · End/Fraîch: ${projRatings.endurance_fraicheur ?? "-"} | Charge proj.: ${proj.projected_workload_index ?? "-"} · Style proj.: ${proj.projected_playstyle || "-"}`;
+    card.appendChild(projMeta);
+  }
 
   const track = document.createElement("div");
   track.className = "fit-track";
