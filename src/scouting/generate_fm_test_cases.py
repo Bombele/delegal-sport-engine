@@ -11,6 +11,144 @@ MAX_GAPS = 20
 MAX_CANDIDATES = 30
 
 COUNTRY_SCENARIOS: dict[str, dict[str, Any]] = {
+    "rsc_anderlecht": {
+        "region": "Belgique",
+        "club_id": "rsc_anderlecht",
+        "club_name": "RSC Anderlecht (Club Unique)",
+        "focus": "Rotation effectif D1 / Europe, intégration jeunes et intensité haute",
+        "players": [
+            {
+                "club_id": "rsc_anderlecht",
+                "player_id": "rsca_01",
+                "full_name": "Yari Verschaeren",
+                "primary_position": "MIL",
+                "status": "disponible",
+                "minutes_14d": 250,
+                "workload_index": 86.5,
+            },
+            {
+                "club_id": "rsc_anderlecht",
+                "player_id": "rsca_02",
+                "full_name": "Jan-Carlo Simic",
+                "primary_position": "DC",
+                "status": "disponible",
+                "minutes_14d": 245,
+                "workload_index": 85.0,
+            },
+            {
+                "club_id": "rsc_anderlecht",
+                "player_id": "rsca_03",
+                "full_name": "Mario Stroeykens",
+                "primary_position": "MIL",
+                "status": "disponible",
+                "minutes_14d": 165,
+                "workload_index": 66.0,
+            },
+        ],
+        "gap": {
+            "club_id": "rsc_anderlecht",
+            "gap_id": "g_rsca_01",
+            "domain": "intensite_transitions",
+            "severity": "critique",
+            "title": "Maintien du pressing axial et transitions rapides après la 70e minute",
+            "evidence_count": 4,
+            "confidence_score": 0.87,
+            "target_position": "MIL",
+            "training_action": "Séquences de contre-pressing axial et sorties sous pression à dosage contrôlé.",
+            "recruitment_needed": True,
+        },
+        "candidate": {
+            "candidate_id": "cand_rsca_01",
+            "full_name": "Enzo Sternal",
+            "position": "MIL",
+            "current_club_or_level": "Formation / Championnat Jeunes BE-FR",
+            "fit_score": 88.0,
+            "status": "a_evaluer",
+        },
+    },
+    "overijse": {
+        "region": "Belgique",
+        "club_id": "tempo_overijse",
+        "club_name": "Tempo Overijse (POC André)",
+        "focus": "Preuve de concept légère : charge 14j, fraîcheur fin de match et dosage",
+        "players": [
+            {
+                "club_id": "tempo_overijse",
+                "player_id": "ovj_01",
+                "full_name": "Joren Peeters",
+                "primary_position": "DEF",
+                "status": "disponible",
+                "minutes_14d": 242,
+                "workload_index": 85.5,
+            },
+            {
+                "club_id": "tempo_overijse",
+                "player_id": "ovj_02",
+                "full_name": "Wout Vermeulen",
+                "primary_position": "MDC",
+                "status": "disponible",
+                "minutes_14d": 170,
+                "workload_index": 67.0,
+            },
+        ],
+        "gap": {
+            "club_id": "tempo_overijse",
+            "gap_id": "g_ovj_01",
+            "domain": "fraicheur_bloc",
+            "severity": "modere",
+            "title": "Gestion de la fatigue collective en fin de période",
+            "evidence_count": 3,
+            "confidence_score": 0.82,
+            "target_position": "MDC",
+            "training_action": "Blocs compacts et relances courtes sous fatigue modérée.",
+            "recruitment_needed": False,
+        },
+        "candidate": {
+            "candidate_id": "cand_ovj_01",
+            "full_name": "Lander Claeys",
+            "position": "MDC",
+            "current_club_or_level": "Nationale / Région Bruxelloise & Brabant",
+            "fit_score": 81.5,
+            "status": "a_evaluer",
+        },
+    },
+    "colombie": {
+        "region": "Colombie",
+        "club_id": "atletico_nacional_lab",
+        "club_name": "Atlético Nacional / Scouting Colombie",
+        "focus": "Détection jeunes profils, projection progression et score d'adéquation",
+        "players": [
+            {
+                "club_id": "atletico_nacional_lab",
+                "player_id": "co_01",
+                "full_name": "Juan Arias",
+                "primary_position": "MDC",
+                "status": "disponible",
+                "minutes_14d": 215,
+                "workload_index": 78.0,
+            },
+        ],
+        "gap": {
+            "club_id": "atletico_nacional_lab",
+            "gap_id": "g_co_01",
+            "domain": "scouting_projection",
+            "severity": "modere",
+            "title": "Couverture défensive et relance verticale sous pressing",
+            "evidence_count": 3,
+            "confidence_score": 0.83,
+            "target_position": "MDC",
+            "training_action": "Sorties verticales orientées et duels de récupération.",
+            "recruitment_needed": True,
+        },
+        "candidate": {
+            "candidate_id": "cand_co_01",
+            "full_name": "Alejandro Restrepo",
+            "position": "MDC",
+            "current_club_or_level": "Primera A / Cantera Colombie",
+            "fit_score": 89.0,
+            "status": "a_evaluer",
+        },
+    },
     "belgique": {
         "region": "Belgique",
         "club_id": "tempo_overijse_lab",
@@ -191,14 +329,39 @@ def write_json_atomic(target_path: Path, payload: dict[str, Any]) -> None:
     tmp_path.replace(target_path)
 
 
+def load_external_payload_if_present(raw_args: list[str]) -> dict[str, Any] | None:
+    for arg in raw_args:
+        cand = Path(arg)
+        if cand.exists() and cand.is_file() and cand.suffix.lower() == ".json":
+            loaded = json.loads(cand.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                loaded.setdefault("schema_version", "1.0.0")
+                loaded.setdefault("generated_at_utc", utc_now_iso())
+                loaded.setdefault("club_id", "custom_imported_club")
+                loaded.setdefault("active_cases", [])
+                loaded.setdefault("players", [])
+                loaded.setdefault("sessions", [])
+                loaded.setdefault("events", [])
+                loaded.setdefault("gaps", [])
+                loaded.setdefault("candidates", [])
+                return loaded
+    return None
+
+
 def build_multi_country_payload(selected_countries: list[str]) -> dict[str, Any]:
     normalized: list[str] = []
     for c in selected_countries:
         key = str(c or "").strip().lower().replace(" ", "_")
+        if key in ("anderlecht", "rsca"):
+            key = "rsc_anderlecht"
+        elif key in ("colombia", "colombie_scouting"):
+            key = "colombie"
+        elif key in ("tempo_overijse", "andre"):
+            key = "overijse"
         if key in COUNTRY_SCENARIOS and key not in normalized:
             normalized.append(key)
     if not normalized:
-        normalized = ["belgique", "france", "argentine", "afrique_du_sud"]
+        normalized = ["rsc_anderlecht", "overijse", "colombie"]
 
     active_cases: list[dict[str, Any]] = []
     players: list[dict[str, Any]] = []
@@ -217,7 +380,7 @@ def build_multi_country_payload(selected_countries: list[str]) -> dict[str, Any]
                 "club_id": club_id,
                 "club_name": sc["club_name"],
                 "focus": sc["focus"],
-                "source_mode": "fm_test_simulation",
+                "source_mode": "fm_single_or_multi_preset",
             }
         )
         for p in sc["players"]:
@@ -231,7 +394,7 @@ def build_multi_country_payload(selected_countries: list[str]) -> dict[str, Any]
                 "date_iso": "2026-12-16",
                 "opponent_or_focus": f"{sc['club_name']} — {sc['focus']}",
                 "has_video": True,
-                "source_type": "fm_test_case",
+                "source_type": "fm_preset_case",
                 "confidence_weight": 0.85,
             }
         )
@@ -251,10 +414,14 @@ def build_multi_country_payload(selected_countries: list[str]) -> dict[str, Any]
         if len(candidates) < MAX_CANDIDATES:
             candidates.append(dict(sc["candidate"]))
 
+    scope_club_id = normalized[0] if len(normalized) == 1 else "fm_multi_club_preset"
+    if len(normalized) == 1:
+        scope_club_id = str(COUNTRY_SCENARIOS[normalized[0]]["club_id"])
+
     return {
         "schema_version": "1.0.0",
         "generated_at_utc": utc_now_iso(),
-        "club_id": "fm_multi_country_lab",
+        "club_id": scope_club_id,
         "test_countries": normalized,
         "active_cases": active_cases,
         "players": players,
@@ -267,12 +434,13 @@ def build_multi_country_payload(selected_countries: list[str]) -> dict[str, Any]
 
 def main() -> int:
     repo_arg = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd().resolve()
-    raw_countries = sys.argv[2:] if len(sys.argv) > 2 else ["belgique", "france", "argentine", "afrique_du_sud"]
-    payload = build_multi_country_payload(raw_countries)
+    extra_args = sys.argv[2:] if len(sys.argv) > 2 else ["rsc_anderlecht"]
+    imported = load_external_payload_if_present(extra_args)
+    payload = imported if imported is not None else build_multi_country_payload(extra_args)
     out_path = repo_arg / "web_delegal" / "public" / "data" / "delegal_sport_latest.json"
     write_json_atomic(out_path, payload)
     print(
-        f"OK: cas de test FM generes ({', '.join(payload['test_countries'])}) -> {len(payload['players'])} joueur(s), {len(payload['gaps'])} lacune(s), {len(payload['candidates'])} candidat(s)"
+        f"OK: club_id={payload.get('club_id')} | presets={','.join(payload.get('test_countries', ['custom']))} -> {len(payload.get('players', []))} joueur(s), {len(payload.get('gaps', []))} lacune(s), {len(payload.get('candidates', []))} candidat(s)"
     )
     return 0
 
