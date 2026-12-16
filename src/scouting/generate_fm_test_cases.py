@@ -11,6 +11,61 @@ MAX_GAPS = 20
 MAX_CANDIDATES = 30
 
 COUNTRY_SCENARIOS: dict[str, dict[str, Any]] = {
+    "atletico_nacional": {
+        "region": "Colombie",
+        "club_id": "atletico_nacional",
+        "club_name": "Atlético Nacional (NAL)",
+        "focus": "Rotation Primera A / coupes, intensité haute et scouting jeunes profils",
+        "players": [
+            {
+                "club_id": "atletico_nacional",
+                "player_id": "nal_01",
+                "full_name": "Jorman Campuzano",
+                "primary_position": "MDC",
+                "status": "disponible",
+                "minutes_14d": 252,
+                "workload_index": 86.0,
+            },
+            {
+                "club_id": "atletico_nacional",
+                "player_id": "nal_02",
+                "full_name": "William Tesillo",
+                "primary_position": "DC",
+                "status": "disponible",
+                "minutes_14d": 238,
+                "workload_index": 83.5,
+            },
+            {
+                "club_id": "atletico_nacional",
+                "player_id": "nal_03",
+                "full_name": "Edwin Cardona",
+                "primary_position": "MIL",
+                "status": "disponible",
+                "minutes_14d": 170,
+                "workload_index": 67.5,
+            },
+        ],
+        "gap": {
+            "club_id": "atletico_nacional",
+            "gap_id": "g_nal_01",
+            "domain": "intensite_transitions",
+            "severity": "critique",
+            "title": "Maintien de l'intensité de pressing et sorties verticales après la 70e minute",
+            "evidence_count": 4,
+            "confidence_score": 0.88,
+            "target_position": "MDC",
+            "training_action": "Séquences de récupération axiale et relances verticales sous pression contrôlée.",
+            "recruitment_needed": True,
+        },
+        "candidate": {
+            "candidate_id": "cand_nal_01",
+            "full_name": "Juan Pablo Ramírez",
+            "position": "MDC",
+            "current_club_or_level": "Primera A / Cantera Colombie",
+            "fit_score": 89.5,
+            "status": "a_evaluer",
+        },
+    },
     "rsc_anderlecht": {
         "region": "Belgique",
         "club_id": "rsc_anderlecht",
@@ -114,12 +169,12 @@ COUNTRY_SCENARIOS: dict[str, dict[str, Any]] = {
     },
     "colombie": {
         "region": "Colombie",
-        "club_id": "atletico_nacional_lab",
-        "club_name": "Atlético Nacional / Scouting Colombie",
+        "club_id": "atletico_nacional",
+        "club_name": "Atlético Nacional (NAL)",
         "focus": "Détection jeunes profils, projection progression et score d'adéquation",
         "players": [
             {
-                "club_id": "atletico_nacional_lab",
+                "club_id": "atletico_nacional",
                 "player_id": "co_01",
                 "full_name": "Juan Arias",
                 "primary_position": "MDC",
@@ -129,7 +184,7 @@ COUNTRY_SCENARIOS: dict[str, dict[str, Any]] = {
             },
         ],
         "gap": {
-            "club_id": "atletico_nacional_lab",
+            "club_id": "atletico_nacional",
             "gap_id": "g_co_01",
             "domain": "scouting_projection",
             "severity": "modere",
@@ -352,7 +407,9 @@ def build_multi_country_payload(selected_countries: list[str]) -> dict[str, Any]
     normalized: list[str] = []
     for c in selected_countries:
         key = str(c or "").strip().lower().replace(" ", "_")
-        if key in ("anderlecht", "rsca"):
+        if key in ("nal", "nacional", "atletico_nacional_lab"):
+            key = "atletico_nacional"
+        elif key in ("anderlecht", "rsca"):
             key = "rsc_anderlecht"
         elif key in ("colombia", "colombie_scouting"):
             key = "colombie"
@@ -361,7 +418,7 @@ def build_multi_country_payload(selected_countries: list[str]) -> dict[str, Any]
         if key in COUNTRY_SCENARIOS and key not in normalized:
             normalized.append(key)
     if not normalized:
-        normalized = ["rsc_anderlecht", "overijse", "colombie"]
+        normalized = ["atletico_nacional", "rsc_anderlecht", "overijse"]
 
     active_cases: list[dict[str, Any]] = []
     players: list[dict[str, Any]] = []
@@ -414,9 +471,7 @@ def build_multi_country_payload(selected_countries: list[str]) -> dict[str, Any]
         if len(candidates) < MAX_CANDIDATES:
             candidates.append(dict(sc["candidate"]))
 
-    scope_club_id = normalized[0] if len(normalized) == 1 else "fm_multi_club_preset"
-    if len(normalized) == 1:
-        scope_club_id = str(COUNTRY_SCENARIOS[normalized[0]]["club_id"])
+    scope_club_id = str(COUNTRY_SCENARIOS[normalized[0]]["club_id"]) if len(normalized) == 1 else "fm_multi_club_preset"
 
     return {
         "schema_version": "1.0.0",
@@ -434,7 +489,7 @@ def build_multi_country_payload(selected_countries: list[str]) -> dict[str, Any]
 
 def main() -> int:
     repo_arg = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd().resolve()
-    extra_args = sys.argv[2:] if len(sys.argv) > 2 else ["rsc_anderlecht"]
+    extra_args = sys.argv[2:] if len(sys.argv) > 2 else ["atletico_nacional"]
     imported = load_external_payload_if_present(extra_args)
     payload = imported if imported is not None else build_multi_country_payload(extra_args)
     out_path = repo_arg / "web_delegal" / "public" / "data" / "delegal_sport_latest.json"

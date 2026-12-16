@@ -3,6 +3,113 @@ const WORKLOAD_ALERT_THRESHOLD = 85;
 const MINUTES_14D_ALERT_THRESHOLD = 240;
 
 const PRESET_PAYLOADS = {
+  atletico_nacional: {
+    schema_version: "1.0.0",
+    generated_at_utc: "2026-12-16T00:00:00Z",
+    club_id: "atletico_nacional",
+    test_countries: ["atletico_nacional"],
+    active_cases: [
+      {
+        case_id: "fm_case_0_atletico_nacional",
+        region: "Colombie",
+        club_id: "atletico_nacional",
+        club_name: "Atlético Nacional (NAL)",
+        focus: "Rotation Primera A / coupes, intensité haute et scouting jeunes profils",
+        source_mode: "ui_preset_selector"
+      }
+    ],
+    players: [
+      {
+        club_id: "atletico_nacional",
+        player_id: "nal_01",
+        full_name: "Jorman Campuzano",
+        primary_position: "MDC",
+        status: "disponible",
+        minutes_14d: 252,
+        workload_index: 86.0,
+        playstyle: "sentinelle_recuperation_axiale",
+        weakest_criterion: "endurance_fraicheur",
+        ratings: { technique: 79.0, tactique: 82.0, physique: 80.0, endurance_fraicheur: 72.5 },
+        individual_training_plan: "Récupération 48h et sorties verticales contrôlées.",
+        prescription_dosage: { duration_minutes: 20, sets_x_reps: "3 séries x 6 répétitions (récup. 90s)", tracking_status: "en_cours", completed_sessions: 1 }
+      },
+      {
+        club_id: "atletico_nacional",
+        player_id: "nal_02",
+        full_name: "William Tesillo",
+        primary_position: "DC",
+        status: "disponible",
+        minutes_14d: 238,
+        workload_index: 83.5,
+        playstyle: "defenseur_couverture_et_duels",
+        weakest_criterion: "endurance_fraicheur",
+        ratings: { technique: 77.0, tactique: 81.0, physique: 81.0, endurance_fraicheur: 74.0 },
+        individual_training_plan: "Gestion fraîcheur défensive et couvertures de profondeur.",
+        prescription_dosage: { duration_minutes: 20, sets_x_reps: "3 séries x 6 répétitions (récup. 90s)", tracking_status: "planifie", completed_sessions: 0 }
+      },
+      {
+        club_id: "atletico_nacional",
+        player_id: "nal_03",
+        full_name: "Edwin Cardona",
+        primary_position: "MIL",
+        status: "disponible",
+        minutes_14d: 170,
+        workload_index: 67.5,
+        playstyle: "relance_et_projection_ligne",
+        weakest_criterion: "physique",
+        ratings: { technique: 85.0, tactique: 83.0, physique: 73.0, endurance_fraicheur: 76.0 },
+        individual_training_plan: "Intensité répétée et pressing axial après perte.",
+        prescription_dosage: { duration_minutes: 28, sets_x_reps: "4 séries x 8 répétitions (récup. 60s)", tracking_status: "valide", completed_sessions: 3 }
+      }
+    ],
+    sessions: [
+      {
+        club_id: "atletico_nacional",
+        session_id: "s_nal_01",
+        session_type: "match",
+        date_iso: "2026-12-16",
+        opponent_or_focus: "Atlético Nacional — Intensité transitions & rotation",
+        has_video: true,
+        source_type: "preset_atletico_nacional",
+        confidence_weight: 0.88
+      }
+    ],
+    events: [
+      {
+        club_id: "atletico_nacional",
+        event_id: "e_nal_01",
+        session_id: "s_nal_01",
+        match_minute: 74,
+        category: "perte_balle_haute",
+        zone_tag: "axe_central",
+        confidence_weight: 0.86
+      }
+    ],
+    gaps: [
+      {
+        club_id: "atletico_nacional",
+        gap_id: "g_nal_01",
+        domain: "intensite_transitions",
+        severity: "critique",
+        title: "Maintien de l'intensité de pressing et sorties verticales après la 70e minute",
+        evidence_count: 4,
+        confidence_score: 0.88,
+        target_position: "MDC",
+        training_action: "Séquences de récupération axiale et relances verticales sous pression contrôlée.",
+        recruitment_needed: true
+      }
+    ],
+    candidates: [
+      {
+        candidate_id: "cand_nal_01",
+        full_name: "Juan Pablo Ramírez",
+        position: "MDC",
+        current_club_or_level: "Primera A / Cantera Colombie",
+        fit_score: 89.5,
+        status: "a_evaluer"
+      }
+    ]
+  },
   rsc_anderlecht: {
     schema_version: "1.0.0",
     generated_at_utc: "2026-12-16T00:00:00Z",
@@ -321,10 +428,10 @@ PRESET_PAYLOADS.multi = {
   ]
 };
 
-const FALLBACK_PAYLOAD = PRESET_PAYLOADS.rsc_anderlecht;
+const FALLBACK_PAYLOAD = PRESET_PAYLOADS.atletico_nacional;
 
 let currentPayload = FALLBACK_PAYLOAD;
-let currentSourceLabel = "preset: rsc_anderlecht";
+let currentSourceLabel = "preset: atletico_nacional";
 
 function setText(id, val) {
   const el = document.getElementById(id);
@@ -1206,13 +1313,13 @@ async function loadDefaultPayload() {
   try {
     const resp = await fetch("./public/data/delegal_sport_latest.json", { cache: "no-store" });
     if (!resp.ok) {
-      applyPayload(FALLBACK_PAYLOAD, "preset: rsc_anderlecht");
+      applyPayload(FALLBACK_PAYLOAD, "preset: atletico_nacional");
       return;
     }
     const json = await resp.json();
     applyPayload(json, "./public/data/delegal_sport_latest.json");
   } catch (_err) {
-    applyPayload(FALLBACK_PAYLOAD, "preset: rsc_anderlecht");
+    applyPayload(FALLBACK_PAYLOAD, "preset: atletico_nacional");
   }
 }
 
