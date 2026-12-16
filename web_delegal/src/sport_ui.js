@@ -1226,6 +1226,262 @@ function syncActionSelectors(gaps, candidates) {
   }
 }
 
+
+function ensureFmWorkspacePanel(payload) {
+  const mainEl = document.querySelector("main") || document.body;
+  if (!mainEl) return;
+
+  let panel = document.getElementById("fm-style-workspace");
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "fm-style-workspace";
+    panel.className = "item-card";
+    panel.style.marginBottom = "14px";
+    const firstSection = mainEl.querySelector("section");
+    if (firstSection && firstSection.nextSibling) {
+      mainEl.insertBefore(panel, firstSection.nextSibling);
+    } else {
+      mainEl.insertBefore(panel, mainEl.firstChild);
+    }
+  }
+
+  const data = payload && typeof payload === "object" ? payload : {};
+  const players = Array.isArray(data.players) ? data.players : [];
+  const events = Array.isArray(data.events) ? data.events : [];
+  const clubTitle =
+      (Array.isArray(data.active_cases) &&
+          data.active_cases[0] &&
+          data.active_cases[0].club_name) ||
+      data.club_id ||
+      "Club";
+
+  panel.innerHTML = "";
+
+  const head = document.createElement("div");
+  head.className = "item-head";
+
+  const title = document.createElement("strong");
+  title.className = "item-title";
+  title.textContent = `Vue Effectif FM — ${clubTitle} (${players.length} joueurs · ${events.length} événements)`;
+  head.appendChild(title);
+
+  const bar = document.createElement("div");
+  bar.style.display = "flex";
+  bar.style.flexWrap = "wrap";
+  bar.style.gap = "6px";
+
+  const btnZero = document.createElement("button");
+  btnZero.type = "button";
+  btnZero.textContent = "Point zéro";
+  btnZero.addEventListener("click", () => {
+    applyPayload(
+      {
+        schema_version: "1.0.0",
+        generated_at_utc: new Date().toISOString(),
+        club_id: "point_zero",
+        source_mode: "manual_zero",
+        active_cases: [],
+        players: [],
+        sessions: [],
+        events: [],
+        gaps: [],
+        candidates: []
+      },
+      "point_zero"
+    );
+    setText("action-feedback", "Point zéro activé : état remis à vide.");
+  });
+
+  const btnManual = document.createElement("button");
+  btnManual.type = "button";
+  btnManual.className = "secondary";
+  btnManual.textContent = "+ Saisie manuelle";
+
+  const btnVideo = document.createElement("button");
+  btnVideo.type = "button";
+  btnVideo.className = "secondary";
+  btnVideo.textContent = "Vidéo & Marqueur";
+
+  const btnReload = document.createElement("button");
+  btnReload.type = "button";
+  btnReload.className = "secondary";
+  btnReload.textContent = "Recharger base";
+  btnReload.addEventListener("click", () => {
+    loadDefaultPayload();
+  });
+
+  bar.appendChild(btnZero);
+  bar.appendChild(btnManual);
+  bar.appendChild(btnVideo);
+  bar.appendChild(btnReload);
+  head.appendChild(bar);
+  panel.appendChild(head);
+
+  const manualBox = document.createElement("div");
+  manualBox.style.display = "none";
+  manualBox.style.paddingTop = "8px";
+  manualBox.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <input id="fm-add-player-name" type="search" placeholder="Joueur (ex. Marino Hinestroza)" />
+      <input id="fm-add-player-pos" type="search" placeholder="Poste (DC, MDC, AC)" style="width:95px;" />
+      <select id="fm-add-player-status">
+        <option value="disponible">disponible</option>
+        <option value="incertain">incertain</option>
+        <option value="blesse">blesse</option>
+      </select>
+      <button id="fm-btn-add-player" type="button">Ajouter joueur</button>
+      <input id="fm-add-ev-min" type="number" min="0" max="130" value="75" style="width:72px;" />
+      <input id="fm-add-ev-cat" type="search" placeholder="Événement (ex. transition_rapide)" />
+      <button id="fm-btn-add-ev" type="button" class="secondary">Ajouter événement</button>
+    </div>
+  `;
+  panel.appendChild(manualBox);
+  btnManual.addEventListener("click", () => {
+    manualBox.style.display = manualBox.style.display === "none" ? "block" : "none";
+  });
+
+  manualBox.querySelector("#fm-btn-add-player").addEventListener("click", () => {
+    const nEl = manualBox.querySelector("#fm-add-player-name");
+    const pEl = manualBox.querySelector("#fm-add-player-pos");
+    const sEl = manualBox.querySelector("#fm-add-player-status");
+    const fullName = (nEl.value || "").trim();
+    if (!fullName) return;
+    const next = JSON.parse(JSON.stringify(data));
+    next.players = Array.isArray(next.players) ? next.players : [];
+    next.players.push({
+      club_id: next.club_id || "club_manuel",
+      player_id: `man_${Date.now()}`,
+      full_name: fullName,
+      primary_position: ((pEl.value || "MC").trim() || "MC").toUpperCase(),
+      status: sEl.value || "disponible",
+      minutes_14d: 180,
+      workload_index: 76.0,
+      playstyle: "saisie_manuelle",
+      weakest_criterion: "endurance_fraicheur",
+      ratings: { technique: 79, tactique: 79, physique: 78, endurance_fraicheur: 76 },
+      individual_training_plan: "Suivi manuel paramétré."
+    });
+    nEl.value = "";
+    applyPayload(next, "saisie_manuelle");
+    setText("action-feedback", `Joueur ajouté : ${fullName}`);
+  });
+
+  manualBox.querySelector("#fm-btn-add-ev").addEventListener("click", () => {
+    const mEl = manualBox.querySelector("#fm-add-ev-min");
+    const cEl = manualBox.querySelector("#fm-add-ev-cat");
+    const cat = (cEl.value || "").trim();
+    if (!cat) return;
+    const next = JSON.parse(JSON.stringify(data));
+    next.events = Array.isArray(next.events) ? next.events : [];
+    next.events.push({
+      club_id: next.club_id || "club_manuel",
+      event_id: `ev_${Date.now()}`,
+      session_id: "session_manuelle",
+      match_minute: Number(mEl.value || 0),
+      category: cat,
+      zone_tag: "axe_central",
+      confidence_weight: 0.9
+    });
+    cEl.value = "";
+    applyPayload(next, "saisie_manuelle");
+    setText("action-feedback", `Événement ajouté : ${cat}`);
+  });
+
+  const videoBox = document.createElement("div");
+  videoBox.style.display = "none";
+  videoBox.style.paddingTop = "8px";
+  videoBox.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <input id="fm-vid-file" type="file" accept="video/*" />
+      <input id="fm-vid-start" type="number" min="0" value="0" style="width:75px;" title="Début (s)" />
+      <input id="fm-vid-end" type="number" min="1" value="15" style="width:75px;" title="Fin (s)" />
+      <button id="fm-vid-play-seg" type="button" class="secondary">Lire séquence</button>
+      <button id="fm-vid-save-clip" type="button">Enregistrer marqueur clip</button>
+    </div>
+    <video id="fm-vid-el" controls style="width:100%;max-height:220px;margin-top:8px;"></video>
+  `;
+  panel.appendChild(videoBox);
+  btnVideo.addEventListener("click", () => {
+    videoBox.style.display = videoBox.style.display === "none" ? "block" : "none";
+  });
+
+  const fInput = videoBox.querySelector("#fm-vid-file");
+  const vEl = videoBox.querySelector("#fm-vid-el");
+  fInput.addEventListener("change", () => {
+    const f = fInput.files && fInput.files[0];
+    if (!f) return;
+    vEl.src = URL.createObjectURL(f);
+    vEl.play().catch(() => {});
+  });
+  videoBox.querySelector("#fm-vid-play-seg").addEventListener("click", () => {
+    const s = Math.max(0, Number(videoBox.querySelector("#fm-vid-start").value || 0));
+    if (!vEl.src) return;
+    vEl.currentTime = s;
+    vEl.play().catch(() => {});
+  });
+  videoBox.querySelector("#fm-vid-save-clip").addEventListener("click", () => {
+    const s = Math.max(0, Number(videoBox.querySelector("#fm-vid-start").value || 0));
+    const e = Math.max(s + 1, Number(videoBox.querySelector("#fm-vid-end").value || s + 15));
+    const next = JSON.parse(JSON.stringify(data));
+    next.events = Array.isArray(next.events) ? next.events : [];
+    next.events.push({
+      club_id: next.club_id || "club_video",
+      event_id: `clip_${Date.now()}`,
+      session_id: "session_video",
+      match_minute: Math.floor(s / 60),
+      category: `clip_video [${s}s-${e}s]`,
+      zone_tag: "clip_video",
+      start_sec: s,
+      end_sec: e,
+      confidence_weight: 0.9
+    });
+    applyPayload(next, "video_marker");
+    setText("action-feedback", `Marqueur clip enregistré [${s}s-${e}s].`);
+  });
+
+  const wrap = document.createElement("div");
+  wrap.style.overflowX = "auto";
+  const tbl = document.createElement("table");
+  tbl.style.width = "100%";
+  tbl.style.borderCollapse = "collapse";
+  tbl.style.fontSize = "0.82rem";
+  tbl.innerHTML = `
+    <thead>
+      <tr style="text-align:left;border-bottom:1px solid var(--border);color:var(--muted);">
+        <th style="padding:6px;">Poste</th>
+        <th style="padding:6px;">Joueur</th>
+        <th style="padding:6px;">Statut</th>
+        <th style="padding:6px;">Min 14j</th>
+        <th style="padding:6px;">Charge</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  `;
+  const tbody = tbl.querySelector("tbody");
+  if (!players.length) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = '<td colspan="5" style="padding:8px;color:var(--muted);">Aucun joueur dans l état courant.</td>';
+    tbody.appendChild(tr);
+  } else {
+    players.slice(0, 40).forEach((p) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--border)";
+      const st = String((p && p.status) || "disponible");
+      const dot = st === "blesse" ? "🔴" : st === "incertain" ? "🟠" : "🟢";
+      tr.innerHTML = `
+        <td style="padding:5px 6px;"><strong>${String((p && p.primary_position) || "GEN")}</strong></td>
+        <td style="padding:5px 6px;">${String((p && p.full_name) || (p && p.player_id) || "")}</td>
+        <td style="padding:5px 6px;">${dot} ${st}</td>
+        <td style="padding:5px 6px;">${Number((p && p.minutes_14d) || 0)}</td>
+        <td style="padding:5px 6px;">${Number((p && p.workload_index) || 0)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+  wrap.appendChild(tbl);
+  panel.appendChild(wrap);
+}
+
 function rerenderCurrentPayload() {
   const data = currentPayload && typeof currentPayload === "object" ? currentPayload : FALLBACK_PAYLOAD;
   const filters = getFilterState();
@@ -1361,6 +1617,7 @@ function rerenderCurrentPayload() {
   renderCards("list-candidates", filteredCandidates, buildCandidateCard);
 
   syncActionSelectors(filteredGaps, filteredCandidates);
+  ensureFmWorkspacePanel(data);
 }
 
 function buildOperationalSummaryText() {
@@ -1537,7 +1794,7 @@ function applyPresetKey(presetKey) {
 
 async function loadDefaultPayload() {
   try {
-    const resp = await fetch("./public/data/delegal_sport_latest.json", { cache: "no-store" });
+    const resp = await fetch("../../public/data/delegal_sport_latest.json", { cache: "no-store" });
     if (!resp.ok) {
       applyPayload(FALLBACK_PAYLOAD, "preset: atletico_nacional");
       return;

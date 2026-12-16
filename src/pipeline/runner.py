@@ -86,5 +86,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+  _main_rc = main()
   _hook_rc = _run_post_audit_hooks(Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd().resolve())
-  raise SystemExit(main() or _hook_rc)
+  raise SystemExit(_main_rc or _hook_rc)
