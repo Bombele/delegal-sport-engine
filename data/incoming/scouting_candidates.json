@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-16T04:03:01Z",
+  "source_csv": "data/incoming/scouting_candidates.csv",
+  "candidates_count": 4,
+  "candidates": [
+    {
+      "candidate_id": "c_ext_02",
+      "full_name": "Andres Rojas",
+      "position": "DC",
+      "current_club_or_level": "Regional Primera",
+      "minutes_played": 1680,
+      "age": 25,
+      "source": "fbref_export",
+      "fit_score": 91.0,
+      "status": "a_evaluer"
+    },
+    {
+      "candidate_id": "c_ext_01",
+      "full_name": "Carlos Mendez",
+      "position": "MDC",
+      "current_club_or_level": "Liga FutVe 2 / Tercera",
+      "minutes_played": 1420,
+      "age": 23,
+      "source": "transfermarkt_export",
+      "fit_score": 90.5,
+      "status": "a_evaluer"
+    },
+    {
+      "candidate_id": "c_ext_04",
+      "full_name": "Luis Castellanos",
+      "position": "MIL",
+      "current_club_or_level": "Liga FutVe Filial",
+      "minutes_played": 1540,
+      "age": 21,
+      "source": "api_football",
+      "fit_score": 72.5,
+      "status": "a_evaluer"
+    },
+    {
+      "candidate_id": "c_ext_03",
+      "full_name": "Yohan Briceño",
+      "position": "DEF",
+      "current_club_or_level": "Segunda Division",
+      "minutes_played": 1190,
+      "age": 22,
+      "source": "scouting_report",
+      "fit_score": 63.8,
+      "status": "a_evaluer"
+    }
+  ]
+}
