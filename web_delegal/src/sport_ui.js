@@ -1,3 +1,26 @@
+
+async function loadLatestSportDatasetFromPaths() {
+  const candidates = [
+    "../../public/data/delegal_sport_latest.json",
+    "./public/data/delegal_sport_latest.json",
+    "/public/data/delegal_sport_latest.json",
+    "/web_delegal/public/data/delegal_sport_latest.json"
+  ];
+  for (const url of candidates) {
+    try {
+      const resp = await fetch(url, { cache: "no-store" });
+      if (!resp.ok) continue;
+      const payload = await resp.json();
+      if (payload && Array.isArray(payload.players) && payload.players.length > 0) {
+        return payload;
+      }
+    } catch (_err) {
+      // essayer le chemin suivant
+    }
+  }
+  return null;
+}
+
 const MAX_RENDERED_ITEMS = 100;
 const WORKLOAD_ALERT_THRESHOLD = 85;
 const MINUTES_14D_ALERT_THRESHOLD = 240;
