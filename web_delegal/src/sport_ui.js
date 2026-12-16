@@ -55,7 +55,22 @@ const FALLBACK_PAYLOAD = {
       primary_position: "MDC",
       status: "disponible",
       minutes_14d: 265,
-      workload_index: 88.0
+      workload_index: 88.0,
+      playstyle: "gestion_fraicheur_et_economie_course",
+      weakest_criterion: "endurance_fraicheur",
+      ratings: {
+        technique: 82.0,
+        tactique: 83.0,
+        physique: 78.0,
+        endurance_fraicheur: 71.2
+      },
+      individual_training_plan: "Allègement charge 48h, mobilité et travail 'endurance_fraicheur' à faible intensité.",
+      prescription_dosage: {
+        duration_minutes: 20,
+        sets_x_reps: "3 séries x 6 répétitions (récup. 90s)",
+        tracking_status: "en_cours",
+        completed_sessions: 1
+      }
     },
     {
       club_id: "caracas_fc",
@@ -64,7 +79,22 @@ const FALLBACK_PAYLOAD = {
       primary_position: "DC",
       status: "disponible",
       minutes_14d: 250,
-      workload_index: 86.0
+      workload_index: 86.0,
+      playstyle: "gestion_fraicheur_et_economie_course",
+      weakest_criterion: "endurance_fraicheur",
+      ratings: {
+        technique: 78.0,
+        tactique: 83.0,
+        physique: 78.0,
+        endurance_fraicheur: 71.7
+      },
+      individual_training_plan: "Récupération active, replacement axial et répétitions contrôlées.",
+      prescription_dosage: {
+        duration_minutes: 25,
+        sets_x_reps: "4 séries x 5 répétitions (récup. 75s)",
+        tracking_status: "planifie",
+        completed_sessions: 0
+      }
     },
     {
       club_id: "tempo_overijse",
@@ -73,7 +103,22 @@ const FALLBACK_PAYLOAD = {
       primary_position: "DEF",
       status: "disponible",
       minutes_14d: 190,
-      workload_index: 72.0
+      workload_index: 72.0,
+      playstyle: "defenseur_couverture_et_duels",
+      weakest_criterion: "technique",
+      ratings: {
+        technique: 78.0,
+        tactique: 79.0,
+        physique: 82.0,
+        endurance_fraicheur: 75.2
+      },
+      individual_training_plan: "Atelier relance sous pression et orientation du corps.",
+      prescription_dosage: {
+        duration_minutes: 30,
+        sets_x_reps: "4 séries x 8 répétitions (récup. 60s)",
+        tracking_status: "valide",
+        completed_sessions: 3
+      }
     }
   ],
   sessions: [
@@ -110,6 +155,7 @@ const FALLBACK_PAYLOAD = {
       confidence_score: 0.85,
       target_position: "MDC/DC",
       training_action: "Blocs compacts sous fatigue + sorties de balle sous pression.",
+      collective_training_plan: "Groupe : Blocs compacts sous fatigue (3x6 min, récup. 2 min) + sorties de balle sous pression (4x8 répétitions).",
       recruitment_needed: true
     }
   ],
@@ -179,6 +225,33 @@ function normalizePlayerStatus(rawStatus) {
 
 function normalizeCandidateStatus(rawStatus) {
   return String(rawStatus || "a_evaluer").trim().toLowerCase();
+}
+
+function normalizeTrackingStatus(rawTracking) {
+  const norm = String(rawTracking || "planifie").trim().toLowerCase();
+  if (norm === "valide" || norm === "en_cours" || norm === "planifie") return norm;
+  return "planifie";
+}
+
+function getPlayerDosage(player) {
+  const p = player && typeof player === "object" ? player : {};
+  const d = p.prescription_dosage && typeof p.prescription_dosage === "object" ? p.prescription_dosage : {};
+  const isHighLoad = evaluatePlayerWorkloadAlert(p).isAlert;
+  const durationMin = Number.isFinite(Number(d.duration_minutes))
+    ? Number(d.duration_minutes)
+    : (isHighLoad ? 20 : 28);
+  const setsReps = String(d.sets_x_reps || "").trim()
+    || (isHighLoad ? "3 séries x 6 répétitions (récup. 90s)" : "4 séries x 8 répétitions (récup. 60s)");
+  const trackingStatus = normalizeTrackingStatus(d.tracking_status || p.tracking_status);
+  const completedSessions = Number.isFinite(Number(d.completed_sessions))
+    ? Number(d.completed_sessions)
+    : (trackingStatus === "valide" ? 3 : trackingStatus === "en_cours" ? 1 : 0);
+  return {
+    duration_minutes: durationMin,
+    sets_x_reps: setsReps,
+    tracking_status: trackingStatus,
+    completed_sessions: completedSessions
+  };
 }
 
 function severityRank(rawSeverity) {
@@ -352,6 +425,9 @@ function normalizeGapItem(rawGap, idx) {
   const severity = String(g.severity || "modere").trim().toLowerCase();
   const targetPosition = String(g.target_position || g.position || "GEN").trim().toUpperCase();
   const trainingAction = String(g.training_action || g.action || "Ajuster séance ciblée.").trim();
+  const collectivePlan = String(
+    g.collective_training_plan || `Groupe : ${trainingAction} · Dosage : 3x6 min (récup. 90s)`
+  ).trim();
   const evidenceCount = Number.isFinite(Number(g.evidence_count)) ? Number(g.evidence_count) : 0;
   const confidenceScore = g.confidence_score != null && g.confidence_score !== "" ? g.confidence_score : "-";
   const recruitmentNeeded = Boolean(g.recruitment_needed);
@@ -362,6 +438,7 @@ function normalizeGapItem(rawGap, idx) {
     severity,
     target_position: targetPosition,
     training_action: trainingAction,
+    collective_training_plan: collectivePlan,
     evidence_count: evidenceCount,
     confidence_score: confidenceScore,
     recruitment_needed: recruitmentNeeded
@@ -416,6 +493,27 @@ function updateBillingSummary(data, selectedCaseClub) {
   setText("billing-simulation-summary", lines.join(" · "));
 }
 
+function advancePlayerTracking(playerId) {
+  const players = Array.isArray(currentPayload && currentPayload.players) ? currentPayload.players : [];
+  for (const p of players) {
+    if (!p || String(p.player_id || "") !== String(playerId || "")) continue;
+    const d = getPlayerDosage(p);
+    const nextCompleted = d.completed_sessions + 1;
+    const nextStatus = nextCompleted >= 3 ? "valide" : "en_cours";
+    p.prescription_dosage = {
+      ...d,
+      completed_sessions: nextCompleted,
+      tracking_status: nextStatus
+    };
+    setText(
+      "action-feedback",
+      `Suivi mis à jour pour ${p.full_name || p.player_id} : ${nextCompleted} séance(s) validée(s) [statut: ${nextStatus}].`
+    );
+    rerenderCurrentPayload();
+    return;
+  }
+}
+
 function buildSessionCard(s) {
   const typeNorm = normalizeSessionType(s && s.session_type);
   const typeVariant = typeNorm === "match" ? "warn" : typeNorm === "entrainement" ? "pos" : "neutral";
@@ -450,6 +548,8 @@ function buildPlayerCard(p) {
   const loadVariant = clampedLoad >= WORKLOAD_ALERT_THRESHOLD ? "alert" : clampedLoad >= 70 ? "warn" : "ok";
   const normStatus = normalizePlayerStatus(p.status);
   const statusVariant = normStatus === "blesse" ? "alert" : normStatus === "incertain" ? "warn" : "ok";
+  const ratings = p && typeof p.ratings === "object" && p.ratings ? p.ratings : {};
+  const dosage = getPlayerDosage(p);
   const card = document.createElement("article");
   card.className = `item-card ${check.isAlert ? "item-card-alert" : ""}`;
 
@@ -464,6 +564,10 @@ function buildPlayerCard(p) {
   badges.className = "item-badges";
   badges.appendChild(createBadge(p.primary_position || "GEN", "pos"));
   badges.appendChild(createBadge(normStatus, statusVariant));
+  if (p.playstyle) {
+    badges.appendChild(createBadge(`Style : ${p.playstyle}`, "neutral"));
+  }
+  badges.appendChild(createBadge(`Suivi : ${dosage.tracking_status} (${dosage.completed_sessions}x)`, dosage.tracking_status === "valide" ? "ok" : "pos"));
   if (check.isAlert) {
     badges.appendChild(createBadge("Alerte charge", "alert"));
   }
@@ -475,6 +579,16 @@ function buildPlayerCard(p) {
   meta.textContent = `Volume 14j : ${p.minutes_14d ?? 0} min · Indice charge : ${clampedLoad}/100 (seuil ${WORKLOAD_ALERT_THRESHOLD})`;
   card.appendChild(meta);
 
+  const ratingsMeta = document.createElement("div");
+  ratingsMeta.className = "item-meta";
+  ratingsMeta.textContent = `Cotes — Tech: ${ratings.technique ?? "-"} · Tact: ${ratings.tactique ?? "-"} · Phys: ${ratings.physique ?? "-"} · End/Fraîch: ${ratings.endurance_fraicheur ?? "-"} (Cible: ${p.weakest_criterion || "n/a"})`;
+  card.appendChild(ratingsMeta);
+
+  const dosageMeta = document.createElement("div");
+  dosageMeta.className = "item-meta";
+  dosageMeta.textContent = `Plan individuel : ${p.individual_training_plan || "Travail ciblé au poste."} | Temps: ${dosage.duration_minutes} min · Dosage: ${dosage.sets_x_reps}`;
+  card.appendChild(dosageMeta);
+
   const track = document.createElement("div");
   track.className = "fit-track";
   const fill = document.createElement("div");
@@ -483,12 +597,22 @@ function buildPlayerCard(p) {
   track.appendChild(fill);
   card.appendChild(track);
 
+  const actionRow = document.createElement("div");
+  actionRow.className = "item-head";
+  const trackBtn = document.createElement("button");
+  trackBtn.type = "button";
+  trackBtn.className = "act act-secondary";
+  trackBtn.textContent = "Consigner 1 séance suivie";
+  trackBtn.addEventListener("click", () => advancePlayerTracking(p.player_id));
+  actionRow.appendChild(trackBtn);
+
   if (check.isAlert) {
-    const note = document.createElement("div");
+    const note = document.createElement("span");
     note.className = "item-note";
     note.textContent = `Seuil dépassé : ${check.reasons.join(" · ")}`;
-    card.appendChild(note);
+    actionRow.appendChild(note);
   }
+  card.appendChild(actionRow);
   return card;
 }
 
@@ -517,7 +641,7 @@ function buildGapCard(rawGap) {
 
   const meta = document.createElement("div");
   meta.className = "item-meta";
-  meta.textContent = `Plan séance : ${g.training_action}`;
+  meta.textContent = `Plan collectif & tactique : ${g.collective_training_plan}`;
   card.appendChild(meta);
 
   const note = document.createElement("div");
@@ -663,7 +787,7 @@ function rerenderCurrentPayload() {
     const posOk = filters.position === "ALL" || String(p.primary_position || "").toUpperCase().includes(filters.position);
     const normStatus = normalizePlayerStatus(p.status);
     const statusOk = filters.status === "all" || normStatus === filters.status;
-    const label = `${p.full_name || ""} ${p.primary_position || ""} ${normStatus}`;
+    const label = `${p.full_name || ""} ${p.primary_position || ""} ${normStatus} ${p.playstyle || ""}`;
     return posOk && statusOk && matchesQuery(label, filters.query);
   });
 
@@ -691,7 +815,7 @@ function rerenderCurrentPayload() {
       filters.recruitmentNeeded === "all" ||
       (filters.recruitmentNeeded === "true" && g.recruitment_needed) ||
       (filters.recruitmentNeeded === "false" && !g.recruitment_needed);
-    const label = `${g.gap_id} ${g.title} ${g.target_position} ${g.training_action} ${g.severity}`;
+    const label = `${g.gap_id} ${g.title} ${g.target_position} ${g.collective_training_plan} ${g.severity}`;
     return sevOk && posOk && recOk && matchesQuery(label, filters.query);
   });
 
@@ -761,15 +885,18 @@ function buildOperationalSummaryText() {
   const alertLines = [];
   for (const p of players) {
     const check = evaluatePlayerWorkloadAlert(p);
+    const dosage = getPlayerDosage(p);
     if (check.isAlert) {
-      alertLines.push(`- ${p.full_name || p.player_id} (${p.primary_position || "GEN"}) : ${check.reasons.join(", ")}`);
+      alertLines.push(
+        `- ${p.full_name || p.player_id} (${p.primary_position || "GEN"}) : ${check.reasons.join(", ")} · Dosage: ${dosage.duration_minutes}m / ${dosage.sets_x_reps} [${dosage.tracking_status}]`
+      );
     }
   }
 
   const targetedGaps = [];
   for (const g of gaps) {
     if (g.recruitment_needed) {
-      targetedGaps.push(`- [${g.gap_id}] ${g.title} (${g.target_position}) -> Séance: ${g.training_action}`);
+      targetedGaps.push(`- [${g.gap_id}] ${g.title} (${g.target_position}) -> Plan: ${g.collective_training_plan}`);
     }
   }
 
@@ -896,7 +1023,7 @@ function bindControls() {
       const found = gaps.find((g) => g.gap_id === targetGapId);
       if (found) {
         currentPayload.gaps = gaps.map((g) => (g.gap_id === targetGapId ? { ...g, recruitment_needed: true } : g));
-        setText("action-feedback", `Lacune ${found.gap_id} marquée "recrutement_needed=true" — Séance: ${found.training_action}`);
+        setText("action-feedback", `Lacune ${found.gap_id} marquée "recrutement_needed=true" — Plan: ${found.collective_training_plan}`);
         rerenderCurrentPayload();
       }
     });
