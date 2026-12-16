@@ -566,9 +566,12 @@ function rerenderCurrentPayload() {
   const filteredSessions = sortSessionsByDate(baseFilteredSessions, filters.sortSessionDate);
 
   let sessionsWithVideoCount = 0;
+  let sessionsWithoutVideoCount = 0;
   for (const s of filteredSessions.slice(0, MAX_RENDERED_ITEMS)) {
     if (normalizeHasVideo(s && s.has_video)) {
       sessionsWithVideoCount += 1;
+    } else {
+      sessionsWithoutVideoCount += 1;
     }
   }
 
@@ -640,6 +643,7 @@ function rerenderCurrentPayload() {
   setText("kpi-gaps", displayedGapsCount);
   setText("kpi-candidates", filteredCandidates.length);
   setText("sessions-video-count", sessionsWithVideoCount);
+  setText("sessions-no-video-count", sessionsWithoutVideoCount);
   setText("workload-alert-count", alertCount);
   setText(
     "workload-alert-summary",

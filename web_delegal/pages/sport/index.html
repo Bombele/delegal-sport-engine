@@ -23,6 +23,7 @@
     .alert-banner { background: #171936; border: 1px solid #3730a3; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.88rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .alert-pill { display: inline-block; background: #991b1b; color: #fef2f2; font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 0.8rem; }
     .info-pill { display: inline-block; background: #0c4a6e; color: #7dd3fc; font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 0.8rem; margin-left: 8px; }
+    .muted-pill { display: inline-block; background: #1e293b; color: #cbd5e1; font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 0.8rem; }
     .toggle-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: #e2e8f0; cursor: pointer; margin-left: auto; }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.88rem; }
     select, input[type="search"], button.act { background: #09101f; color: #f8fafc; border: 1px solid #334155; border-radius: 7px; padding: 6px 10px; font-size: 0.86rem; }
@@ -219,7 +220,11 @@
       <section class="card" data-tab-panel="diagnostics">
         <h3>Diagnostics Club & Plan d'Entraînement</h3>
         <div id="list-gaps" class="cards-grid"></div>
-        <h4>Séances & Matchs enregistrés <span class="info-pill">Avec vidéo : <strong id="sessions-video-count">0</strong></span></h4>
+        <h4>
+          Séances & Matchs enregistrés
+          <span class="info-pill">Avec vidéo : <strong id="sessions-video-count">0</strong></span>
+          <span class="muted-pill">Sans vidéo : <strong id="sessions-no-video-count">0</strong></span>
+        </h4>
         <div id="list-sessions" class="cards-grid"></div>
       </section>
 
