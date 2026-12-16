@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-16T10:16:59Z",
+  "club_id": "multi_club_cases_rdc_ven_bel",
+  "counts": {
+    "players": 7,
+    "sessions": 4,
+    "events": 7,
+    "gaps": 3,
+    "candidates": 7,
+    "workload_alerts": 4
+  },
+  "cases": [
+    {
+      "case_id": "case_rdc_tpm",
+      "region": "RDC",
+      "club_id": "tp_mazembe",
+      "club_name": "TP Mazembe",
+      "billing_simulation": {
+        "offer_type": "Audit Match + Diagnostic Charge & Recrutement",
+        "billing_mode": "forfait_mission",
+        "estimated_amount_usd": 1200.0,
+        "currency": "USD",
+        "simulation_status": "simulation_interne_a_valider",
+        "deliverables": [
+          "Payload JSON structuré (sessions, events, gaps, candidates)",
+          "Suivi de charge 14 jours et alertes fatigue/blessure",
+          "Shortlist de candidats scorés selon les lacunes ciblées"
+        ]
+      },
+      "gaps_count": 1,
+      "candidates_count": 1
+    },
+    {
+      "case_id": "case_ven_caracas",
+      "region": "Venezuela",
+      "club_id": "caracas_fc",
+      "club_name": "Caracas FC",
+      "billing_simulation": {
+        "offer_type": "Mission Intégration Données & Diagnostic Club",
+        "billing_mode": "mission_1_3_jours_ou_pilote",
+        "estimated_amount_usd": 950.0,
+        "currency": "USD",
+        "simulation_status": "simulation_interne_a_valider",
+        "deliverables": [
+          "Normalisation CSV/effectifs et ingestion dans le catalogue persistant",
+          "Identification des zones et minutes critiques sur séquence match",
+          "Tableau de bord décisionnel prêt pour l'encadrement sportif"
+        ]
+      },
+      "gaps_count": 1,
+      "candidates_count": 1
+    },
+    {
+      "case_id": "case_bel_overijse",
+      "region": "Belgique",
+      "club_id": "tempo_overijse",
+      "club_name": "Tempo Overijse",
+      "billing_simulation": {
+        "offer_type": "Pack Scouting & Analyse Vidéo Match",
+        "billing_mode": "forfait_dossier",
+        "estimated_amount_eur": 850.0,
+        "currency": "EUR",
+        "simulation_status": "simulation_interne_a_valider",
+        "deliverables": [
+          "Indexation des moments clés et évaluation des lacunes de poste",
+          "Calcul automatisé du fit_score sur les candidats externes",
+          "Export JSON et synthèse partageable au staff technique"
+        ]
+      },
+      "gaps_count": 1,
+      "candidates_count": 1
+    }
+  ]
+}
