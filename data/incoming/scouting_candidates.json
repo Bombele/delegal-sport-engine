@@ -1,8 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-16T04:03:01Z",
+  "generated_at_utc": "2026-12-16T04:13:53Z",
   "source_csv": "data/incoming/scouting_candidates.csv",
   "candidates_count": 4,
+  "catalog_players_count": 4,
+  "catalog_clubs_count": 5,
   "candidates": [
     {
       "candidate_id": "c_ext_02",

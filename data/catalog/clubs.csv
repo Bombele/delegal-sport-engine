@@ -1,0 +1,6 @@
+club_id,club_name,country,division_or_level,sport,source,last_seen_utc
+club_ven_01,Caracas FC,VE,Liga FUTVE,football,case_study_seed,2026-12-16T00:00:00Z
+club_pilot_01,Club Pilote,FR,Amateur,football,seed,2026-12-16T00:00:00Z
+club_tpm_01,TP Mazembe,CD,Linafoot / CAF,football,case_study_seed,2026-12-16T00:00:00Z
+club_bel_01,Tempo Overijse,BE,Belgian National / D3,football,case_study_seed,2026-12-16T00:00:00Z
+club_pilot_club,pilot_club,,,football,ingest_candidates,2026-12-16T04:13:53Z

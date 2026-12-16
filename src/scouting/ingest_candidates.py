@@ -8,6 +8,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from src.scouting.catalog_store import (
+    upsert_club_catalog,
+    upsert_players_catalog,
+)
+
 
 def clamp_score(value: float) -> float:
     if value < 0.0:
@@ -132,6 +137,8 @@ def run_ingestion(repo_dir: Path) -> int:
     csv_path = repo_dir / "data" / "incoming" / "scouting_candidates.csv"
     out_candidates_json = repo_dir / "data" / "incoming" / "scouting_candidates.json"
     web_latest_json = repo_dir / "web_delegal" / "public" / "data" / "delegal_sport_latest.json"
+    clubs_csv = repo_dir / "data" / "catalog" / "clubs.csv"
+    players_csv = repo_dir / "data" / "catalog" / "players_catalog.csv"
 
     default_payload: dict[str, Any] = {
         "schema_version": "1.0.0",
@@ -179,11 +186,22 @@ def run_ingestion(repo_dir: Path) -> int:
 
     scored_candidates.sort(key=lambda item: float(item.get("fit_score", 0.0)), reverse=True)
 
+    club_label = str(current_payload.get("club_id") or "pilot_club").strip()
+    clubs_rows = upsert_club_catalog(
+        clubs_csv,
+        club_name=club_label,
+        sport="football",
+        source="ingest_candidates",
+    )
+    players_rows = upsert_players_catalog(players_csv, scored_candidates)
+
     scouting_export = {
         "schema_version": "1.0.0",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_csv": str(csv_path.relative_to(repo_dir)),
         "candidates_count": len(scored_candidates),
+        "catalog_players_count": len(players_rows),
+        "catalog_clubs_count": len(clubs_rows),
         "candidates": scored_candidates,
     }
     write_json_atomic(out_candidates_json, scouting_export)
@@ -208,7 +226,8 @@ def run_ingestion(repo_dir: Path) -> int:
     write_json_atomic(web_latest_json, current_payload)
 
     print(f"OK: {len(scored_candidates)} candidats ingeres depuis {csv_path.name}")
-    print(f"OK: {len(merged_list)} candidats total dans {web_latest_json.relative_to(repo_dir)}")
+    print(f"OK: catalogue joueurs deduplique ({len(players_rows)} entrees) -> {players_csv.relative_to(repo_dir)}")
+    print(f"OK: catalogue clubs deduplique ({len(clubs_rows)} entrees) -> {clubs_csv.relative_to(repo_dir)}")
     return 0
 
 
