@@ -4,75 +4,122 @@ const MINUTES_14D_ALERT_THRESHOLD = 240;
 
 const FALLBACK_PAYLOAD = {
   schema_version: "1.0.0",
-  generated_at_utc: "2026-12-15T00:00:00Z",
-  club_id: "pilot_club",
+  generated_at_utc: "2026-12-16T00:00:00Z",
+  club_id: "multi_club_cases_rdc_ven_bel",
+  active_cases: [
+    {
+      case_id: "case_rdc_tpm",
+      region: "RDC",
+      club_id: "tp_mazembe",
+      club_name: "TP Mazembe",
+      billing_simulation: {
+        offer_type: "Audit Match + Diagnostic Charge & Recrutement",
+        billing_mode: "forfait_mission",
+        estimated_amount_usd: 1200.0,
+        currency: "USD",
+        simulation_status: "simulation_interne_a_valider"
+      }
+    },
+    {
+      case_id: "case_ven_caracas",
+      region: "Venezuela",
+      club_id: "caracas_fc",
+      club_name: "Caracas FC",
+      billing_simulation: {
+        offer_type: "Mission Intégration Données & Diagnostic Club",
+        billing_mode: "mission_1_3_jours_ou_pilote",
+        estimated_amount_usd: 950.0,
+        currency: "USD",
+        simulation_status: "simulation_interne_a_valider"
+      }
+    },
+    {
+      case_id: "case_bel_overijse",
+      region: "Belgique",
+      club_id: "tempo_overijse",
+      club_name: "Tempo Overijse",
+      billing_simulation: {
+        offer_type: "Pack Scouting & Analyse Vidéo Match",
+        billing_mode: "forfait_dossier",
+        estimated_amount_eur: 850.0,
+        currency: "EUR",
+        simulation_status: "simulation_interne_a_valider"
+      }
+    }
+  ],
   players: [
     {
-      player_id: "p_001",
-      full_name: "Lucas Martin",
+      club_id: "tp_mazembe",
+      player_id: "tpm_01",
+      full_name: "Joël Beya",
+      primary_position: "MDC",
+      status: "disponible",
+      minutes_14d: 265,
+      workload_index: 88.0
+    },
+    {
+      club_id: "caracas_fc",
+      player_id: "ven_01",
+      full_name: "Brayan Rodríguez",
       primary_position: "DC",
       status: "disponible",
-      minutes_14d: 240,
-      workload_index: 78.0
+      minutes_14d: 250,
+      workload_index: 86.0
     },
     {
-      player_id: "p_002",
-      full_name: "Noah Laurent",
-      primary_position: "MDC",
-      status: "blesse",
-      minutes_14d: 285,
-      workload_index: 92.0
-    },
-    {
-      player_id: "p_003",
-      full_name: "Mateo Silva",
-      primary_position: "DC",
-      status: "incertain",
-      minutes_14d: 195,
-      workload_index: 74.0
+      club_id: "tempo_overijse",
+      player_id: "bel_01",
+      full_name: "Joren Peeters",
+      primary_position: "DEF",
+      status: "disponible",
+      minutes_14d: 190,
+      workload_index: 72.0
     }
   ],
   sessions: [
     {
-      session_id: "s_01",
+      club_id: "tp_mazembe",
+      session_id: "s_tpm_01",
       session_type: "match",
-      date_iso: "2026-12-10",
-      opponent_or_focus: "Match Pilote",
-      has_video: false,
-      source_type: "staff_match_review_no_video",
-      confidence_weight: 0.65
+      date_iso: "2026-12-12",
+      opponent_or_focus: "TP Mazembe — Analyse Match CAF / Linafoot",
+      has_video: true,
+      source_type: "match_video_pipeline",
+      confidence_weight: 0.85
     }
   ],
   events: [
     {
-      event_id: "e_01",
-      session_id: "s_01",
-      match_minute: 82,
-      category: "but_encaisse",
+      club_id: "tp_mazembe",
+      event_id: "e_tpm_01",
+      session_id: "s_tpm_01",
+      match_minute: 79,
+      category: "perte_balle_haute",
       zone_tag: "axe_central",
-      confidence_weight: 0.65
+      confidence_weight: 0.85
     }
   ],
   gaps: [
     {
-      gap_id: "g_01",
-      domain: "tactique",
-      severity: "modere",
-      title: "Fin de match (>= 75e min) à sécuriser",
-      evidence_count: 3,
-      confidence_score: 0.75,
-      target_position: "DEF/MIL",
-      training_action: "Séquences bloc bas sous fatigue.",
-      recruitment_needed: false
+      club_id: "tp_mazembe",
+      gap_id: "g_tpm_01",
+      domain: "tactique_physique",
+      severity: "critique",
+      title: "Protection axe central et transitions en fin de match",
+      evidence_count: 4,
+      confidence_score: 0.85,
+      target_position: "MDC/DC",
+      training_action: "Blocs compacts sous fatigue + sorties de balle sous pression.",
+      recruitment_needed: true
     }
   ],
   candidates: [
     {
-      candidate_id: "c_01",
-      full_name: "Samir Haddad",
+      candidate_id: "c_tpm_01",
+      full_name: "Glody Likonza",
       position: "MDC",
-      current_club_or_level: "P1 / D3 Amateur",
-      fit_score: 81.5,
+      current_club_or_level: "Linafoot / Sélection RDC",
+      fit_score: 86.0,
       status: "a_evaluer"
     }
   ]
@@ -143,6 +190,7 @@ function severityRank(rawSeverity) {
 }
 
 function getFilterState() {
+  const caseEl = document.getElementById("filter-case-club");
   const posEl = document.getElementById("filter-position");
   const statusEl = document.getElementById("filter-status");
   const candStatusEl = document.getElementById("filter-candidate-status");
@@ -160,6 +208,7 @@ function getFilterState() {
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
   return {
+    caseClub: (caseEl && caseEl.value ? caseEl.value : "ALL").trim().toLowerCase(),
     position: (posEl && posEl.value ? posEl.value : "ALL").trim().toUpperCase(),
     status: (statusEl && statusEl.value ? statusEl.value : "all").trim().toLowerCase(),
     candidateStatus: (candStatusEl && candStatusEl.value ? candStatusEl.value : "all").trim().toLowerCase(),
@@ -180,6 +229,7 @@ function getFilterState() {
 }
 
 function resetFilters() {
+  const caseEl = document.getElementById("filter-case-club");
   const posEl = document.getElementById("filter-position");
   const statusEl = document.getElementById("filter-status");
   const candStatusEl = document.getElementById("filter-candidate-status");
@@ -196,6 +246,7 @@ function resetFilters() {
   const recEl = document.getElementById("filter-recruitment-needed");
   const qEl = document.getElementById("filter-query");
   const alertsOnlyEl = document.getElementById("filter-alerts-only");
+  if (caseEl) caseEl.value = "ALL";
   if (posEl) posEl.value = "ALL";
   if (statusEl) statusEl.value = "all";
   if (candStatusEl) candStatusEl.value = "all";
@@ -219,6 +270,13 @@ function resetFilters() {
 function matchesQuery(text, query) {
   if (!query) return true;
   return String(text || "").toLowerCase().includes(query);
+}
+
+function matchesCaseClub(itemClubId, selectedCaseClub) {
+  if (!selectedCaseClub || selectedCaseClub === "all") return true;
+  const itemNorm = String(itemClubId || "").trim().toLowerCase();
+  if (!itemNorm) return true;
+  return itemNorm === selectedCaseClub;
 }
 
 function evaluatePlayerWorkloadAlert(player) {
@@ -332,6 +390,30 @@ function renderCards(containerId, items, cardBuilder) {
   for (const item of bounded) {
     container.appendChild(cardBuilder(item));
   }
+}
+
+function updateBillingSummary(data, selectedCaseClub) {
+  const casesList = Array.isArray(data && data.active_cases) ? data.active_cases : [];
+  const filteredCases = selectedCaseClub === "all"
+    ? casesList
+    : casesList.filter((cs) => String(cs && cs.club_id ? cs.club_id : "").trim().toLowerCase() === selectedCaseClub);
+
+  if (filteredCases.length === 0) {
+    setText("billing-simulation-summary", "Aucune simulation de facturation rattachée à la sélection courante.");
+    return;
+  }
+
+  const lines = [];
+  for (const cs of filteredCases.slice(0, 10)) {
+    const sim = cs && typeof cs.billing_simulation === "object" ? cs.billing_simulation : {};
+    const amt = sim.estimated_amount_usd != null
+      ? `${sim.estimated_amount_usd} USD`
+      : sim.estimated_amount_eur != null
+        ? `${sim.estimated_amount_eur} EUR`
+        : "À calibrer";
+    lines.push(`${cs.club_name || cs.club_id} (${cs.region || "N/A"}) : ${sim.offer_type || "Mission"} — ${amt} [${sim.simulation_status || "simulation"}]`);
+  }
+  setText("billing-simulation-summary", lines.join(" · "));
 }
 
 function buildSessionCard(s) {
@@ -552,6 +634,7 @@ function rerenderCurrentPayload() {
   const allCandidates = Array.isArray(data.candidates) ? data.candidates : [];
 
   const baseFilteredSessions = allSessions.filter((s) => {
+    if (!matchesCaseClub(s && s.club_id, filters.caseClub)) return false;
     const typeNorm = normalizeSessionType(s && s.session_type);
     const typeOk = filters.sessionType === "all" || typeNorm === filters.sessionType;
     const hasVideo = normalizeHasVideo(s && s.has_video);
@@ -576,6 +659,7 @@ function rerenderCurrentPayload() {
   }
 
   const baseFilteredPlayers = allPlayers.filter((p) => {
+    if (!matchesCaseClub(p && p.club_id, filters.caseClub)) return false;
     const posOk = filters.position === "ALL" || String(p.primary_position || "").toUpperCase().includes(filters.position);
     const normStatus = normalizePlayerStatus(p.status);
     const statusOk = filters.status === "all" || normStatus === filters.status;
@@ -600,6 +684,7 @@ function rerenderCurrentPayload() {
   const displayedPlayers = sortPlayersByWorkload(alertsFiltered, filters.sortWorkload);
 
   const baseFilteredGaps = allGaps.filter((g) => {
+    if (!matchesCaseClub(g && g.club_id, filters.caseClub)) return false;
     const sevOk = filters.severity === "ALL" || g.severity === filters.severity;
     const posOk = filters.position === "ALL" || g.target_position.includes(filters.position);
     const recOk =
@@ -613,6 +698,7 @@ function rerenderCurrentPayload() {
   const filteredGaps = sortGapsBySeverity(baseFilteredGaps, filters.sortSeverity);
 
   const baseFilteredEvents = allEvents.filter((e) => {
+    if (!matchesCaseClub(e && e.club_id, filters.caseClub)) return false;
     const zoneNorm = normalizeZoneTag(e && e.zone_tag);
     const catNorm = normalizeEventCategory(e && e.category);
     const zoneOk = filters.eventZone === "all" || zoneNorm === filters.eventZone;
@@ -635,7 +721,7 @@ function rerenderCurrentPayload() {
 
   const displayedGapsCount = Math.min(filteredGaps.length, MAX_RENDERED_ITEMS);
 
-  setText("meta-club", data.club_id || "default_club");
+  setText("meta-club", filters.caseClub === "all" ? (data.club_id || "default_club") : filters.caseClub);
   setText("meta-source", currentSourceLabel || "payload");
   setText("kpi-players", displayedPlayers.length);
   setText("kpi-sessions", filteredSessions.length);
@@ -651,6 +737,8 @@ function rerenderCurrentPayload() {
       ? `Alertes actives : ${alertNames.join(" ; ")}`
       : "Aucune surcharge détectée sur la sélection."
   );
+
+  updateBillingSummary(data, filters.caseClub);
 
   renderCards("list-sessions", filteredSessions, buildSessionCard);
   renderCards("list-players", displayedPlayers, buildPlayerCard);
@@ -784,7 +872,7 @@ function bindControls() {
     });
   }
 
-  for (const ctrlId of ["filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "sort-session-date", "filter-event-zone", "filter-event-category", "filter-session-type", "filter-session-has-video", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
+  for (const ctrlId of ["filter-case-club", "filter-position", "filter-status", "filter-candidate-status", "sort-workload", "sort-fit", "sort-severity", "sort-event-minute", "sort-session-date", "filter-event-zone", "filter-event-category", "filter-session-type", "filter-session-has-video", "filter-severity", "filter-recruitment-needed", "filter-query", "filter-alerts-only"]) {
     const el = document.getElementById(ctrlId);
     if (el) {
       el.addEventListener("input", rerenderCurrentPayload);
