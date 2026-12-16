@@ -12,6 +12,27 @@ def run_step(args: list[str], cwd: Path) -> int:
   return int(proc.returncode)
 
 
+
+def _run_post_audit_hooks(repo_dir: Path) -> int:
+  import os
+  import subprocess
+  import sys
+
+  env = dict(os.environ)
+  env["PYTHONPATH"] = str(repo_dir)
+  rc = 0
+  for rel in ("src/scouting/audit_index_builder.py", "scripts/check_ecosystem_health.py"):
+    mod_path = repo_dir / rel
+    if not mod_path.exists() or not mod_path.is_file():
+      continue
+    try:
+      proc = subprocess.run([sys.executable, str(mod_path), str(repo_dir)], env=env, timeout=25, check=False)
+      if proc.returncode != 0 and rel.endswith("check_ecosystem_health.py"):
+        rc = int(proc.returncode)
+    except subprocess.TimeoutExpired:
+      print(f"WARN: timeout hook {mod_path.name}")
+  return rc
+
 def main() -> int:
   repo_dir = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd().resolve()
   preset_arg = sys.argv[2] if len(sys.argv) > 2 else "atletico_nacional"
@@ -65,4 +86,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-  raise SystemExit(main())
+  _hook_rc = _run_post_audit_hooks(Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd().resolve())
+  raise SystemExit(main() or _hook_rc)
