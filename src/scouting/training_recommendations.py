@@ -49,7 +49,8 @@ def infer_playstyle(pos: str, ratings: dict[str, float], workload: float) -> str
 def compute_player_ratings(player: dict[str, Any], influence_delta: float = 0.0) -> dict[str, Any]:
     workload = clamp_100(player.get("workload_index") if player.get("workload_index") is not None else 70.0)
     mins_14d = float(player.get("minutes_14d") or 180.0)
-    fatigue_penalty = 8.0 if workload >= 85.0 or mins_14d >= 240.0 else 0.0
+    is_high_load = workload >= 85.0 or mins_14d >= 240.0
+    fatigue_penalty = 8.0 if is_high_load else 0.0
     pos = str(player.get("primary_position") or "GEN").upper()
 
     base_tech = 76.0 + (4.0 if "MIL" in pos or "MDC" in pos else 0.0)
@@ -67,20 +68,37 @@ def compute_player_ratings(player: dict[str, Any], influence_delta: float = 0.0)
     weakest_key = min(ratings, key=lambda k: ratings[k])
     playstyle = infer_playstyle(pos, ratings, workload)
 
-    if workload >= 85.0 or mins_14d >= 240.0:
+    if is_high_load:
         individual_drill = (
-            f"Allègement charge 48h, mobilité, cryothérapie/récupération active et travail ciblé '{weakest_key}' à faible intensité."
+            f"Allègement charge 48h, mobilité et travail ciblé '{weakest_key}' à faible intensité."
         )
+        duration_min = 20
+        sets_reps = "3 séries x 6 répétitions (récup. 90s)"
+        tracking_status = "en_cours"
+        completed_sessions = 1
     else:
         individual_drill = (
             f"Atelier individuel orienté '{weakest_key}' ({ratings[weakest_key]}/100) intégré au style '{playstyle}'."
         )
+        duration_min = 30
+        sets_reps = "4 séries x 8 répétitions (récup. 60s)"
+        tracking_status = "planifie"
+        completed_sessions = 0
+
+    existing_dosage = player.get("prescription_dosage") if isinstance(player.get("prescription_dosage"), dict) else {}
+    dosage = {
+        "duration_minutes": int(existing_dosage.get("duration_minutes") or duration_min),
+        "sets_x_reps": str(existing_dosage.get("sets_x_reps") or sets_reps),
+        "tracking_status": str(existing_dosage.get("tracking_status") or tracking_status),
+        "completed_sessions": int(existing_dosage.get("completed_sessions") if existing_dosage.get("completed_sessions") is not None else completed_sessions),
+    }
 
     return {
         "ratings": ratings,
         "weakest_criterion": weakest_key,
         "playstyle": playstyle,
         "individual_training_plan": individual_drill,
+        "prescription_dosage": dosage,
         "applied_influence_delta": round(delta, 2),
     }
 
@@ -117,6 +135,7 @@ def apply_recommendations(
         p_copy["weakest_criterion"] = rec["weakest_criterion"]
         p_copy["playstyle"] = rec["playstyle"]
         p_copy["individual_training_plan"] = rec["individual_training_plan"]
+        p_copy["prescription_dosage"] = rec["prescription_dosage"]
         p_copy["influence_delta"] = rec["applied_influence_delta"]
         updated_players.append(p_copy)
 
@@ -126,9 +145,16 @@ def apply_recommendations(
             continue
         g_copy = dict(g)
         base_action = str(g_copy.get("training_action") or "Travail collectif structuré").strip()
+        sev = str(g_copy.get("severity") or "modere").strip().lower()
+        coll_dosage = {
+            "duration_minutes": 35 if sev == "critique" else 25,
+            "sets_x_reps": "3 séquences x 6 min (récup. 2 min)" if sev == "critique" else "3 séquences x 5 min (récup. 90s)",
+            "tracking_status": str(g_copy.get("tracking_status") or "planifie"),
+        }
         g_copy["tactical_guidance"] = tactical_directive
+        g_copy["collective_dosage"] = coll_dosage
         g_copy["collective_training_plan"] = (
-            f"Groupe : {base_action} | Directive tactique : {tactical_directive}"
+            f"Groupe ({coll_dosage['duration_minutes']} min · {coll_dosage['sets_x_reps']}) : {base_action} | Directive : {tactical_directive}"
         )
         updated_gaps.append(g_copy)
 
@@ -143,7 +169,7 @@ def apply_recommendations(
 
     write_json_atomic(latest_path, payload)
     print(
-        f"OK: {len(updated_players)} joueur(s) cotes/styles mis a jour | {len(updated_gaps)} plan(s) collectif(s) genere(s)"
+        f"OK: {len(updated_players)} joueur(s) doses/suivis mis a jour | {len(updated_gaps)} plan(s) collectif(s) doses"
     )
     return 0
 
