@@ -217,6 +217,164 @@ const PRESET_PAYLOADS = {
       }
     ]
   },
+  millonarios: {
+    schema_version: "1.0.0",
+    generated_at_utc: "2026-12-16T00:00:00Z",
+    club_id: "millonarios",
+    test_countries: ["millonarios"],
+    active_cases: [
+      {
+        case_id: "fm_case_mil_1",
+        region: "Colombie",
+        club_id: "millonarios",
+        club_name: "Millonarios FC (Bogotá)",
+        focus: "Structuration jeu collectif, fraîcheur effectif et scouting milieux/aides",
+        source_mode: "ui_preset_selector"
+      }
+    ],
+    players: [
+      {
+        club_id: "millonarios",
+        player_id: "mil_01",
+        full_name: "David Mackalister Silva",
+        primary_position: "MIL",
+        status: "disponible",
+        minutes_14d: 244,
+        workload_index: 84.5,
+        playstyle: "relance_et_projection_ligne",
+        weakest_criterion: "endurance_fraicheur",
+        ratings: { technique: 82.0, tactique: 83.0, physique: 76.0, endurance_fraicheur: 73.0 },
+        individual_training_plan: "Gestion fraîcheur et sorties courtes sous pression.",
+        prescription_dosage: { duration_minutes: 20, sets_x_reps: "3 séries x 6 répétitions (récup. 90s)", tracking_status: "en_cours", completed_sessions: 1 }
+      }
+    ],
+    sessions: [
+      {
+        club_id: "millonarios",
+        session_id: "s_mil_01",
+        session_type: "match",
+        date_iso: "2026-12-16",
+        opponent_or_focus: "Millonarios FC — Jeu collectif & transitions",
+        has_video: true,
+        source_type: "preset_millonarios",
+        confidence_weight: 0.84
+      }
+    ],
+    events: [
+      {
+        club_id: "millonarios",
+        event_id: "e_mil_01",
+        session_id: "s_mil_01",
+        match_minute: 73,
+        category: "perte_balle_haute",
+        zone_tag: "axe_central",
+        confidence_weight: 0.84
+      }
+    ],
+    gaps: [
+      {
+        club_id: "millonarios",
+        gap_id: "g_mil_01",
+        domain: "intensite_transitions",
+        severity: "modere",
+        title: "Répétition des sorties courtes sous pressing haut après la 70e minute",
+        evidence_count: 3,
+        confidence_score: 0.84,
+        target_position: "MIL",
+        training_action: "Circuits de conservation et transitions rapides sous intensité contrôlée.",
+        recruitment_needed: false
+      }
+    ],
+    candidates: [
+      {
+        candidate_id: "cand_mil_01",
+        full_name: "Daniel Ruiz",
+        position: "MIL",
+        current_club_or_level: "Primera A / Talents Colombie",
+        fit_score: 86.5,
+        status: "a_evaluer"
+      }
+    ]
+  },
+  america_de_cali: {
+    schema_version: "1.0.0",
+    generated_at_utc: "2026-12-16T00:00:00Z",
+    club_id: "america_de_cali",
+    test_countries: ["america_de_cali"],
+    active_cases: [
+      {
+        case_id: "fm_case_ame_1",
+        region: "Colombie",
+        club_id: "america_de_cali",
+        club_name: "América de Cali",
+        focus: "Intensité offensive, gestion charge 14j et recrutement ciblé",
+        source_mode: "ui_preset_selector"
+      }
+    ],
+    players: [
+      {
+        club_id: "america_de_cali",
+        player_id: "ame_01",
+        full_name: "Juan Fernando Quintero",
+        primary_position: "MIL",
+        status: "disponible",
+        minutes_14d: 248,
+        workload_index: 85.5,
+        playstyle: "relance_et_projection_ligne",
+        weakest_criterion: "endurance_fraicheur",
+        ratings: { technique: 86.0, tactique: 82.0, physique: 75.0, endurance_fraicheur: 72.5 },
+        individual_training_plan: "Récupération ciblée et séquences de repli rapide.",
+        prescription_dosage: { duration_minutes: 20, sets_x_reps: "3 séries x 6 répétitions (récup. 90s)", tracking_status: "planifie", completed_sessions: 0 }
+      }
+    ],
+    sessions: [
+      {
+        club_id: "america_de_cali",
+        session_id: "s_ame_01",
+        session_type: "match",
+        date_iso: "2026-12-16",
+        opponent_or_focus: "América de Cali — Équilibre défensif & transitions",
+        has_video: true,
+        source_type: "preset_america_de_cali",
+        confidence_weight: 0.86
+      }
+    ],
+    events: [
+      {
+        club_id: "america_de_cali",
+        event_id: "e_ame_01",
+        session_id: "s_ame_01",
+        match_minute: 78,
+        category: "perte_balle_haute",
+        zone_tag: "axe_central",
+        confidence_weight: 0.85
+      }
+    ],
+    gaps: [
+      {
+        club_id: "america_de_cali",
+        gap_id: "g_ame_01",
+        domain: "equilibre_defensif",
+        severity: "critique",
+        title: "Équilibre défensif sur transitions adverses en fin de match",
+        evidence_count: 4,
+        confidence_score: 0.86,
+        target_position: "MDC",
+        training_action: "Couverture d'axe et repli rapide à intensité dosée.",
+        recruitment_needed: true
+      }
+    ],
+    candidates: [
+      {
+        candidate_id: "cand_ame_01",
+        full_name: "Josen Escobar",
+        position: "MDC",
+        current_club_or_level: "Primera A / Promesses Colombie",
+        fit_score: 87.5,
+        status: "a_evaluer"
+      }
+    ]
+  },
   overijse: {
     schema_version: "1.0.0",
     generated_at_utc: "2026-12-16T00:00:00Z",
