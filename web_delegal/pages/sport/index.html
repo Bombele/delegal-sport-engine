@@ -183,6 +183,18 @@
       <div><strong>Cas &amp; missions :</strong> <span id="billing-simulation-summary">-</span></div>
     </section>
 
+    <section class="controls" aria-label="Presets club et bases">
+      <label>Preset club / cas :
+        <select id="preset-scenario-select">
+          <option value="rsc_anderlecht">Club unique : RSC Anderlecht</option>
+          <option value="overijse">POC léger : Tempo Overijse (André)</option>
+          <option value="colombie">Scouting : Colombie (Talents)</option>
+          <option value="multi">Multi-cas (RSCA + Overijse + Colombie)</option>
+        </select>
+      </label>
+      <button type="button" id="btn-apply-preset">Charger preset</button>
+    </section>
+
     <section class="controls" aria-label="Filtres et tris">
       <label>Pays :
         <select id="filter-country">
@@ -199,13 +211,15 @@
       <label>Cas / Club :
         <select id="filter-case-club">
           <option value="ALL">Tous</option>
+          <option value="rsc_anderlecht">RSC Anderlecht</option>
+          <option value="tempo_overijse">Tempo Overijse</option>
+          <option value="atletico_nacional_lab">Colombie Scouting</option>
           <option value="tempo_overijse_lab">Tempo Overijse (BE)</option>
           <option value="fr_tactical_lab">Scénario France (FR)</option>
           <option value="ar_scouting_lab">Scénario Argentine (AR)</option>
           <option value="za_afrique_lab">Scénario Afrique du Sud (ZA)</option>
           <option value="tp_mazembe">TP Mazembe</option>
           <option value="caracas_fc">Caracas FC</option>
-          <option value="tempo_overijse">Tempo Overijse</option>
         </select>
       </label>
       <label>Poste :

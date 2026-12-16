@@ -2,213 +2,329 @@ const MAX_RENDERED_ITEMS = 100;
 const WORKLOAD_ALERT_THRESHOLD = 85;
 const MINUTES_14D_ALERT_THRESHOLD = 240;
 
-const FALLBACK_PAYLOAD = {
+const PRESET_PAYLOADS = {
+  rsc_anderlecht: {
+    schema_version: "1.0.0",
+    generated_at_utc: "2026-12-16T00:00:00Z",
+    club_id: "rsc_anderlecht",
+    test_countries: ["rsc_anderlecht"],
+    active_cases: [
+      {
+        case_id: "fm_case_1_rsc_anderlecht",
+        region: "Belgique",
+        club_id: "rsc_anderlecht",
+        club_name: "RSC Anderlecht (Club Unique)",
+        focus: "Rotation effectif D1 / Europe, intégration jeunes et intensité haute",
+        source_mode: "ui_preset_selector"
+      }
+    ],
+    players: [
+      {
+        club_id: "rsc_anderlecht",
+        player_id: "rsca_01",
+        full_name: "Yari Verschaeren",
+        primary_position: "MIL",
+        status: "disponible",
+        minutes_14d: 250,
+        workload_index: 86.5,
+        playstyle: "gestion_fraicheur_et_economie_course",
+        weakest_criterion: "endurance_fraicheur",
+        ratings: { technique: 83.0, tactique: 82.0, physique: 77.0, endurance_fraicheur: 72.0 },
+        individual_training_plan: "Gestion fraîcheur 48h et sorties de balle sous pression contrôlée.",
+        prescription_dosage: { duration_minutes: 20, sets_x_reps: "3 séries x 6 répétitions (récup. 90s)", tracking_status: "en_cours", completed_sessions: 1 }
+      },
+      {
+        club_id: "rsc_anderlecht",
+        player_id: "rsca_02",
+        full_name: "Jan-Carlo Simic",
+        primary_position: "DC",
+        status: "disponible",
+        minutes_14d: 245,
+        workload_index: 85.0,
+        playstyle: "defenseur_couverture_et_duels",
+        weakest_criterion: "endurance_fraicheur",
+        ratings: { technique: 77.0, tactique: 81.0, physique: 83.0, endurance_fraicheur: 73.0 },
+        individual_training_plan: "Couverture axiale et répétitions courtes de replacement défensif.",
+        prescription_dosage: { duration_minutes: 20, sets_x_reps: "3 séries x 6 répétitions (récup. 90s)", tracking_status: "planifie", completed_sessions: 0 }
+      },
+      {
+        club_id: "rsc_anderlecht",
+        player_id: "rsca_03",
+        full_name: "Mario Stroeykens",
+        primary_position: "MIL",
+        status: "disponible",
+        minutes_14d: 165,
+        workload_index: 66.0,
+        playstyle: "relance_et_projection_ligne",
+        weakest_criterion: "physique",
+        ratings: { technique: 82.0, tactique: 80.0, physique: 74.0, endurance_fraicheur: 78.0 },
+        individual_training_plan: "Développement intensité répétée et pressing axial.",
+        prescription_dosage: { duration_minutes: 28, sets_x_reps: "4 séries x 8 répétitions (récup. 60s)", tracking_status: "valide", completed_sessions: 3 }
+      }
+    ],
+    sessions: [
+      {
+        club_id: "rsc_anderlecht",
+        session_id: "s_rsca_01",
+        session_type: "match",
+        date_iso: "2026-12-16",
+        opponent_or_focus: "RSC Anderlecht — Rotation effectif & intensité fin de match",
+        has_video: true,
+        source_type: "preset_rsc_anderlecht",
+        confidence_weight: 0.87
+      }
+    ],
+    events: [
+      {
+        club_id: "rsc_anderlecht",
+        event_id: "e_rsca_01",
+        session_id: "s_rsca_01",
+        match_minute: 75,
+        category: "perte_balle_haute",
+        zone_tag: "axe_central",
+        confidence_weight: 0.86
+      }
+    ],
+    gaps: [
+      {
+        club_id: "rsc_anderlecht",
+        gap_id: "g_rsca_01",
+        domain: "intensite_transitions",
+        severity: "critique",
+        title: "Maintien du pressing axial et transitions rapides après la 70e minute",
+        evidence_count: 4,
+        confidence_score: 0.87,
+        target_position: "MIL",
+        training_action: "Séquences de contre-pressing axial et sorties sous pression à dosage contrôlé.",
+        recruitment_needed: true
+      }
+    ],
+    candidates: [
+      {
+        candidate_id: "cand_rsca_01",
+        full_name: "Enzo Sternal",
+        position: "MIL",
+        current_club_or_level: "Formation / Championnat Jeunes BE-FR",
+        fit_score: 88.0,
+        status: "a_evaluer"
+      }
+    ]
+  },
+  overijse: {
+    schema_version: "1.0.0",
+    generated_at_utc: "2026-12-16T00:00:00Z",
+    club_id: "tempo_overijse",
+    test_countries: ["overijse"],
+    active_cases: [
+      {
+        case_id: "fm_case_2_overijse",
+        region: "Belgique",
+        club_id: "tempo_overijse",
+        club_name: "Tempo Overijse (POC André)",
+        focus: "Preuve de concept légère : charge 14j, fraîcheur fin de match et dosage",
+        source_mode: "ui_preset_selector"
+      }
+    ],
+    players: [
+      {
+        club_id: "tempo_overijse",
+        player_id: "ovj_01",
+        full_name: "Joren Peeters",
+        primary_position: "DEF",
+        status: "disponible",
+        minutes_14d: 242,
+        workload_index: 85.5,
+        playstyle: "defenseur_couverture_et_duels",
+        weakest_criterion: "endurance_fraicheur",
+        ratings: { technique: 76.0, tactique: 79.0, physique: 80.0, endurance_fraicheur: 71.5 },
+        individual_training_plan: "Récupération active et relance courte sous pression.",
+        prescription_dosage: { duration_minutes: 20, sets_x_reps: "3 séries x 6 répétitions (récup. 90s)", tracking_status: "planifie", completed_sessions: 0 }
+      },
+      {
+        club_id: "tempo_overijse",
+        player_id: "ovj_02",
+        full_name: "Wout Vermeulen",
+        primary_position: "MDC",
+        status: "disponible",
+        minutes_14d: 170,
+        workload_index: 67.0,
+        playstyle: "sentinelle_recuperation_axiale",
+        weakest_criterion: "technique",
+        ratings: { technique: 74.0, tactique: 78.0, physique: 79.0, endurance_fraicheur: 77.0 },
+        individual_training_plan: "Orientation du corps et passes verticales au sol.",
+        prescription_dosage: { duration_minutes: 28, sets_x_reps: "4 séries x 8 répétitions (récup. 60s)", tracking_status: "en_cours", completed_sessions: 1 }
+      }
+    ],
+    sessions: [
+      {
+        club_id: "tempo_overijse",
+        session_id: "s_ovj_01",
+        session_type: "match",
+        date_iso: "2026-12-16",
+        opponent_or_focus: "Tempo Overijse — POC fraîcheur & bloc collectif",
+        has_video: true,
+        source_type: "preset_overijse",
+        confidence_weight: 0.82
+      }
+    ],
+    events: [
+      {
+        club_id: "tempo_overijse",
+        event_id: "e_ovj_01",
+        session_id: "s_ovj_01",
+        match_minute: 76,
+        category: "perte_balle_haute",
+        zone_tag: "axe_central",
+        confidence_weight: 0.82
+      }
+    ],
+    gaps: [
+      {
+        club_id: "tempo_overijse",
+        gap_id: "g_ovj_01",
+        domain: "fraicheur_bloc",
+        severity: "modere",
+        title: "Gestion de la fatigue collective en fin de période",
+        evidence_count: 3,
+        confidence_score: 0.82,
+        target_position: "MDC",
+        training_action: "Blocs compacts et relances courtes sous fatigue modérée.",
+        recruitment_needed: false
+      }
+    ],
+    candidates: [
+      {
+        candidate_id: "cand_ovj_01",
+        full_name: "Lander Claeys",
+        position: "MDC",
+        current_club_or_level: "Nationale / Région Bruxelloise & Brabant",
+        fit_score: 81.5,
+        status: "a_evaluer"
+      }
+    ]
+  },
+  colombie: {
+    schema_version: "1.0.0",
+    generated_at_utc: "2026-12-16T00:00:00Z",
+    club_id: "atletico_nacional_lab",
+    test_countries: ["colombie"],
+    active_cases: [
+      {
+        case_id: "fm_case_3_colombie",
+        region: "Colombie",
+        club_id: "atletico_nacional_lab",
+        club_name: "Atlético Nacional / Scouting Colombie",
+        focus: "Détection jeunes profils, projection progression et score d'adéquation",
+        source_mode: "ui_preset_selector"
+      }
+    ],
+    players: [
+      {
+        club_id: "atletico_nacional_lab",
+        player_id: "co_01",
+        full_name: "Juan Arias",
+        primary_position: "MDC",
+        status: "disponible",
+        minutes_14d: 215,
+        workload_index: 78.0,
+        playstyle: "sentinelle_recuperation_axiale",
+        weakest_criterion: "endurance_fraicheur",
+        ratings: { technique: 81.0, tactique: 82.0, physique: 79.0, endurance_fraicheur: 74.0 },
+        individual_training_plan: "Sorties verticales orientées et duels de récupération.",
+        prescription_dosage: { duration_minutes: 25, sets_x_reps: "4 séries x 6 répétitions (récup. 75s)", tracking_status: "en_cours", completed_sessions: 2 }
+      }
+    ],
+    sessions: [
+      {
+        club_id: "atletico_nacional_lab",
+        session_id: "s_co_01",
+        session_type: "match",
+        date_iso: "2026-12-16",
+        opponent_or_focus: "Colombie Scouting — Analyse profils & transitions",
+        has_video: true,
+        source_type: "preset_colombie",
+        confidence_weight: 0.83
+      }
+    ],
+    events: [
+      {
+        club_id: "atletico_nacional_lab",
+        event_id: "e_co_01",
+        session_id: "s_co_01",
+        match_minute: 77,
+        category: "perte_balle_haute",
+        zone_tag: "axe_central",
+        confidence_weight: 0.83
+      }
+    ],
+    gaps: [
+      {
+        club_id: "atletico_nacional_lab",
+        gap_id: "g_co_01",
+        domain: "scouting_projection",
+        severity: "modere",
+        title: "Couverture défensive et relance verticale sous pressing",
+        evidence_count: 3,
+        confidence_score: 0.83,
+        target_position: "MDC",
+        training_action: "Sorties verticales orientées et duels de récupération.",
+        recruitment_needed: true
+      }
+    ],
+    candidates: [
+      {
+        candidate_id: "cand_co_01",
+        full_name: "Alejandro Restrepo",
+        position: "MDC",
+        current_club_or_level: "Primera A / Cantera Colombie",
+        fit_score: 89.0,
+        status: "a_evaluer"
+      }
+    ]
+  }
+};
+
+PRESET_PAYLOADS.multi = {
   schema_version: "1.0.0",
   generated_at_utc: "2026-12-16T00:00:00Z",
-  club_id: "multi_club_cases_rdc_ven_bel",
+  club_id: "fm_multi_club_preset",
+  test_countries: ["rsc_anderlecht", "overijse", "colombie"],
   active_cases: [
-    {
-      case_id: "case_rdc_tpm",
-      region: "RDC",
-      club_id: "tp_mazembe",
-      club_name: "TP Mazembe",
-      billing_simulation: {
-        offer_type: "Audit Match + Diagnostic Charge & Recrutement",
-        billing_mode: "forfait_mission",
-        estimated_amount_usd: 1200.0,
-        currency: "USD",
-        simulation_status: "simulation_interne_a_valider"
-      }
-    },
-    {
-      case_id: "case_ven_caracas",
-      region: "Venezuela",
-      club_id: "caracas_fc",
-      club_name: "Caracas FC",
-      billing_simulation: {
-        offer_type: "Mission Intégration Données & Diagnostic Club",
-        billing_mode: "mission_1_3_jours_ou_pilote",
-        estimated_amount_usd: 950.0,
-        currency: "USD",
-        simulation_status: "simulation_interne_a_valider"
-      }
-    },
-    {
-      case_id: "case_bel_overijse",
-      region: "Belgique",
-      club_id: "tempo_overijse",
-      club_name: "Tempo Overijse",
-      billing_simulation: {
-        offer_type: "Pack Scouting & Analyse Vidéo Match",
-        billing_mode: "forfait_dossier",
-        estimated_amount_eur: 850.0,
-        currency: "EUR",
-        simulation_status: "simulation_interne_a_valider"
-      }
-    }
+    ...PRESET_PAYLOADS.rsc_anderlecht.active_cases,
+    ...PRESET_PAYLOADS.overijse.active_cases,
+    ...PRESET_PAYLOADS.colombie.active_cases
   ],
   players: [
-    {
-      club_id: "tp_mazembe",
-      player_id: "tpm_01",
-      full_name: "Joël Beya",
-      primary_position: "MDC",
-      status: "disponible",
-      minutes_14d: 265,
-      workload_index: 88.0,
-      playstyle: "gestion_fraicheur_et_economie_course",
-      weakest_criterion: "endurance_fraicheur",
-      ratings: {
-        technique: 82.0,
-        tactique: 83.0,
-        physique: 78.0,
-        endurance_fraicheur: 71.2
-      },
-      individual_training_plan: "Allègement charge 48h, mobilité et travail 'endurance_fraicheur' à faible intensité.",
-      prescription_dosage: {
-        duration_minutes: 20,
-        sets_x_reps: "3 séries x 6 répétitions (récup. 90s)",
-        tracking_status: "en_cours",
-        completed_sessions: 1
-      },
-      projected_progression: {
-        simulated_sessions: 3,
-        overload_risk: false,
-        projected_ratings: {
-          technique: 83.2,
-          tactique: 84.2,
-          physique: 79.2,
-          endurance_fraicheur: 72.8
-        },
-        projected_workload_index: 82.6,
-        projected_playstyle: "sentinelle_recuperation_axiale"
-      }
-    },
-    {
-      club_id: "caracas_fc",
-      player_id: "ven_01",
-      full_name: "Brayan Rodríguez",
-      primary_position: "DC",
-      status: "disponible",
-      minutes_14d: 250,
-      workload_index: 86.0,
-      playstyle: "gestion_fraicheur_et_economie_course",
-      weakest_criterion: "endurance_fraicheur",
-      ratings: {
-        technique: 78.0,
-        tactique: 83.0,
-        physique: 78.0,
-        endurance_fraicheur: 71.7
-      },
-      individual_training_plan: "Récupération active, replacement axial et répétitions contrôlées.",
-      prescription_dosage: {
-        duration_minutes: 25,
-        sets_x_reps: "4 séries x 5 répétitions (récup. 75s)",
-        tracking_status: "planifie",
-        completed_sessions: 0
-      },
-      projected_progression: {
-        simulated_sessions: 3,
-        overload_risk: false,
-        projected_ratings: {
-          technique: 79.2,
-          tactique: 84.2,
-          physique: 79.2,
-          endurance_fraicheur: 73.3
-        },
-        projected_workload_index: 80.6,
-        projected_playstyle: "defenseur_couverture_et_duels"
-      }
-    },
-    {
-      club_id: "tempo_overijse",
-      player_id: "bel_01",
-      full_name: "Joren Peeters",
-      primary_position: "DEF",
-      status: "disponible",
-      minutes_14d: 190,
-      workload_index: 72.0,
-      playstyle: "defenseur_couverture_et_duels",
-      weakest_criterion: "technique",
-      ratings: {
-        technique: 78.0,
-        tactique: 79.0,
-        physique: 82.0,
-        endurance_fraicheur: 75.2
-      },
-      individual_training_plan: "Atelier relance sous pression et orientation du corps.",
-      prescription_dosage: {
-        duration_minutes: 30,
-        sets_x_reps: "4 séries x 8 répétitions (récup. 60s)",
-        tracking_status: "valide",
-        completed_sessions: 3
-      },
-      projected_progression: {
-        simulated_sessions: 3,
-        overload_risk: false,
-        projected_ratings: {
-          technique: 81.6,
-          tactique: 81.7,
-          physique: 84.7,
-          endurance_fraicheur: 77.9
-        },
-        projected_workload_index: 66.6,
-        projected_playstyle: "defenseur_couverture_et_duels"
-      }
-    }
+    ...PRESET_PAYLOADS.rsc_anderlecht.players,
+    ...PRESET_PAYLOADS.overijse.players,
+    ...PRESET_PAYLOADS.colombie.players
   ],
   sessions: [
-    {
-      club_id: "tp_mazembe",
-      session_id: "s_tpm_01",
-      session_type: "match",
-      date_iso: "2026-12-12",
-      opponent_or_focus: "TP Mazembe — Analyse Match CAF / Linafoot",
-      has_video: true,
-      source_type: "match_video_pipeline",
-      confidence_weight: 0.85
-    }
+    ...PRESET_PAYLOADS.rsc_anderlecht.sessions,
+    ...PRESET_PAYLOADS.overijse.sessions,
+    ...PRESET_PAYLOADS.colombie.sessions
   ],
   events: [
-    {
-      club_id: "tp_mazembe",
-      event_id: "e_tpm_01",
-      session_id: "s_tpm_01",
-      match_minute: 79,
-      category: "perte_balle_haute",
-      zone_tag: "axe_central",
-      confidence_weight: 0.85
-    }
+    ...PRESET_PAYLOADS.rsc_anderlecht.events,
+    ...PRESET_PAYLOADS.overijse.events,
+    ...PRESET_PAYLOADS.colombie.events
   ],
   gaps: [
-    {
-      club_id: "tp_mazembe",
-      gap_id: "g_tpm_01",
-      domain: "tactique_physique",
-      severity: "critique",
-      title: "Protection axe central et transitions en fin de match",
-      evidence_count: 4,
-      confidence_score: 0.85,
-      target_position: "MDC/DC",
-      training_action: "Blocs compacts sous fatigue + sorties de balle sous pression.",
-      collective_training_plan: "Groupe : Blocs compacts sous fatigue (3x6 min, récup. 2 min) + sorties de balle sous pression (4x8 répétitions).",
-      recruitment_needed: true
-    }
+    ...PRESET_PAYLOADS.rsc_anderlecht.gaps,
+    ...PRESET_PAYLOADS.overijse.gaps,
+    ...PRESET_PAYLOADS.colombie.gaps
   ],
   candidates: [
-    {
-      candidate_id: "c_tpm_01",
-      full_name: "Glody Likonza",
-      position: "MDC",
-      current_club_or_level: "Linafoot / Sélection RDC",
-      fit_score: 86.0,
-      status: "a_evaluer"
-    }
+    ...PRESET_PAYLOADS.rsc_anderlecht.candidates,
+    ...PRESET_PAYLOADS.overijse.candidates,
+    ...PRESET_PAYLOADS.colombie.candidates
   ]
 };
 
+const FALLBACK_PAYLOAD = PRESET_PAYLOADS.rsc_anderlecht;
+
 let currentPayload = FALLBACK_PAYLOAD;
-let currentSourceLabel = "démo locale";
+let currentSourceLabel = "preset: rsc_anderlecht";
 
 function setText(id, val) {
   const el = document.getElementById(id);
@@ -272,7 +388,7 @@ function normalizeTrackingStatus(rawTracking) {
 function normalizeCountryKey(rawVal) {
   const norm = String(rawVal || "").trim().toLowerCase().replace(/\s+/g, "_");
   if (norm.includes("afrique") || norm === "za") return "afrique_du_sud";
-  if (norm.includes("belg") || norm.includes("overijse") || norm === "be") return "belgique";
+  if (norm.includes("belg") || norm.includes("overijse") || norm.includes("anderlecht") || norm === "be") return "belgique";
   if (norm.includes("franc") || norm === "fr") return "france";
   if (norm.includes("argent") || norm === "ar") return "argentine";
   if (norm.includes("colomb") || norm === "co") return "colombie";
@@ -401,7 +517,7 @@ function resetFilters() {
   if (statusEl) statusEl.value = "all";
   if (candStatusEl) candStatusEl.value = "all";
   if (sortEl) sortEl.value = "default";
-  if (sortFitEl) sortFitEl.value = "default";
+  if (sortFitEl) sortEl.value = "default";
   if (sortSevEl) sortSevEl.value = "default";
   if (sortEventMinEl) sortEventMinEl.value = "default";
   if (sortSessionDateEl) sortSessionDateEl.value = "default";
@@ -1077,17 +1193,26 @@ function applyPayload(payload, sourceLabel) {
   rerenderCurrentPayload();
 }
 
+function applyPresetKey(presetKey) {
+  const key = String(presetKey || "rsc_anderlecht").trim().toLowerCase();
+  const chosen = PRESET_PAYLOADS[key] || FALLBACK_PAYLOAD;
+  const cloned = JSON.parse(JSON.stringify(chosen));
+  cloned.generated_at_utc = new Date().toISOString();
+  applyPayload(cloned, `preset: ${key}`);
+  setText("action-feedback", `Preset chargé : ${key} (${cloned.club_id || "club"}).`);
+}
+
 async function loadDefaultPayload() {
   try {
     const resp = await fetch("./public/data/delegal_sport_latest.json", { cache: "no-store" });
     if (!resp.ok) {
-      applyPayload(FALLBACK_PAYLOAD, "démo locale (payload non encore généré)");
+      applyPayload(FALLBACK_PAYLOAD, "preset: rsc_anderlecht");
       return;
     }
     const json = await resp.json();
     applyPayload(json, "./public/data/delegal_sport_latest.json");
   } catch (_err) {
-    applyPayload(FALLBACK_PAYLOAD, "démo locale (hors ligne / fichier absent)");
+    applyPayload(FALLBACK_PAYLOAD, "preset: rsc_anderlecht");
   }
 }
 
@@ -1097,6 +1222,17 @@ function bindControls() {
     b.addEventListener("click", () => {
       const target = b.getAttribute("data-tab-btn");
       if (target) switchTab(target);
+    });
+  }
+
+  const btnApplyPreset = document.getElementById("btn-apply-preset");
+  const presetSelect = document.getElementById("preset-scenario-select");
+  if (btnApplyPreset && presetSelect) {
+    btnApplyPreset.addEventListener("click", () => {
+      applyPresetKey(presetSelect.value);
+    });
+    presetSelect.addEventListener("change", () => {
+      applyPresetKey(presetSelect.value);
     });
   }
 
