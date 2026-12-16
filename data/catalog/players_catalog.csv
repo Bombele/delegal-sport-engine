@@ -1,5 +1,8 @@
 player_id,full_name,position,current_club_or_level,minutes_played,age,fit_score,status,source,last_seen_utc
-c_ext_02,Andres Rojas,DC,Regional Primera,1680,25,91.0,a_evaluer,fbref_export,2026-12-16T04:13:53Z
-p_cat_01,Carlos Mendez,MDC,Liga FutVe 2 / Tercera,1420,23,90.5,a_evaluer,transfermarkt_export,2026-12-16T04:13:53Z
-c_ext_04,Luis Castellanos,MIL,Liga FutVe Filial,1540,21,72.5,a_evaluer,api_football,2026-12-16T04:13:53Z
-c_ext_03,Yohan Briceño,DEF,Segunda Division,1190,22,63.8,a_evaluer,scouting_report,2026-12-16T04:13:53Z
+c_ext_02,Andres Rojas,DC,Regional Primera,1680,25,97.0,a_evaluer,fbref_export,2026-12-16T04:25:09Z
+c_tpm_01,Glody Likonza,MDC,Linafoot / Sélection RDC,1620,26,95.5,a_evaluer,case_study_rdc,2026-12-16T04:25:09Z
+c_ven_01,Rubert Quijada,DC,Liga FUTVE,1510,27,92.8,a_evaluer,case_study_venezuela,2026-12-16T04:25:09Z
+p_cat_01,Carlos Mendez,MDC,Liga FutVe 2 / Tercera,1420,23,90.5,a_evaluer,transfermarkt_export,2026-12-16T04:25:09Z
+c_bel_01,Bram Vermeulen,DEF,National Belge,1380,24,83.5,a_evaluer,case_study_belgique,2026-12-16T04:25:09Z
+c_ext_03,Yohan Briceño,DEF,Segunda Division,1190,22,78.8,a_evaluer,scouting_report,2026-12-16T04:25:09Z
+c_ext_04,Luis Castellanos,MIL,Liga FutVe Filial,1540,21,78.5,a_evaluer,api_football,2026-12-16T04:25:09Z

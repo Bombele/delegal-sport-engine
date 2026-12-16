@@ -3,3 +3,6 @@ c_ext_01,Carlos Mendez,MDC,Liga FutVe 2 / Tercera,1420,23,transfermarkt_export,a
 c_ext_02,Andres Rojas,DC,Regional Primera,1680,25,fbref_export,a_evaluer
 c_ext_03,Yohan Briceño,DEF,Segunda Division,1190,22,scouting_report,a_evaluer
 c_ext_04,Luis Castellanos,MIL,Liga FutVe Filial,1540,21,api_football,a_evaluer
+c_tpm_01,Glody Likonza,MDC,Linafoot / Sélection RDC,1620,26,case_study_rdc,a_evaluer
+c_ven_01,Rubert Quijada,DC,Liga FUTVE,1510,27,case_study_venezuela,a_evaluer
+c_bel_01,Bram Vermeulen,DEF,National Belge,1380,24,case_study_belgique,a_evaluer

@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-16T04:25:09Z",
+  "cases_count": 3,
+  "cases": [
+    {
+      "case_id": "case_rdc_tpm",
+      "region": "RDC",
+      "club_id": "tp_mazembe",
+      "club_name": "TP Mazembe",
+      "competition_context": "Linafoot / Compétitions Interclubs CAF",
+      "video_workflow_status": "prets_pour_indexation_ffmpeg_et_evenements",
+      "billing_simulation": {
+        "offer_type": "Audit Match + Diagnostic Charge & Recrutement",
+        "billing_mode": "forfait_mission",
+        "estimated_amount_usd": 1200.0,
+        "currency": "USD",
+        "simulation_status": "simulation_interne_a_valider",
+        "deliverables": [
+          "Payload JSON structuré (sessions, events, gaps, candidates)",
+          "Suivi de charge 14 jours et alertes fatigue/blessure",
+          "Shortlist de candidats scorés selon les lacunes ciblées"
+        ]
+      },
+      "players": [
+        {
+          "player_id": "tpm_01",
+          "full_name": "Joël Beya",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 265,
+          "workload_index": 88.0
+        },
+        {
+          "player_id": "tpm_02",
+          "full_name": "Kevin Mundeko",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 240,
+          "workload_index": 82.0
+        },
+        {
+          "player_id": "tpm_03",
+          "full_name": "Patient Mwamba",
+          "primary_position": "MIL",
+          "status": "incertain",
+          "minutes_14d": 180,
+          "workload_index": 76.0
+        }
+      ],
+      "sessions": [
+        {
+          "session_id": "s_tpm_01",
+          "session_type": "match",
+          "date_iso": "2026-12-12",
+          "opponent_or_focus": "TP Mazembe — Analyse Match CAF / Linafoot",
+          "has_video": true,
+          "source_type": "match_video_pipeline",
+          "confidence_weight": 0.85
+        }
+      ],
+      "events": [
+        {
+          "event_id": "e_tpm_01",
+          "session_id": "s_tpm_01",
+          "match_minute": 79,
+          "category": "perte_balle_haute",
+          "zone_tag": "axe_central",
+          "confidence_weight": 0.85
+        },
+        {
+          "event_id": "e_tpm_02",
+          "session_id": "s_tpm_01",
+          "match_minute": 84,
+          "category": "but_encaisse",
+          "zone_tag": "couloir_droit",
+          "confidence_weight": 0.85
+        }
+      ],
+      "gaps": [
+        {
+          "gap_id": "g_tpm_01",
+          "domain": "tactique_physique",
+          "severity": "critique",
+          "title": "Protection axe central et transitions en fin de match",
+          "evidence_count": 4,
+          "confidence_score": 0.85,
+          "target_position": "MDC/DC",
+          "training_action": "Blocs compacts sous fatigue + sorties de balle sous pression.",
+          "recruitment_needed": true
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": "c_tpm_01",
+          "full_name": "Glody Likonza",
+          "position": "MDC",
+          "current_club_or_level": "Linafoot / Sélection RDC",
+          "minutes_played": 1620,
+          "age": 26,
+          "source": "case_study_rdc",
+          "status": "a_evaluer"
+        }
+      ]
+    },
+    {
+      "case_id": "case_ven_caracas",
+      "region": "Venezuela",
+      "club_id": "caracas_fc",
+      "club_name": "Caracas FC",
+      "competition_context": "Liga FUTVE / Compétitions Sud-Américaines",
+      "video_workflow_status": "prets_pour_indexation_ffmpeg_et_evenements",
+      "billing_simulation": {
+        "offer_type": "Mission Intégration Données & Diagnostic Club",
+        "billing_mode": "mission_1_3_jours_ou_pilote",
+        "estimated_amount_usd": 950.0,
+        "currency": "USD",
+        "simulation_status": "simulation_interne_a_valider",
+        "deliverables": [
+          "Normalisation CSV/effectifs et ingestion dans le catalogue persistant",
+          "Identification des zones et minutes critiques sur séquence match",
+          "Tableau de bord décisionnel prêt pour l'encadrement sportif"
+        ]
+      },
+      "players": [
+        {
+          "player_id": "ven_01",
+          "full_name": "Brayan Rodríguez",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 250,
+          "workload_index": 86.0
+        },
+        {
+          "player_id": "ven_02",
+          "full_name": "Vicente Rodríguez",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 210,
+          "workload_index": 75.0
+        }
+      ],
+      "sessions": [
+        {
+          "session_id": "s_ven_01",
+          "session_type": "match",
+          "date_iso": "2026-12-13",
+          "opponent_or_focus": "Caracas FC — Analyse Match Liga FUTVE",
+          "has_video": true,
+          "source_type": "match_video_pipeline",
+          "confidence_weight": 0.82
+        }
+      ],
+      "events": [
+        {
+          "event_id": "e_ven_01",
+          "session_id": "s_ven_01",
+          "match_minute": 68,
+          "category": "tir_cadre",
+          "zone_tag": "surface_adverse",
+          "confidence_weight": 0.82
+        }
+      ],
+      "gaps": [
+        {
+          "gap_id": "g_ven_01",
+          "domain": "tactique",
+          "severity": "modere",
+          "title": "Solidité défensive sur transitions rapides",
+          "evidence_count": 3,
+          "confidence_score": 0.82,
+          "target_position": "DC/DEF",
+          "training_action": "Cadrage porteur et repli axial coordonné.",
+          "recruitment_needed": true
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": "c_ven_01",
+          "full_name": "Rubert Quijada",
+          "position": "DC",
+          "current_club_or_level": "Liga FUTVE",
+          "minutes_played": 1510,
+          "age": 27,
+          "source": "case_study_venezuela",
+          "status": "a_evaluer"
+        }
+      ]
+    },
+    {
+      "case_id": "case_bel_overijse",
+      "region": "Belgique",
+      "club_id": "tempo_overijse",
+      "club_name": "Tempo Overijse",
+      "competition_context": "Football National Belge",
+      "video_workflow_status": "prets_pour_indexation_ffmpeg_et_evenements",
+      "billing_simulation": {
+        "offer_type": "Pack Scouting & Analyse Vidéo Match",
+        "billing_mode": "forfait_dossier",
+        "estimated_amount_eur": 850.0,
+        "currency": "EUR",
+        "simulation_status": "simulation_interne_a_valider",
+        "deliverables": [
+          "Indexation des moments clés et évaluation des lacunes de poste",
+          "Calcul automatisé du fit_score sur les candidats externes",
+          "Export JSON et synthèse partageable au staff technique"
+        ]
+      },
+      "players": [
+        {
+          "player_id": "bel_01",
+          "full_name": "Joren Peeters",
+          "primary_position": "DEF",
+          "status": "disponible",
+          "minutes_14d": 190,
+          "workload_index": 72.0
+        },
+        {
+          "player_id": "bel_02",
+          "full_name": "Siebe De Vries",
+          "primary_position": "MIL",
+          "status": "disponible",
+          "minutes_14d": 245,
+          "workload_index": 85.0
+        }
+      ],
+      "sessions": [
+        {
+          "session_id": "s_bel_01",
+          "session_type": "match",
+          "date_iso": "2026-12-14",
+          "opponent_or_focus": "Tempo Overijse — Séquence Match National",
+          "has_video": false,
+          "source_type": "staff_match_review_no_video",
+          "confidence_weight": 0.65
+        }
+      ],
+      "events": [
+        {
+          "event_id": "e_bel_01",
+          "session_id": "s_bel_01",
+          "match_minute": 75,
+          "category": "perte_balle_haute",
+          "zone_tag": "couloir_gauche",
+          "confidence_weight": 0.65
+        }
+      ],
+      "gaps": [
+        {
+          "gap_id": "g_bel_01",
+          "domain": "tactique",
+          "severity": "modere",
+          "title": "Sécurisation couloir gauche et volume entre-lignes",
+          "evidence_count": 2,
+          "confidence_score": 0.75,
+          "target_position": "DEF/MIL",
+          "training_action": "Compensation latérale et ressort propre sous pressing.",
+          "recruitment_needed": false
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": "c_bel_01",
+          "full_name": "Bram Vermeulen",
+          "position": "DEF",
+          "current_club_or_level": "National Belge",
+          "minutes_played": 1380,
+          "age": 24,
+          "source": "case_study_belgique",
+          "status": "a_evaluer"
+        }
+      ]
+    }
+  ]
+}
