@@ -6,150 +6,90 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-
 MAX_ITEMS = 100
 
 
 def utc_now_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+  return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def load_json_safe(path: Path, default: dict[str, Any]) -> dict[str, Any]:
-    if not path.exists():
-        return dict(default)
-    try:
-        parsed = json.loads(path.read_text(encoding="utf-8"))
-        return parsed if isinstance(parsed, dict) else dict(default)
-    except (OSError, json.JSONDecodeError):
-        return dict(default)
+def write_text_atomic(target_path: Path, content: str) -> None:
+  target_path.parent.mkdir(parents=True, exist_ok=True)
+  tmp_path = target_path.with_name(f"{target_path.name}.tmp")
+  tmp_path.write_text(content, encoding="utf-8")
+  tmp_path.replace(target_path)
 
 
-def write_text_atomic(path: Path, content: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_name(f"{path.name}.tmp")
-    tmp_path.write_text(content, encoding="utf-8")
-    tmp_path.replace(path)
+def build_report_markdown(payload: dict[str, Any]) -> str:
+  club_id = str(payload.get("club_id") or "default_club")
+  players = payload.get("players") if isinstance(payload.get("players"), list) else []
+  gaps = payload.get("gaps") if isinstance(payload.get("gaps"), list) else []
+  candidates = payload.get("candidates") if isinstance(payload.get("candidates"), list) else []
+  sessions = payload.get("sessions") if isinstance(payload.get("sessions"), list) else []
 
+  lines: list[str] = [
+      f"# Rapport Club — {club_id}",
+      f"- Généré (UTC) : {utc_now_iso()}",
+      f"- Effectif analysé : {min(len(players), MAX_ITEMS)}",
+      f"- Séances / Matchs : {min(len(sessions), MAX_ITEMS)}",
+      f"- Lacunes identifiées : {min(len(gaps), MAX_ITEMS)}",
+      f"- Candidats scouting : {min(len(candidates), MAX_ITEMS)}",
+      "",
+      "## Effectif & Charge (14j)",
+  ]
 
-def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_name(f"{path.name}.tmp")
-    tmp_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp_path.replace(path)
+  for p in players[:MAX_ITEMS]:
+    if not isinstance(p, dict):
+      continue
+    name = p.get("full_name") or p.get("player_id") or "Joueur"
+    pos = p.get("primary_position") or "GEN"
+    mins = p.get("minutes_14d", 0)
+    load = p.get("workload_index", 0)
+    plan = p.get("individual_training_plan") or "Plan individuel à calibrer."
+    lines.append(f"- **{name}** ({pos}) — 14j: {mins} min | Charge: {load}/100 | Plan: {plan}")
 
+  lines.append("")
+  lines.append("## Lacunes & Recrutement")
+  for g in gaps[:MAX_ITEMS]:
+    if not isinstance(g, dict):
+      continue
+    title = g.get("title") or g.get("gap_id") or "Lacune"
+    sev = str(g.get("severity") or "modere").upper()
+    pos = g.get("target_position") or "GEN"
+    rec = "Oui" if g.get("recruitment_needed") else "Non"
+    lines.append(f"- **[{sev}] {title}** — Poste: {pos} | Recrutement requis: {rec}")
 
-def generate_report(repo_dir: Path) -> int:
-    now_iso = utc_now_iso()
-    latest_path = repo_dir / "web_delegal" / "public" / "data" / "delegal_sport_latest.json"
-    cases_path = repo_dir / "data" / "case_studies" / "cases_billing_sim.json"
-    out_md = repo_dir / "data" / "reports" / "club_brief_latest.md"
-    out_json = repo_dir / "data" / "reports" / "club_brief_latest.json"
+  lines.append("")
+  lines.append("## Candidats Scouting")
+  for c in candidates[:MAX_ITEMS]:
+    if not isinstance(c, dict):
+      continue
+    cname = c.get("full_name") or c.get("candidate_id") or "Candidat"
+    cpos = c.get("position") or "GEN"
+    fit = c.get("fit_score", 0)
+    lines.append(f"- **{cname}** ({cpos}) — Fit score: {fit}/100")
 
-    latest = load_json_safe(latest_path, {})
-    cases_bundle = load_json_safe(cases_path, {"cases": []})
-
-    cases = cases_bundle.get("cases") if isinstance(cases_bundle.get("cases"), list) else []
-    players = latest.get("players") if isinstance(latest.get("players"), list) else []
-    sessions = latest.get("sessions") if isinstance(latest.get("sessions"), list) else []
-    events = latest.get("events") if isinstance(latest.get("events"), list) else []
-    gaps = latest.get("gaps") if isinstance(latest.get("gaps"), list) else []
-    candidates = latest.get("candidates") if isinstance(latest.get("candidates"), list) else []
-
-    alerts = [
-        p
-        for p in players[:MAX_ITEMS]
-        if isinstance(p, dict)
-        and (
-            float(p.get("workload_index") or 0.0) >= 85.0
-            or int(float(p.get("minutes_14d") or 0)) >= 240
-        )
-    ]
-
-    md_lines: list[str] = [
-        "# Rapport Opérationnel Multi-Clubs — DeLegal Sport",
-        "",
-        f"- **Généré (UTC) :** `{now_iso}`",
-        f"- **Périmètre actif :** `{latest.get('club_id') or 'default_club'}`",
-        f"- **Compteurs :** {len(players)} joueur(s) · {len(sessions)} séance(s) · {len(events)} événement(s) · {len(gaps)} lacune(s) · {len(candidates)} candidat(s)",
-        f"- **Alertes charge détectées :** {len(alerts)}",
-        "",
-        "## Études de cas & simulations de facturation",
-        "",
-    ]
-
-    brief_cases: list[dict[str, Any]] = []
-    for cs in cases[:MAX_ITEMS]:
-        if not isinstance(cs, dict):
-            continue
-        sim = cs.get("billing_simulation") if isinstance(cs.get("billing_simulation"), dict) else {}
-        amt = (
-            f"{sim.get('estimated_amount_usd')} USD"
-            if sim.get("estimated_amount_usd") is not None
-            else f"{sim.get('estimated_amount_eur')} EUR"
-            if sim.get("estimated_amount_eur") is not None
-            else "À calibrer"
-        )
-        md_lines.append(
-            f"- **{cs.get('club_name')} ({cs.get('region')})** — {sim.get('offer_type') or 'Mission'} — Simulation : **{amt}** (`{sim.get('simulation_status') or 'simulation'}`)"
-        )
-        brief_cases.append(
-            {
-                "case_id": cs.get("case_id"),
-                "region": cs.get("region"),
-                "club_id": cs.get("club_id"),
-                "club_name": cs.get("club_name"),
-                "billing_simulation": sim,
-                "gaps_count": len(cs.get("gaps") or []) if isinstance(cs.get("gaps"), list) else 0,
-                "candidates_count": len(cs.get("candidates") or []) if isinstance(cs.get("candidates"), list) else 0,
-            }
-        )
-
-    md_lines.extend(["", "## Alertes de charge (14 jours)", ""])
-    if alerts:
-        for p in alerts[:20]:
-            md_lines.append(
-                f"- **{p.get('full_name')}** ({p.get('primary_position') or 'GEN'}) : charge `{p.get('workload_index')}` / 14j `{p.get('minutes_14d')}` min"
-            )
-    else:
-        md_lines.append("- Aucune alerte de charge active.")
-
-    md_lines.extend(["", "## Candidats scorés (aperçu)", ""])
-    if candidates:
-        for c in candidates[:20]:
-            if isinstance(c, dict):
-                md_lines.append(
-                    f"- **{c.get('full_name')}** ({c.get('position') or 'GEN'}) — Fit : `{c.get('fit_score')}`/100 — {c.get('current_club_or_level') or '-'}"
-                )
-    else:
-        md_lines.append("- Aucun candidat scoré.")
-
-    write_text_atomic(out_md, "\n".join(md_lines) + "\n")
-
-    report_payload = {
-        "schema_version": "1.0.0",
-        "generated_at_utc": now_iso,
-        "club_id": latest.get("club_id") or "default_club",
-        "counts": {
-            "players": len(players),
-            "sessions": len(sessions),
-            "events": len(events),
-            "gaps": len(gaps),
-            "candidates": len(candidates),
-            "workload_alerts": len(alerts),
-        },
-        "cases": brief_cases,
-    }
-    write_json_atomic(out_json, report_payload)
-
-    print(f"OK: rapport MD genere -> {out_md.relative_to(repo_dir)}")
-    print(f"OK: rapport JSON genere -> {out_json.relative_to(repo_dir)}")
-    return 0
+  return "\n".join(lines) + "\n"
 
 
 def main() -> int:
-    repo_arg = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd().resolve()
-    return generate_report(repo_arg)
+  repo_arg = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd().resolve()
+  json_path = repo_arg / "web_delegal" / "public" / "data" / "delegal_sport_latest.json"
+  if not json_path.exists():
+    print(f"WARN: payload absent ({json_path})")
+    return 0
+
+  payload = json.loads(json_path.read_text(encoding="utf-8"))
+  if not isinstance(payload, dict):
+    print("ERR: payload JSON non objet")
+    return 1
+
+  md = build_report_markdown(payload)
+  out_md = repo_arg / "web_delegal" / "public" / "data" / "club_report_latest.md"
+  write_text_atomic(out_md, md)
+  print(f"OK: rapport club généré -> {out_md}")
+  return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+  raise SystemExit(main())
