@@ -918,7 +918,13 @@ function renderCards(containerId, items, cardBuilder) {
   if (bounded.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.textContent = "Aucune donnée correspondante pour les filtres actifs.";
+    empty.innerHTML = "<span>Aucune donnée correspondante pour les filtres actifs.</span>";
+    const resetInlineBtn = document.createElement("button");
+    resetInlineBtn.type = "button";
+    resetInlineBtn.className = "secondary";
+    resetInlineBtn.textContent = "Réinitialiser les filtres";
+    resetInlineBtn.addEventListener("click", resetFilters);
+    empty.appendChild(resetInlineBtn);
     container.appendChild(empty);
     return;
   }
@@ -943,12 +949,14 @@ function updateBillingSummary(data, selectedCaseClub, selectedCountry) {
   const lines = [];
   for (const cs of filteredCases.slice(0, 10)) {
     const sim = cs && typeof cs.billing_simulation === "object" ? cs.billing_simulation : {};
+    const focusLine = document.getElementById("club-focus-line");
+    if (focusLine && cs) { focusLine.textContent = `Objectif : ${cs.focus || "Suivi effectif, lacunes et recrutement"}`; }
     const amt = sim.estimated_amount_usd != null
       ? `${sim.estimated_amount_usd} USD`
       : sim.estimated_amount_eur != null
         ? `${sim.estimated_amount_eur} EUR`
         : "À calibrer";
-    lines.push(`${cs.club_name || cs.club_id} (${cs.region || "N/A"}) : ${sim.offer_type || cs.focus || "Mission"} — ${amt} [${sim.simulation_status || cs.source_mode || "simulation"}]`);
+    lines.push(`${cs.club_name || cs.club_id} (${cs.region || "N/A"}) — ${sim.offer_type || "Suivi club"} (${amt})`);
   }
   setText("billing-simulation-summary", lines.join(" · "));
 }
@@ -1028,9 +1036,9 @@ function buildPlayerCard(p) {
   badges.appendChild(createBadge(p.primary_position || "GEN", "pos"));
   badges.appendChild(createBadge(normStatus, statusVariant));
   if (p.playstyle) {
-    badges.appendChild(createBadge(`Style : ${p.playstyle}`, "neutral"));
+    badges.appendChild(createBadge(`Profil : ${String(p.playstyle).replace(/_/g, " ")}`, "neutral"));
   }
-  badges.appendChild(createBadge(`Suivi : ${dosage.tracking_status} (${dosage.completed_sessions}x)`, dosage.tracking_status === "valide" ? "ok" : "pos"));
+  badges.appendChild(createBadge(`Suivi : ${String(dosage.tracking_status).replace(/_/g, " ")} (${dosage.completed_sessions}x)`, dosage.tracking_status === "valide" ? "ok" : "pos"));
   if (check.isAlert) {
     badges.appendChild(createBadge("Alerte charge", "alert"));
   }
@@ -1075,7 +1083,7 @@ function buildPlayerCard(p) {
   const trackBtn = document.createElement("button");
   trackBtn.type = "button";
   trackBtn.className = "act secondary";
-  trackBtn.textContent = "Consigner 1 séance suivie";
+  trackBtn.textContent = "+1 séance suivie";
   trackBtn.addEventListener("click", () => advancePlayerTracking(p.player_id));
   actionRow.appendChild(trackBtn);
 
@@ -1138,8 +1146,8 @@ function buildEventCard(e) {
 
   const badges = document.createElement("div");
   badges.className = "item-badges";
-  badges.appendChild(createBadge(`Catégorie : ${catNorm}`, "warn"));
-  badges.appendChild(createBadge(`Zone : ${normalizeZoneTag(e.zone_tag)}`, "pos"));
+  badges.appendChild(createBadge(`Action : ${catNorm.replace(/_/g, " ")}`, "warn"));
+  badges.appendChild(createBadge(`Zone : ${normalizeZoneTag(e.zone_tag).replace(/_/g, " ")}`, "pos"));
   badges.appendChild(createBadge(`Fiabilité : ${e.confidence_weight ?? "-"}`, "neutral"));
   head.appendChild(badges);
   card.appendChild(head);

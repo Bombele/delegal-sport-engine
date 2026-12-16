@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>DeLegal Sport — Pilote Club &amp; Scouting</title>
+  <title>DeLegal Sport — Desk Club &amp; Scouting</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --card: #0b1220;
+      --bg: #0b1120;
+      --panel: #131c31;
+      --card: #0f172a;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --ok: #22c55e;
       --warn: #f59e0b;
       --alert: #ef4444;
-      --border: #334155;
+      --border: #26344d;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,103 +23,154 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
     }
     header {
-      padding: 16px 20px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--border);
-      background: #090f1d;
+      background: #080d18;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.01em; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.82rem; }
+    .meta-bar { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+    .meta-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 16px 18px 44px; }
+    .club-strip {
+      background: linear-gradient(90deg, #13213c 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       align-items: center;
       justify-content: space-between;
     }
-    .brand h1 { margin: 0; font-size: 1.2rem; }
-    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
-    .meta-bar { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--muted); }
-    .meta-pill { background: var(--panel); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }
-    main { max-width: 1180px; margin: 0 auto; padding: 18px 20px 40px; }
+    .club-focus { font-size: 0.84rem; color: #cbd5e1; margin-top: 2px; }
+    .preset-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .kpi {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 10px 12px;
     }
-    .kpi .label { font-size: 0.78rem; color: var(--muted); }
-    .kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .kpi .label { font-size: 0.75rem; color: var(--muted); }
+    .kpi .val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
     .banner {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 14px;
-      margin-bottom: 16px;
-      font-size: 0.88rem;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px 16px;
       align-items: center;
       justify-content: space-between;
     }
-    .controls {
+    details.filters-drawer {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 16px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    details.filters-drawer > summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--accent);
+      list-style: none;
+    }
+    .controls {
+      margin-top: 10px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
     }
+    label { font-size: 0.82rem; color: #cbd5e1; display: inline-flex; flex-direction: column; gap: 4px; }
+    label.checkbox-label { flex-direction: row; align-items: center; gap: 6px; padding-top: 14px; }
     select, input[type="search"], button {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 7px 10px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
     }
     button { cursor: pointer; background: #0284c7; border-color: #0284c7; font-weight: 600; }
-    button.secondary { background: var(--card); border-color: var(--border); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .tab-btn { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
-    .tab-btn.active { background: var(--accent); color: #06101e; border-color: var(--accent); }
+    button:hover { filter: brightness(1.08); }
+    button.secondary { background: var(--card); border-color: var(--border); font-weight: 500; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #06101e;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
     [data-tab-panel] { display: none; }
     [data-tab-panel].active { display: block; }
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .item-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
-    .item-card-alert { border-color: var(--alert); }
+    .item-card-alert { border-color: var(--alert); box-shadow: inset 3px 0 0 var(--alert); }
     .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
-    .item-title { font-size: 0.98rem; }
-    .item-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .item-title { font-size: 1rem; font-weight: 700; }
+    .item-badges { display: flex; flex-wrap: wrap; gap: 6px; }
     .badge {
       font-size: 0.72rem;
       padding: 2px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel);
+      color: #e2e8f0;
     }
     .badge-ok { border-color: var(--ok); color: #86efac; }
     .badge-warn { border-color: var(--warn); color: #fde68a; }
     .badge-alert { border-color: var(--alert); color: #fca5a5; }
-    .badge-pos { border-color: var(--accent); color: #bae6fd; }
+    .badge-pos { border-color: var(--accent); color: #bae6fd; font-weight: 700; }
     .item-meta, .item-note { font-size: 0.82rem; color: var(--muted); }
-    .fit-track { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .fit-track { height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; }
     .fit-fill { height: 100%; }
     .fit-fill-ok { background: var(--ok); }
     .fit-fill-pos { background: var(--accent); }
@@ -128,151 +179,176 @@
     .empty-state {
       background: var(--card);
       border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: 12px;
+      padding: 18px;
       color: var(--muted);
       font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
     }
-    .io-box {
-      margin-top: 22px;
+    .actions-bar {
+      margin-top: 18px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
-      justify-content: space-between;
+    }
+    .io-box {
+      margin-top: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      align-items: start;
       font-size: 0.84rem;
     }
-    video { max-width: 100%; max-height: 240px; border-radius: 8px; background: #000; margin-top: 8px; }
+    video { width: 100%; max-height: 220px; border-radius: 8px; background: #000; margin-top: 8px; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <h1>DeLegal Sport — Pilote Club &amp; Scouting</h1>
-      <p>Charge, lacunes collectives, dosage &amp; simulation, recrutement</p>
+      <h1>DeLegal Sport — Desk Club &amp; Scouting</h1>
+      <p>Charge physique, lacunes collectives, dosage &amp; recrutement</p>
     </div>
     <div class="meta-bar">
-      <span class="meta-pill">Périmètre : <strong id="meta-club">-</strong></span>
-      <span class="meta-pill">Source : <strong id="meta-source">-</strong></span>
+      <span class="meta-pill">Club actif : <strong id="meta-club">-</strong></span>
+      <span class="meta-pill">Données : <strong id="meta-source">-</strong></span>
     </div>
   </header>
 
   <main>
+    <section class="club-strip" aria-label="Contexte club et changement de preset">
+      <div>
+        <div><strong>Mission &amp; contexte :</strong> <span id="billing-simulation-summary">-</span></div>
+        <div class="club-focus" id="club-focus-line">Sélectionnez un club ou chargez un fichier de données.</div>
+      </div>
+      <div class="preset-group">
+        <label style="flex-direction:row;align-items:center;gap:6px;">
+          <span>Club / Cas :</span>
+          <select id="preset-scenario-select">
+            <option value="atletico_nacional">Atlético Nacional (NAL)</option>
+            <option value="millonarios">Millonarios FC</option>
+            <option value="america_de_cali">América de Cali</option>
+            <option value="rsc_anderlecht">RSC Anderlecht</option>
+            <option value="overijse">Tempo Overijse (POC)</option>
+            <option value="colombie">Scouting Colombie</option>
+            <option value="multi">Multi-clubs</option>
+          </select>
+        </label>
+        <button type="button" id="btn-apply-preset">Charger</button>
+      </div>
+    </section>
+
     <section class="kpis" aria-label="Indicateurs clés">
-      <div class="kpi"><div class="label">Joueurs affichés</div><div class="val" id="kpi-players">0</div></div>
+      <div class="kpi"><div class="label">Joueurs</div><div class="val" id="kpi-players">0</div></div>
       <div class="kpi"><div class="label">Séances / Matchs</div><div class="val" id="kpi-sessions">0</div></div>
-      <div class="kpi"><div class="label">Événements match</div><div class="val" id="kpi-events">0</div></div>
-      <div class="kpi"><div class="label">Lacunes identifiées</div><div class="val" id="kpi-gaps">0</div></div>
-      <div class="kpi"><div class="label">Candidats scouting</div><div class="val" id="kpi-candidates">0</div></div>
+      <div class="kpi"><div class="label">Événements</div><div class="val" id="kpi-events">0</div></div>
+      <div class="kpi"><div class="label">Lacunes</div><div class="val" id="kpi-gaps">0</div></div>
+      <div class="kpi"><div class="label">Candidats</div><div class="val" id="kpi-candidates">0</div></div>
     </section>
 
     <section class="banner" aria-label="Alertes charge et synthèses">
       <div>
-        <strong>Alertes charge :</strong> <span id="workload-alert-count">0</span> — <span id="workload-alert-summary">-</span>
+        <strong>Charge &amp; alertes :</strong> <span id="workload-alert-count">0</span> — <span id="workload-alert-summary">-</span>
       </div>
       <div>
-        <strong>Vidéo séances :</strong> <span id="sessions-video-count">0</span> avec vidéo / <span id="sessions-no-video-count">0</span> sans vidéo
+        <strong>Vidéo :</strong> <span id="sessions-video-count">0</span> avec / <span id="sessions-no-video-count">0</span> sans
       </div>
     </section>
 
-    <section class="banner" aria-label="Simulation facturation">
-      <div><strong>Cas &amp; missions :</strong> <span id="billing-simulation-summary">-</span></div>
-    </section>
+    <details class="filters-drawer" open>
+      <summary>Filtres, tris &amp; recherche</summary>
+      <div class="controls">
+        <label>Pays
+          <select id="filter-country">
+            <option value="ALL">Tous pays</option>
+            <option value="belgique">Belgique</option>
+            <option value="france">France</option>
+            <option value="argentine">Argentine</option>
+            <option value="afrique_du_sud">Afrique du Sud</option>
+            <option value="colombie">Colombie</option>
+            <option value="rdc">RDC</option>
+            <option value="venezuela">Venezuela</option>
+          </select>
+        </label>
+        <label>Club
+          <select id="filter-case-club">
+            <option value="ALL">Tous</option>
+            <option value="atletico_nacional">Atlético Nacional (NAL)</option>
+            <option value="millonarios">Millonarios FC</option>
+            <option value="america_de_cali">América de Cali</option>
+            <option value="rsc_anderlecht">RSC Anderlecht</option>
+            <option value="tempo_overijse">Tempo Overijse</option>
+            <option value="atletico_nacional_lab">Colombie Scouting</option>
+            <option value="tempo_overijse_lab">Tempo Overijse (BE)</option>
+            <option value="fr_tactical_lab">Scénario France (FR)</option>
+            <option value="ar_scouting_lab">Scénario Argentine (AR)</option>
+            <option value="za_afrique_lab">Scénario Afrique du Sud (ZA)</option>
+            <option value="tp_mazembe">TP Mazembe</option>
+            <option value="caracas_fc">Caracas FC</option>
+          </select>
+        </label>
+        <label>Poste
+          <select id="filter-position">
+            <option value="ALL">Tous</option>
+            <option value="MDC">MDC</option>
+            <option value="DC">DC</option>
+            <option value="DEF">DEF</option>
+            <option value="MIL">MIL</option>
+          </select>
+        </label>
+        <label>Statut joueur
+          <select id="filter-status">
+            <option value="all">Tous</option>
+            <option value="disponible">Disponible</option>
+            <option value="incertain">Incertain</option>
+            <option value="blesse">Blessé</option>
+          </select>
+        </label>
+        <label>Tri charge
+          <select id="sort-workload">
+            <option value="default">Par défaut</option>
+            <option value="desc">Charge décroissante</option>
+            <option value="asc">Charge croissante</option>
+          </select>
+        </label>
+        <label>Gravité lacune
+          <select id="filter-severity">
+            <option value="ALL">Toutes</option>
+            <option value="critique">Critique</option>
+            <option value="modere">Modéré</option>
+            <option value="faible">Faible</option>
+          </select>
+        </label>
+        <label>Recrutement
+          <select id="filter-recruitment-needed">
+            <option value="all">Tous</option>
+            <option value="true">Recrutement requis</option>
+            <option value="false">Entraînement seul</option>
+          </select>
+        </label>
+        <label class="checkbox-label"><input type="checkbox" id="filter-alerts-only" /> Alertes charge uniquement</label>
+        <label>Recherche
+          <input type="search" id="filter-query" placeholder="Nom, poste, zone..." />
+        </label>
+        <div style="padding-top:14px;">
+          <button type="button" class="secondary" id="btn-reset-filters">Réinitialiser</button>
+        </div>
+      </div>
+    </details>
 
-    <section class="controls" aria-label="Presets club et bases">
-      <label>Preset club / cas :
-        <select id="preset-scenario-select">
-          <option value="atletico_nacional">Club unique : Atlético Nacional (NAL)</option>
-          <option value="rsc_anderlecht">Club unique : RSC Anderlecht</option>
-          <option value="overijse">POC léger : Tempo Overijse (André)</option>
-          <option value="colombie">Scouting : Colombie (Talents)</option>
-          <option value="millonarios">Club Colombie : Millonarios FC</option>
-          <option value="america_de_cali">Club Colombie : América de Cali</option>
-          <option value="multi">Multi-cas (RSCA + Overijse + Colombie)</option>
-        </select>
-      </label>
-      <button type="button" id="btn-apply-preset">Charger preset</button>
-    </section>
-
-    <section class="controls" aria-label="Filtres et tris">
-      <label>Pays :
-        <select id="filter-country">
-          <option value="ALL">Tous pays</option>
-          <option value="belgique">Belgique</option>
-          <option value="france">France</option>
-          <option value="argentine">Argentine</option>
-          <option value="afrique_du_sud">Afrique du Sud</option>
-          <option value="colombie">Colombie</option>
-          <option value="rdc">RDC</option>
-          <option value="venezuela">Venezuela</option>
-        </select>
-      </label>
-      <label>Cas / Club :
-        <select id="filter-case-club">
-          <option value="ALL">Tous</option>
-          <option value="atletico_nacional">Atlético Nacional (NAL)</option>
-          <option value="rsc_anderlecht">RSC Anderlecht</option>
-          <option value="tempo_overijse">Tempo Overijse</option>
-          <option value="atletico_nacional_lab">Colombie Scouting</option>
-          <option value="millonarios">Millonarios FC</option>
-          <option value="america_de_cali">América de Cali</option>
-          <option value="tempo_overijse_lab">Tempo Overijse (BE)</option>
-          <option value="fr_tactical_lab">Scénario France (FR)</option>
-          <option value="ar_scouting_lab">Scénario Argentine (AR)</option>
-          <option value="za_afrique_lab">Scénario Afrique du Sud (ZA)</option>
-          <option value="tp_mazembe">TP Mazembe</option>
-          <option value="caracas_fc">Caracas FC</option>
-        </select>
-      </label>
-      <label>Poste :
-        <select id="filter-position">
-          <option value="ALL">Tous</option>
-          <option value="MDC">MDC</option>
-          <option value="DC">DC</option>
-          <option value="DEF">DEF</option>
-          <option value="MIL">MIL</option>
-        </select>
-      </label>
-      <label>Statut joueur :
-        <select id="filter-status">
-          <option value="all">Tous</option>
-          <option value="disponible">Disponible</option>
-          <option value="incertain">Incertain</option>
-          <option value="blesse">Blessé</option>
-        </select>
-      </label>
-      <label>Tri charge :
-        <select id="sort-workload">
-          <option value="default">Par défaut</option>
-          <option value="desc">Charge décroissante</option>
-          <option value="asc">Charge croissante</option>
-        </select>
-      </label>
-      <label>Gravité lacune :
-        <select id="filter-severity">
-          <option value="ALL">Toutes</option>
-          <option value="critique">Critique</option>
-          <option value="modere">Modéré</option>
-          <option value="faible">Faible</option>
-        </select>
-      </label>
-      <label>Recrutement :
-        <select id="filter-recruitment-needed">
-          <option value="all">Tous</option>
-          <option value="true">Recrutement requis</option>
-          <option value="false">Entraînement seul</option>
-        </select>
-      </label>
-      <label><input type="checkbox" id="filter-alerts-only" /> Alertes charge uniquement</label>
-      <input type="search" id="filter-query" placeholder="Recherche texte..." />
-      <button type="button" class="secondary" id="btn-reset-filters">Réinitialiser</button>
-    </section>
-
-    <nav class="tabs" aria-label="Sections">
+    <nav class="tabs" aria-label="Sections du club">
       <button type="button" class="tab-btn active" data-tab-btn="effectif">Effectif &amp; Charge</button>
       <button type="button" class="tab-btn" data-tab-btn="lacunes">Lacunes &amp; Plans</button>
       <button type="button" class="tab-btn" data-tab-btn="scouting">Scouting</button>
@@ -296,22 +372,26 @@
       <div class="grid-cards" id="list-events"></div>
     </section>
 
-    <section class="controls" aria-label="Actions rapides" style="margin-top:16px;">
+    <section class="actions-bar" aria-label="Décisions rapides et exports">
       <select id="action-gap-select"></select>
-      <button type="button" id="btn-assign-gap">Marquer recrutement_needed</button>
+      <button type="button" id="btn-assign-gap">Prioriser recrutement</button>
       <select id="action-candidate-select"></select>
-      <button type="button" id="btn-shortlist-candidate">Passer en retenu_essai</button>
+      <button type="button" id="btn-shortlist-candidate">Retenir à l'essai</button>
       <button type="button" class="secondary" id="btn-copy-summary">Copier résumé</button>
       <button type="button" class="secondary" id="btn-export-json">Exporter JSON</button>
       <span id="action-feedback" class="item-note"></span>
     </section>
 
-    <section class="io-box" aria-label="Chargement local JSON et vidéo">
+    <section class="io-box" aria-label="Import base locale et vidéo">
       <div>
-        <label>Charger JSON local : <input type="file" id="json-file-input" accept=".json,application/json" /></label>
+        <label>Charger une base JSON locale
+          <input type="file" id="json-file-input" accept=".json,application/json" />
+        </label>
       </div>
       <div>
-        <label>Prévisualiser vidéo locale : <input type="file" id="video-file-input" accept="video/*" /></label>
+        <label>Prévisualiser une vidéo locale
+          <input type="file" id="video-file-input" accept="video/*" />
+        </label>
         <div id="video-meta" class="item-note"></div>
         <video id="video-preview" controls></video>
       </div>
