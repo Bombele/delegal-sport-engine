@@ -1444,6 +1444,66 @@ async function copyOperationalSummary() {
   }
 }
 
+
+function buildClubReportMarkdownFromPayload(payload) {
+  const data = payload && typeof payload === "object" ? payload : {};
+  const clubId = String(data.club_id || "default_club");
+  const players = Array.isArray(data.players) ? data.players.slice(0, 100) : [];
+  const gaps = Array.isArray(data.gaps) ? data.gaps.slice(0, 100) : [];
+  const candidates = Array.isArray(data.candidates) ? data.candidates.slice(0, 100) : [];
+
+  const lines = [
+    `# Rapport Club — ${clubId}`,
+    `- Généré (UTC) : ${new Date().toISOString()}`,
+    `- Effectif analysé : ${players.length}`,
+    `- Lacunes identifiées : ${gaps.length}`,
+    `- Candidats scouting : ${candidates.length}`,
+    "",
+    "## Effectif & Charge (14j)"
+  ];
+
+  players.forEach((p) => {
+    if (!p || typeof p !== "object") return;
+    lines.push(
+      `- **${p.full_name || p.player_id || "Joueur"}** (${p.primary_position || "GEN"}) — 14j: ${p.minutes_14d ?? 0} min | Charge: ${p.workload_index ?? 0}/100`
+    );
+  });
+
+  lines.push("", "## Lacunes & Recrutement");
+  gaps.forEach((g) => {
+    if (!g || typeof g !== "object") return;
+    lines.push(
+      `- **[${String(g.severity || "modere").toUpperCase()}] ${g.title || g.gap_id || "Lacune"}** — Poste: ${g.target_position || "GEN"} | Recrutement: ${g.recruitment_needed ? "Oui" : "Non"}`
+    );
+  });
+
+  lines.push("", "## Candidats Scouting");
+  candidates.forEach((c) => {
+    if (!c || typeof c !== "object") return;
+    lines.push(
+      `- **${c.full_name || c.candidate_id || "Candidat"}** (${c.position || "GEN"}) — Fit score: ${c.fit_score ?? 0}/100`
+    );
+  });
+
+  return lines.join("\n") + "\n";
+}
+
+function exportClubReportMarkdown() {
+  const club = String((currentPayload && currentPayload.club_id) || "pilot_club").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const mdText = buildClubReportMarkdownFromPayload(currentPayload);
+  const blob = new Blob([mdText], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${club}_club_report_${stamp}.md`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setText("action-feedback", `Export Rapport MD généré : ${a.download}`);
+}
+
 function exportUpdatedJson() {
   const club = String((currentPayload && currentPayload.club_id) || "pilot_club").replace(/[^a-zA-Z0-9_-]/g, "_");
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -1559,6 +1619,10 @@ function bindControls() {
     btnCopySummary.addEventListener("click", copyOperationalSummary);
   }
 
+  const btnExportReportMd = document.getElementById("btn-export-report-md");
+  if (btnExportReportMd) {
+    btnExportReportMd.addEventListener("click", exportClubReportMarkdown);
+  }
   const btnExportJson = document.getElementById("btn-export-json");
   if (btnExportJson) {
     btnExportJson.addEventListener("click", exportUpdatedJson);
