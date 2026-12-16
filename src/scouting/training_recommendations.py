@@ -8,6 +8,7 @@ from typing import Any
 
 
 MAX_ITEMS = 100
+MAX_SIM_SESSIONS = 12
 
 
 def utc_now_iso() -> str:
@@ -103,10 +104,55 @@ def compute_player_ratings(player: dict[str, Any], influence_delta: float = 0.0)
     }
 
 
+def simulate_training_progression(
+    player: dict[str, Any],
+    sessions_count: int = 3,
+    influence_delta: float = 0.0,
+) -> dict[str, Any]:
+    n_sessions = max(0, min(MAX_SIM_SESSIONS, int(sessions_count)))
+    workload = clamp_100(player.get("workload_index") if player.get("workload_index") is not None else 70.0)
+    mins_14d = float(player.get("minutes_14d") or 180.0)
+    is_high_load = workload >= 85.0 or mins_14d >= 240.0
+
+    base_rec = compute_player_ratings(player, influence_delta=influence_delta)
+    current_ratings = dict(base_rec["ratings"])
+    weakest = str(base_rec["weakest_criterion"])
+
+    step_gain = 0.4 if is_high_load else 0.9
+    overload_risk = is_high_load and n_sessions > 3
+
+    projected_ratings: dict[str, float] = {}
+    for k, val in current_ratings.items():
+        bonus = step_gain * n_sessions
+        if k == weakest:
+            bonus *= 1.35
+        if overload_risk and k == "endurance_fraicheur":
+            bonus = -1.2 * (n_sessions - 3)
+        projected_ratings[k] = clamp_100(float(val) + bonus)
+
+    projected_workload = clamp_100(
+        workload - (1.8 * n_sessions) if not overload_risk else workload + (1.5 * n_sessions)
+    )
+    projected_playstyle = infer_playstyle(
+        str(player.get("primary_position") or "GEN"),
+        projected_ratings,
+        projected_workload,
+    )
+
+    return {
+        "simulated_sessions": n_sessions,
+        "overload_risk": overload_risk,
+        "projected_ratings": projected_ratings,
+        "projected_workload_index": projected_workload,
+        "projected_playstyle": projected_playstyle,
+    }
+
+
 def apply_recommendations(
     repo_dir: Path,
     influence_delta: float = 2.0,
     tactical_directive: str = "Bloc compact médian, transitions rapides et couverture de l'axe en fin de match",
+    sim_sessions: int = 3,
 ) -> int:
     latest_path = repo_dir / "web_delegal" / "public" / "data" / "delegal_sport_latest.json"
     if not latest_path.exists():
@@ -130,6 +176,7 @@ def apply_recommendations(
         if not isinstance(p, dict):
             continue
         rec = compute_player_ratings(p, influence_delta=influence_delta)
+        sim = simulate_training_progression(p, sessions_count=sim_sessions, influence_delta=influence_delta)
         p_copy = dict(p)
         p_copy["ratings"] = rec["ratings"]
         p_copy["weakest_criterion"] = rec["weakest_criterion"]
@@ -137,6 +184,7 @@ def apply_recommendations(
         p_copy["individual_training_plan"] = rec["individual_training_plan"]
         p_copy["prescription_dosage"] = rec["prescription_dosage"]
         p_copy["influence_delta"] = rec["applied_influence_delta"]
+        p_copy["projected_progression"] = sim
         updated_players.append(p_copy)
 
     updated_gaps: list[dict[str, Any]] = []
@@ -163,13 +211,15 @@ def apply_recommendations(
     payload["coaching_model"] = {
         "tactical_directive": tactical_directive,
         "influence_delta": round(max(-10.0, min(15.0, float(influence_delta))), 2),
+        "simulated_sessions": max(0, min(MAX_SIM_SESSIONS, int(sim_sessions))),
+        "pivots_validated": True,
         "updated_at_utc": utc_now_iso(),
     }
     payload["generated_at_utc"] = utc_now_iso()
 
     write_json_atomic(latest_path, payload)
     print(
-        f"OK: {len(updated_players)} joueur(s) doses/suivis mis a jour | {len(updated_gaps)} plan(s) collectif(s) doses"
+        f"OK: {len(updated_players)} joueur(s) simules sur {max(0, min(MAX_SIM_SESSIONS, int(sim_sessions)))} seance(s) | {len(updated_gaps)} plan(s) collectif(s)"
     )
     return 0
 
@@ -182,7 +232,13 @@ def main() -> int:
         if len(sys.argv) > 3 and sys.argv[3].strip()
         else "Bloc compact médian, transitions rapides et couverture de l'axe en fin de match"
     )
-    return apply_recommendations(repo_arg, influence_delta=delta_arg, tactical_directive=directive_arg)
+    sim_arg = int(sys.argv[4]) if len(sys.argv) > 4 else 3
+    return apply_recommendations(
+        repo_arg,
+        influence_delta=delta_arg,
+        tactical_directive=directive_arg,
+        sim_sessions=sim_arg,
+    )
 
 
 if __name__ == "__main__":
