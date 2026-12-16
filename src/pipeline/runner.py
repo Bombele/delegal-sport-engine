@@ -14,11 +14,14 @@ def run_step(args: list[str], cwd: Path) -> int:
 
 def main() -> int:
   repo_dir = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd().resolve()
-  preset_arg = sys.argv[2] if len(sys.argv) > 2 else "rsc_anderlecht"
+  preset_arg = sys.argv[2] if len(sys.argv) > 2 else "atletico_nacional"
+  compare_target = sys.argv[3] if len(sys.argv) > 3 else "millonarios"
 
   gen_script = repo_dir / "src" / "scouting" / "generate_fm_test_cases.py"
   rec_script = repo_dir / "src" / "scouting" / "training_recommendations.py"
+  adv_script = repo_dir / "src" / "scouting" / "consulting_advisor.py"
   rep_script = repo_dir / "src" / "scouting" / "generate_club_report.py"
+  cmp_script = repo_dir / "src" / "scouting" / "compare_clubs.py"
   exp_script = repo_dir / "src" / "delegal_bridge" / "exporter.py"
   chk_script = repo_dir / "scripts" / "check_ecosystem_health.py"
 
@@ -32,8 +35,18 @@ def main() -> int:
     if rc != 0:
       return rc
 
+  if adv_script.exists():
+    rc = run_step([sys.executable, str(adv_script), str(repo_dir)], repo_dir)
+    if rc != 0:
+      return rc
+
   if rep_script.exists():
     rc = run_step([sys.executable, str(rep_script), str(repo_dir)], repo_dir)
+    if rc != 0:
+      return rc
+
+  if cmp_script.exists() and preset_arg != compare_target:
+    rc = run_step([sys.executable, str(cmp_script), str(repo_dir), preset_arg, compare_target], repo_dir)
     if rc != 0:
       return rc
 
@@ -47,7 +60,7 @@ def main() -> int:
     if rc != 0:
       return rc
 
-  print(f"PIPELINE_OK: preset={preset_arg}")
+  print(f"PIPELINE_OK: preset={preset_arg} vs {compare_target}")
   return 0
 
 
