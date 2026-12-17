@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
-from typing import Any
+import sys
 
 MAX_FILES = 50
 
@@ -31,6 +30,18 @@ def _check_md_file(path: Path) -> tuple[bool, str]:
     return True, f"OK: {path.name} ({len(txt)} car.)"
   except Exception as exc:
     return False, f"ERREUR MD ({path.name}): {exc}"
+
+
+def _check_dir(path: Path, rel_label: str) -> tuple[bool, str]:
+  if path.exists() and path.is_dir():
+    return True, f"OK_DIR: {rel_label}"
+  return False, f"MANQUANT_DIR: {rel_label}"
+
+
+def _check_any_file(path: Path, rel_label: str) -> tuple[bool, str]:
+  if path.exists() and path.is_file():
+    return True, f"OK_FILE: {rel_label} ({path.stat().st_size} octets)"
+  return False, f"MANQUANT_FILE: {rel_label}"
 
 
 def main() -> int:
@@ -73,6 +84,41 @@ def main() -> int:
         ok_count += 1
       else:
         warn_count += 1
+
+  extra_dirs = [
+      "data/outputs/audit",
+      "data/outputs/delegal_payloads",
+      "data/outputs/diagnostics",
+      "data/staging/clips",
+      "data/staging/keyframes",
+      "data/staging/normalized",
+  ]
+  for drel in extra_dirs[:MAX_FILES]:
+    checked += 1
+    valid, msg = _check_dir(repo_arg / drel, drel)
+    print(msg)
+    if valid:
+      ok_count += 1
+    else:
+      warn_count += 1
+
+  extra_files = [
+      "data/case_studies/cases_billing_sim.json",
+      "data/catalog/clubs.csv",
+      "data/catalog/players_catalog.csv",
+      "data/incoming/scouting_candidates.csv",
+      "data/incoming/scouting_candidates.json",
+      "data/reports/club_brief_latest.json",
+      "data/reports/club_brief_latest.md",
+  ]
+  for frel in extra_files[:MAX_FILES]:
+    checked += 1
+    valid, msg = _check_any_file(repo_arg / frel, frel)
+    print(msg)
+    if valid:
+      ok_count += 1
+    else:
+      warn_count += 1
 
   main_payload_valid, _ = _check_json_file(data_dir / "delegal_sport_latest.json")
   print(f"HEALTH_SUMMARY: checked={checked} ok={ok_count} warnings={warn_count}")
