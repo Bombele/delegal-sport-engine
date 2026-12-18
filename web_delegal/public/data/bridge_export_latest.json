@@ -1,0 +1,235 @@
+{
+  "schema_version": "1.0.0",
+  "exported_at_utc": "2026-12-16T14:21:14Z",
+  "club_id": "atletico_nacional",
+  "counts": {
+    "players": 3,
+    "sessions": 1,
+    "events": 1,
+    "gaps": 1,
+    "candidates": 1
+  },
+  "payload": {
+    "schema_version": "1.0.0",
+    "generated_at_utc": "2026-12-16T14:21:13Z",
+    "club_id": "atletico_nacional",
+    "test_countries": [
+      "atletico_nacional"
+    ],
+    "active_cases": [
+      {
+        "case_id": "fm_case_1_atletico_nacional",
+        "region": "Colombie",
+        "club_id": "atletico_nacional",
+        "club_name": "Atlético Nacional (NAL)",
+        "focus": "Rotation Primera A / coupes, intensité haute et scouting jeunes profils",
+        "source_mode": "fm_single_or_multi_preset"
+      }
+    ],
+    "players": [
+      {
+        "club_id": "atletico_nacional",
+        "player_id": "nal_01",
+        "full_name": "Jorman Campuzano",
+        "primary_position": "MDC",
+        "status": "disponible",
+        "minutes_14d": 252,
+        "workload_index": 86.0,
+        "ratings": {
+          "technique": 82.0,
+          "tactique": 83.0,
+          "physique": 78.0,
+          "endurance_fraicheur": 71.7
+        },
+        "weakest_criterion": "endurance_fraicheur",
+        "playstyle": "gestion_fraicheur_et_economie_course",
+        "individual_training_plan": "Allègement charge 48h, mobilité et travail ciblé 'endurance_fraicheur' à faible intensité.",
+        "prescription_dosage": {
+          "duration_minutes": 20,
+          "sets_x_reps": "3 séries x 6 répétitions (récup. 90s)",
+          "tracking_status": "en_cours",
+          "completed_sessions": 1
+        },
+        "influence_delta": 2.0,
+        "projected_progression": {
+          "simulated_sessions": 3,
+          "overload_risk": false,
+          "projected_ratings": {
+            "technique": 83.2,
+            "tactique": 84.2,
+            "physique": 79.2,
+            "endurance_fraicheur": 73.3
+          },
+          "projected_workload_index": 80.6,
+          "projected_playstyle": "sentinelle_recuperation_axiale"
+        }
+      },
+      {
+        "club_id": "atletico_nacional",
+        "player_id": "nal_02",
+        "full_name": "William Tesillo",
+        "primary_position": "DC",
+        "status": "disponible",
+        "minutes_14d": 238,
+        "workload_index": 83.5,
+        "ratings": {
+          "technique": 78.0,
+          "tactique": 83.0,
+          "physique": 82.0,
+          "endurance_fraicheur": 72.3
+        },
+        "weakest_criterion": "endurance_fraicheur",
+        "playstyle": "defenseur_couverture_et_duels",
+        "individual_training_plan": "Atelier individuel orienté 'endurance_fraicheur' (72.3/100) intégré au style 'defenseur_couverture_et_duels'.",
+        "prescription_dosage": {
+          "duration_minutes": 30,
+          "sets_x_reps": "4 séries x 8 répétitions (récup. 60s)",
+          "tracking_status": "planifie",
+          "completed_sessions": 0
+        },
+        "influence_delta": 2.0,
+        "projected_progression": {
+          "simulated_sessions": 3,
+          "overload_risk": false,
+          "projected_ratings": {
+            "technique": 80.7,
+            "tactique": 85.7,
+            "physique": 84.7,
+            "endurance_fraicheur": 75.9
+          },
+          "projected_workload_index": 78.1,
+          "projected_playstyle": "defenseur_couverture_et_duels"
+        }
+      },
+      {
+        "club_id": "atletico_nacional",
+        "player_id": "nal_03",
+        "full_name": "Edwin Cardona",
+        "primary_position": "MIL",
+        "status": "disponible",
+        "minutes_14d": 170,
+        "workload_index": 67.5,
+        "ratings": {
+          "technique": 82.0,
+          "tactique": 79.0,
+          "physique": 82.0,
+          "endurance_fraicheur": 76.3
+        },
+        "weakest_criterion": "endurance_fraicheur",
+        "playstyle": "milieu_box_to_box_projection",
+        "individual_training_plan": "Atelier individuel orienté 'endurance_fraicheur' (76.3/100) intégré au style 'milieu_box_to_box_projection'.",
+        "prescription_dosage": {
+          "duration_minutes": 30,
+          "sets_x_reps": "4 séries x 8 répétitions (récup. 60s)",
+          "tracking_status": "planifie",
+          "completed_sessions": 0
+        },
+        "influence_delta": 2.0,
+        "projected_progression": {
+          "simulated_sessions": 3,
+          "overload_risk": false,
+          "projected_ratings": {
+            "technique": 84.7,
+            "tactique": 81.7,
+            "physique": 84.7,
+            "endurance_fraicheur": 79.9
+          },
+          "projected_workload_index": 62.1,
+          "projected_playstyle": "milieu_box_to_box_projection"
+        }
+      }
+    ],
+    "sessions": [
+      {
+        "club_id": "atletico_nacional",
+        "session_id": "s_fm_1",
+        "session_type": "match",
+        "date_iso": "2026-12-16",
+        "opponent_or_focus": "Atlético Nacional (NAL) — Rotation Primera A / coupes, intensité haute et scouting jeunes profils",
+        "has_video": true,
+        "source_type": "fm_preset_case",
+        "confidence_weight": 0.85
+      }
+    ],
+    "events": [
+      {
+        "club_id": "atletico_nacional",
+        "event_id": "e_fm_1",
+        "session_id": "s_fm_1",
+        "match_minute": 75,
+        "category": "perte_balle_haute",
+        "zone_tag": "axe_central",
+        "confidence_weight": 0.84
+      }
+    ],
+    "gaps": [
+      {
+        "club_id": "atletico_nacional",
+        "gap_id": "g_nal_01",
+        "domain": "intensite_transitions",
+        "severity": "critique",
+        "title": "Maintien de l'intensité de pressing et sorties verticales après la 70e minute",
+        "evidence_count": 4,
+        "confidence_score": 0.88,
+        "target_position": "MDC",
+        "training_action": "Séquences de récupération axiale et relances verticales sous pression contrôlée.",
+        "recruitment_needed": true,
+        "tactical_guidance": "Bloc compact médian, transitions rapides et couverture de l'axe en fin de match",
+        "collective_dosage": {
+          "duration_minutes": 35,
+          "sets_x_reps": "3 séquences x 6 min (récup. 2 min)",
+          "tracking_status": "planifie"
+        },
+        "collective_training_plan": "Groupe (35 min · 3 séquences x 6 min (récup. 2 min)) : Séquences de récupération axiale et relances verticales sous pression contrôlée. | Directive : Bloc compact médian, transitions rapides et couverture de l'axe en fin de match"
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "cand_nal_01",
+        "full_name": "Juan Pablo Ramírez",
+        "position": "MDC",
+        "current_club_or_level": "Primera A / Cantera Colombie",
+        "fit_score": 89.5,
+        "status": "a_evaluer"
+      }
+    ],
+    "coaching_model": {
+      "tactical_directive": "Bloc compact médian, transitions rapides et couverture de l'axe en fin de match",
+      "influence_delta": 2.0,
+      "simulated_sessions": 3,
+      "pivots_validated": true,
+      "updated_at_utc": "2026-12-16T14:21:13Z"
+    },
+    "consulting_advisor": {
+      "generated_at_utc": "2026-12-16T14:21:13Z",
+      "club_id": "atletico_nacional",
+      "alert_players": [
+        "Jorman Campuzano"
+      ],
+      "consulting_notes": [
+        {
+          "note_id": "cn_1_g_nal_01",
+          "club_id": "atletico_nacional",
+          "gap_id": "g_nal_01",
+          "priority": "haute",
+          "recommendation": "Stabiliser la charge (Jorman Campuzano), appliquer le plan 'Séquences de récupération axiale et relances verticales sous pression contrôlée.' et évaluer 'Juan Pablo Ramírez' (fit 89.5/100, recrutement=oui)."
+        }
+      ],
+      "mission_estimates": [
+        {
+          "mission_id": "ms_1_g_nal_01",
+          "club_id": "atletico_nacional",
+          "scope": "Audit charge + lacune MDC + shortlist scouting",
+          "estimated_days": 3,
+          "estimated_amount_usd": 1200,
+          "deliverables": [
+            "Diagnostic charge 14j & alertes",
+            "Plan d'entraînement & dosage",
+            "Shortlist scouting & rapport club"
+          ]
+        }
+      ]
+    }
+  },
+  "club_report_markdown": "# Rapport Club — atletico_nacional\n- Généré (UTC) : 2026-12-16T14:21:13Z\n- Effectif analysé : 3\n- Séances / Matchs : 1\n- Lacunes identifiées : 1\n- Candidats scouting : 1\n\n## Effectif & Charge (14j)\n- **Jorman Campuzano** (MDC) — 14j: 252 min | Charge: 86.0/100 | Plan: Allègement charge 48h, mobilité et travail ciblé 'endurance_fraicheur' à faible intensité.\n- **William Tesillo** (DC) — 14j: 238 min | Charge: 83.5/100 | Plan: Atelier individuel orienté 'endurance_fraicheur' (72.3/100) intégré au style 'defenseur_couverture_et_duels'.\n- **Edwin Cardona** (MIL) — 14j: 170 min | Charge: 67.5/100 | Plan: Atelier individuel orienté 'endurance_fraicheur' (76.3/100) intégré au style 'milieu_box_to_box_projection'.\n\n## Lacunes & Recrutement\n- **[CRITIQUE] Maintien de l'intensité de pressing et sorties verticales après la 70e minute** — Poste: MDC | Recrutement requis: Oui\n\n## Candidats Scouting\n- **Juan Pablo Ramírez** (MDC) — Fit score: 89.5/100\n"
+}

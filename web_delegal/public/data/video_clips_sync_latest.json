@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-16T14:20:02Z",
+  "club_id": "atl_tico_nacional_s_a",
+  "pre_seconds": 10,
+  "post_seconds": 15,
+  "clips_count": 2,
+  "cameras_count": 1,
+  "camera_offsets": [
+    {
+      "camera_id": "cam_principale",
+      "session_id": "atl_tico_nacional_s_a_s1",
+      "sync_offset_sec": 0.0,
+      "has_video": true
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "clip_001",
+      "event_id": "atl_tico_nacional_s_a_ev1",
+      "session_id": "atl_tico_nacional_s_a_s1",
+      "match_minute": 34,
+      "anchor_sec": 2040,
+      "start_sec": 2030,
+      "end_sec": 2055,
+      "duration_sec": 25,
+      "category": "transition_offensive",
+      "zone_tag": "couloir_gauche",
+      "confidence_weight": 0.85
+    },
+    {
+      "clip_id": "clip_002",
+      "event_id": "atl_tico_nacional_s_a_ev2",
+      "session_id": "atl_tico_nacional_s_a_s1",
+      "match_minute": 74,
+      "anchor_sec": 4440,
+      "start_sec": 4430,
+      "end_sec": 4455,
+      "duration_sec": 25,
+      "category": "perte_balle_haute",
+      "zone_tag": "axe_central",
+      "confidence_weight": 0.88
+    }
+  ]
+}

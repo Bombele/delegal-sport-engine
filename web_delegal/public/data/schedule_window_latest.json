@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-16T14:20:02Z",
+  "club_id": "atl_tico_nacional_s_a",
+  "tight_turnaround_threshold_days": 4,
+  "matches_count": 3,
+  "tight_turnaround_alerts_count": 1,
+  "matches": [
+    {
+      "order": 1,
+      "match_id": "atl_tico_nacional_s_a_m1",
+      "date_iso": "2026-12-10",
+      "competition": "Primera A / Audit POC",
+      "opponent": "Adversaire J-6",
+      "rest_days_since_previous": null,
+      "tight_turnaround_alert": false
+    },
+    {
+      "order": 2,
+      "match_id": "atl_tico_nacional_s_a_m2",
+      "date_iso": "2026-12-13",
+      "competition": "Primera A / Audit POC",
+      "opponent": "Adversaire J-3",
+      "rest_days_since_previous": 3,
+      "tight_turnaround_alert": true
+    },
+    {
+      "order": 3,
+      "match_id": "atl_tico_nacional_s_a_m3",
+      "date_iso": "2026-12-19",
+      "competition": "Primera A / Audit POC",
+      "opponent": "Prochain Match J+3",
+      "rest_days_since_previous": 6,
+      "tight_turnaround_alert": false
+    }
+  ]
+}

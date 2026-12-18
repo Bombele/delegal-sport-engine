@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-16T15:36:14Z",
+  "providers": {
+    "apifootball": {
+      "plan": "free_tier_100_req_per_day",
+      "used": 0,
+      "response": {}
+    },
+    "thesportsdb": {
+      "plan": "public_free_v1_json",
+      "used": 0,
+      "response": {}
+    }
+  },
+  "requests_used_this_run": 1,
+  "max_requests_cap": 10,
+  "team_id": "1138",
+  "season": "2026",
+  "club_query": "Atletico Nacional",
+  "status": "local_fallback_offline_or_no_key"
+}

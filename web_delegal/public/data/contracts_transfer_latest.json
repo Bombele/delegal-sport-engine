@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-16T14:20:02Z",
+  "club_id": "atl_tico_nacional_s_a",
+  "short_window_months": 6,
+  "profiles_count": 11,
+  "expiring_within_6m_count": 4,
+  "profiles": [
+    {
+      "profile_id": "atl_tico_nacional_s_a_p01",
+      "profile_kind": "roster_player",
+      "full_name": "Gardien Titulaire (Atlético Nacional S.A.)",
+      "position": "GB",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2028-06-15",
+      "months_remaining": 18,
+      "expiring_within_6m": false,
+      "transfer_status": "sous_contrat"
+    },
+    {
+      "profile_id": "atl_tico_nacional_s_a_p02",
+      "profile_kind": "roster_player",
+      "full_name": "Latéral Droit (Atlético Nacional S.A.)",
+      "position": "DD",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2027-05-17",
+      "months_remaining": 5,
+      "expiring_within_6m": true,
+      "transfer_status": "negociation_ouverte"
+    },
+    {
+      "profile_id": "atl_tico_nacional_s_a_p03",
+      "profile_kind": "roster_player",
+      "full_name": "Défenseur Central A (Atlético Nacional S.A.)",
+      "position": "DC",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2027-09-15",
+      "months_remaining": 9,
+      "expiring_within_6m": false,
+      "transfer_status": "sous_contrat"
+    },
+    {
+      "profile_id": "atl_tico_nacional_s_a_p04",
+      "profile_kind": "roster_player",
+      "full_name": "Défenseur Central B (Atlético Nacional S.A.)",
+      "position": "DC",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2027-04-16",
+      "months_remaining": 4,
+      "expiring_within_6m": true,
+      "transfer_status": "negociation_ouverte"
+    },
+    {
+      "profile_id": "atl_tico_nacional_s_a_p05",
+      "profile_kind": "roster_player",
+      "full_name": "Latéral Gauche (Atlético Nacional S.A.)",
+      "position": "DG",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2028-02-14",
+      "months_remaining": 14,
+      "expiring_within_6m": false,
+      "transfer_status": "sous_contrat"
+    },
+    {
+      "profile_id": "atl_tico_nacional_s_a_p06",
+      "profile_kind": "roster_player",
+      "full_name": "Milieu Récupérateur (Atlético Nacional S.A.)",
+      "position": "MDC",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2027-06-16",
+      "months_remaining": 6,
+      "expiring_within_6m": true,
+      "transfer_status": "negociation_ouverte"
+    },
+    {
+      "profile_id": "atl_tico_nacional_s_a_p07",
+      "profile_kind": "roster_player",
+      "full_name": "Milieu Relayeur (Atlético Nacional S.A.)",
+      "position": "MC",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2027-11-15",
+      "months_remaining": 11,
+      "expiring_within_6m": false,
+      "transfer_status": "sous_contrat"
+    },
+    {
+      "profile_id": "atl_tico_nacional_s_a_p08",
+      "profile_kind": "roster_player",
+      "full_name": "Milieu Offensif / Relayeur (Atlético Nacional S.A.)",
+      "position": "MIL",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2028-04-15",
+      "months_remaining": 16,
+      "expiring_within_6m": false,
+      "transfer_status": "sous_contrat"
+    },
+    {
+      "profile_id": "atl_tico_nacional_s_a_p09",
+      "profile_kind": "roster_player",
+      "full_name": "Ailier Droit (Atlético Nacional S.A.)",
+      "position": "MOD",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2027-08-16",
+      "months_remaining": 8,
+      "expiring_within_6m": false,
+      "transfer_status": "sous_contrat"
+    },
+    {
+      "profile_id": "atl_tico_nacional_s_a_p10",
+      "profile_kind": "roster_player",
+      "full_name": "Ailier Gauche (Atlético Nacional S.A.)",
+      "position": "MOG",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2027-03-17",
+      "months_remaining": 3,
+      "expiring_within_6m": true,
+      "transfer_status": "negociation_ouverte"
+    },
+    {
+      "profile_id": "atl_tico_nacional_s_a_p11",
+      "profile_kind": "roster_player",
+      "full_name": "Avant-Centre (Atlético Nacional S.A.)",
+      "position": "AC",
+      "contract_type": "contrat_club",
+      "contract_end_iso": "2027-12-15",
+      "months_remaining": 12,
+      "expiring_within_6m": false,
+      "transfer_status": "sous_contrat"
+    }
+  ]
+}

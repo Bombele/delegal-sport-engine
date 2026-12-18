@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-18T14:29:30Z",
+  "db_path": "data/catalog/delegal_sport.db",
+  "journal_mode": "WAL",
+  "ttl_hours": 48,
+  "requests_used": 0,
+  "max_requests": 10,
+  "totals": {
+    "clubs": 3,
+    "players": 0,
+    "manual_overrides": 2,
+    "opponents_analyzed": 3
+  },
+  "opponents": [
+    {
+      "fixture_id": "fix_1",
+      "opponent_club_id": "adversaire_j-6",
+      "opponent_name": "Adversaire J-6",
+      "competition": "Primera A / Audit POC",
+      "source": "sqlite_cache_ttl",
+      "players_count": 0,
+      "players": []
+    },
+    {
+      "fixture_id": "fix_2",
+      "opponent_club_id": "adversaire_j-3",
+      "opponent_name": "Adversaire J-3",
+      "competition": "Primera A / Audit POC",
+      "source": "sqlite_cache_ttl",
+      "players_count": 0,
+      "players": []
+    },
+    {
+      "fixture_id": "fix_3",
+      "opponent_club_id": "prochain_match_j+3",
+      "opponent_name": "Prochain Match J+3",
+      "competition": "Primera A / Audit POC",
+      "source": "sqlite_cache_ttl",
+      "players_count": 0,
+      "players": []
+    }
+  ],
+  "teams_catalog": [
+    {
+      "club_id": "adversaire_j-3",
+      "club_name": "Adversaire J-3",
+      "country": "Auto",
+      "source": "cache_or_seed",
+      "players_count": 0,
+      "players": []
+    },
+    {
+      "club_id": "adversaire_j-6",
+      "club_name": "Adversaire J-6",
+      "country": "Auto",
+      "source": "cache_or_seed",
+      "players_count": 0,
+      "players": []
+    },
+    {
+      "club_id": "prochain_match_j+3",
+      "club_name": "Prochain Match J+3",
+      "country": "Auto",
+      "source": "cache_or_seed",
+      "players_count": 0,
+      "players": []
+    }
+  ]
+}

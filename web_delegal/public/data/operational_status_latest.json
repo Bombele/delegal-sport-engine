@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-16T14:20:02Z",
+  "club_id": "atl_tico_nacional_s_a",
+  "allowed_statuses": [
+    "disponible",
+    "incertain",
+    "blesse"
+  ],
+  "players_count": 11,
+  "injured_count": 1,
+  "uncertain_count": 1,
+  "exceeds_cap_count": 4,
+  "statuses": [
+    {
+      "player_id": "atl_tico_nacional_s_a_p01",
+      "full_name": "Gardien Titulaire (Atlético Nacional S.A.)",
+      "position": "GB",
+      "operational_status": "disponible",
+      "current_workload_index": 71.0,
+      "recommended_max_workload": 85.0,
+      "exceeds_recommended_cap": false,
+      "operational_guidance": "Charge normale sous seuil 85."
+    },
+    {
+      "player_id": "atl_tico_nacional_s_a_p02",
+      "full_name": "Latéral Droit (Atlético Nacional S.A.)",
+      "position": "DD",
+      "operational_status": "disponible",
+      "current_workload_index": 85.5,
+      "recommended_max_workload": 85.0,
+      "exceeds_recommended_cap": true,
+      "operational_guidance": "Charge normale sous seuil 85."
+    },
+    {
+      "player_id": "atl_tico_nacional_s_a_p03",
+      "full_name": "Défenseur Central A (Atlético Nacional S.A.)",
+      "position": "DC",
+      "operational_status": "disponible",
+      "current_workload_index": 83.0,
+      "recommended_max_workload": 85.0,
+      "exceeds_recommended_cap": false,
+      "operational_guidance": "Charge normale sous seuil 85."
+    },
+    {
+      "player_id": "atl_tico_nacional_s_a_p04",
+      "full_name": "Défenseur Central B (Atlético Nacional S.A.)",
+      "position": "DC",
+      "operational_status": "incertain",
+      "current_workload_index": 79.5,
+      "recommended_max_workload": 72.0,
+      "exceeds_recommended_cap": true,
+      "operational_guidance": "Volume adapté et contrôle quotidien."
+    },
+    {
+      "player_id": "atl_tico_nacional_s_a_p05",
+      "full_name": "Latéral Gauche (Atlético Nacional S.A.)",
+      "position": "DG",
+      "operational_status": "disponible",
+      "current_workload_index": 81.0,
+      "recommended_max_workload": 85.0,
+      "exceeds_recommended_cap": false,
+      "operational_guidance": "Charge normale sous seuil 85."
+    },
+    {
+      "player_id": "atl_tico_nacional_s_a_p06",
+      "full_name": "Milieu Récupérateur (Atlético Nacional S.A.)",
+      "position": "MDC",
+      "operational_status": "disponible",
+      "current_workload_index": 86.0,
+      "recommended_max_workload": 85.0,
+      "exceeds_recommended_cap": true,
+      "operational_guidance": "Charge normale sous seuil 85."
+    },
+    {
+      "player_id": "atl_tico_nacional_s_a_p07",
+      "full_name": "Milieu Relayeur (Atlético Nacional S.A.)",
+      "position": "MC",
+      "operational_status": "disponible",
+      "current_workload_index": 80.0,
+      "recommended_max_workload": 85.0,
+      "exceeds_recommended_cap": false,
+      "operational_guidance": "Charge normale sous seuil 85."
+    },
+    {
+      "player_id": "atl_tico_nacional_s_a_p08",
+      "full_name": "Milieu Offensif / Relayeur (Atlético Nacional S.A.)",
+      "position": "MIL",
+      "operational_status": "disponible",
+      "current_workload_index": 73.0,
+      "recommended_max_workload": 85.0,
+      "exceeds_recommended_cap": false,
+      "operational_guidance": "Charge normale sous seuil 85."
+    },
+    {
+      "player_id": "atl_tico_nacional_s_a_p09",
+      "full_name": "Ailier Droit (Atlético Nacional S.A.)",
+      "position": "MOD",
+      "operational_status": "disponible",
+      "current_workload_index": 75.0,
+      "recommended_max_workload": 85.0,
+      "exceeds_recommended_cap": false,
+      "operational_guidance": "Charge normale sous seuil 85."
+    },
+    {
+      "player_id": "atl_tico_nacional_s_a_p10",
+      "full_name": "Ailier Gauche (Atlético Nacional S.A.)",
+      "position": "MOG",
+      "operational_status": "blesse",
+      "current_workload_index": 58.0,
+      "recommended_max_workload": 45.0,
+      "exceeds_recommended_cap": true,
+      "operational_guidance": "Arrêt collectif et reprise encadrée."
+    },
+    {
+      "player_id": "atl_tico_nacional_s_a_p11",
+      "full_name": "Avant-Centre (Atlético Nacional S.A.)",
+      "position": "AC",
+      "operational_status": "disponible",
+      "current_workload_index": 81.5,
+      "recommended_max_workload": 85.0,
+      "exceeds_recommended_cap": false,
+      "operational_guidance": "Charge normale sous seuil 85."
+    }
+  ]
+}

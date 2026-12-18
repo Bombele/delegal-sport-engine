@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-18T14:29:30Z",
+  "documents_count": 6,
+  "documents": [
+    {
+      "filename": "audit_dossier_atl_tico_nacional_s_a_latest.md",
+      "title": "Dossier d'Audit & Benchmark — atl_tico_nacional_s_a",
+      "bytes": 2010,
+      "lines": 27
+    },
+    {
+      "filename": "audit_dossier_atletico_nacional_latest.md",
+      "title": "Dossier d'Audit & Benchmark — atletico_nacional",
+      "bytes": 2489,
+      "lines": 36
+    },
+    {
+      "filename": "benchmark_atl_tico_nacional_s_a_latest.md",
+      "title": "Benchmark Club — atl_tico_nacional_s_a",
+      "bytes": 1768,
+      "lines": 24
+    },
+    {
+      "filename": "benchmark_atletico_nacional_latest.md",
+      "title": "Benchmark Club — atletico_nacional",
+      "bytes": 2670,
+      "lines": 38
+    },
+    {
+      "filename": "club_comparison_latest.md",
+      "title": "Comparaison Clubs — Atlético Nacional (NAL) vs Millonarios FC (Bogotá)",
+      "bytes": 509,
+      "lines": 11
+    },
+    {
+      "filename": "club_report_latest.md",
+      "title": "Rapport Club — atletico_nacional",
+      "bytes": 984,
+      "lines": 17
+    }
+  ]
+}

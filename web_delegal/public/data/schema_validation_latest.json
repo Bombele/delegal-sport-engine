@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-18T14:13:06Z",
+  "target_file": "delegal_sport_latest.json",
+  "club_id": "atletico_nacional",
+  "valid": true,
+  "issues_count": 0,
+  "issues": [],
+  "collection_counts": {
+    "players": 27,
+    "sessions": 1,
+    "events": 2,
+    "gaps": 1,
+    "candidates": 1
+  }
+}

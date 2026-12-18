@@ -25,3 +25,4 @@ __pycache__/
 *.tmp
 .env
 .env.*
+!web_delegal/public/data/*_latest.json

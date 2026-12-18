@@ -1,7 +1,10 @@
 {
   "name": "delegal-sport-ui",
   "compatibility_date": "2026-12-14",
-  "pages_build_output_dir": "./",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
   "vars": {
     "APP_MODULE": "delegal-sport",
     "DATA_CONTRACT_VERSION": "1.0.0"
