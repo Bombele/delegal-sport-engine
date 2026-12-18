@@ -2270,3 +2270,88 @@ document.addEventListener("DOMContentLoaded", () => {
   switchTab("effectif");
   loadDefaultPayload();
 });
+
+(function delegalInitTeamDbBridge() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  function setStatus(msg) {
+    const el = document.getElementById("team-loader-status");
+    if (el) el.textContent = msg;
+  }
+  async function fetchJsonTry(paths) {
+    for (const u of paths) {
+      try {
+        const r = await fetch(u, { cache: "no-store" });
+        if (r.ok) return await r.json();
+      } catch (_e) {}
+    }
+    return null;
+  }
+  function parseCsvText(text) {
+    const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length < 2) return [];
+    const headers = lines[0].split(",").map((h) => h.trim());
+    return lines.slice(1).map((line, i) => {
+      const cols = line.split(",").map((c) => c.trim());
+      const row = {};
+      headers.forEach((h, idx) => { row[h] = cols[idx] || ""; });
+      return {
+        player_id: row.player_id || `csv_${i + 1}`,
+        club_id: row.club_id || "imported_team",
+        full_name: row.full_name || row.name || `Joueur ${i + 1}`,
+        primary_position: row.primary_position || row.position || "MC",
+        status: row.status || "disponible",
+        minutes_14d: Number(row.minutes_14d || 0),
+        workload_index: Number(row.workload_index || 70),
+        source: "local_csv_import",
+      };
+    });
+  }
+  window.addEventListener("DOMContentLoaded", async () => {
+    const sel = document.getElementById("team-catalog-select");
+    const btnDb = document.getElementById("btn-load-opponent-db");
+    const fileInp = document.getElementById("team-file-input");
+    const latest = await fetchJsonTry(["../../public/data/delegal_sport_latest.json", "./public/data/delegal_sport_latest.json"]);
+    const opp = await fetchJsonTry(["../../public/data/opponent_scouting_latest.json", "./public/data/opponent_scouting_latest.json"]);
+    const teams = (latest && Array.isArray(latest.available_teams) && latest.available_teams.length)
+      ? latest.available_teams
+      : (opp && Array.isArray(opp.teams_catalog) ? opp.teams_catalog : []);
+    if (sel && teams.length) {
+      teams.forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t.club_id || t.club_name;
+        opt.textContent = `${t.club_name || t.club_id} (${t.players_count || 0})`;
+        sel.appendChild(opt);
+      });
+    }
+    if (latest && Array.isArray(latest.players)) {
+      const kpiP = document.getElementById("kpi-players");
+      if (kpiP && Number(kpiP.textContent || "0") < latest.players.length) {
+        kpiP.textContent = String(latest.players.length);
+      }
+      setStatus(`Catalogue chargé: ${latest.players.length} joueurs`);
+    }
+    if (btnDb) {
+      btnDb.addEventListener("click", async () => {
+        const data = await fetchJsonTry(["../../public/data/opponent_scouting_latest.json", "./public/data/opponent_scouting_latest.json"]);
+        if (!data) { setStatus("DB adversaires indisponible"); return; }
+        const count = (data.totals && data.totals.players) || 0;
+        setStatus(`DB adversaires: ${count} joueurs, ${(data.opponents || []).length} matchs`);
+      });
+    }
+    if (fileInp) {
+      fileInp.addEventListener("change", async (ev) => {
+        const f = ev.target && ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const txt = await f.text();
+        if (f.name.toLowerCase().endsWith(".json")) {
+          const obj = JSON.parse(txt);
+          const n = Array.isArray(obj.players) ? obj.players.length : 0;
+          setStatus(`JSON chargé (${f.name}): ${n} joueurs`);
+        } else {
+          const rows = parseCsvText(txt);
+          setStatus(`CSV chargé (${f.name}): ${rows.length} joueurs`);
+        }
+      });
+    }
+  });
+})();
