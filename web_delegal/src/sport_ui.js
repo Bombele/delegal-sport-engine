@@ -1,7 +1,7 @@
 
 async function loadLatestSportDatasetFromPaths() {
   const candidates = [
-    "../../public/data/delegal_sport_latest.json",
+    "../public/data/delegal_sport_latest.json",
     "./public/data/delegal_sport_latest.json",
     "/public/data/delegal_sport_latest.json",
     "/web_delegal/public/data/delegal_sport_latest.json"
@@ -2139,7 +2139,7 @@ function applyPresetKey(presetKey) {
 
 async function loadDefaultPayload() {
   try {
-    const resp = await fetch("../../public/data/delegal_sport_latest.json", { cache: "no-store" });
+    const resp = await fetch("../public/data/delegal_sport_latest.json", { cache: "no-store" });
     if (!resp.ok) {
       applyPayload(FALLBACK_PAYLOAD, "preset: atletico_nacional");
       return;
@@ -2310,8 +2310,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const sel = document.getElementById("team-catalog-select");
     const btnDb = document.getElementById("btn-load-opponent-db");
     const fileInp = document.getElementById("team-file-input");
-    const latest = await fetchJsonTry(["../../public/data/delegal_sport_latest.json", "./public/data/delegal_sport_latest.json"]);
-    const opp = await fetchJsonTry(["../../public/data/opponent_scouting_latest.json", "./public/data/opponent_scouting_latest.json"]);
+    const latest = await fetchJsonTry(["../public/data/delegal_sport_latest.json", "./public/data/delegal_sport_latest.json"]);
+    const opp = await fetchJsonTry(["../public/data/opponent_scouting_latest.json", "./public/data/opponent_scouting_latest.json"]);
     const teams = (latest && Array.isArray(latest.available_teams) && latest.available_teams.length)
       ? latest.available_teams
       : (opp && Array.isArray(opp.teams_catalog) ? opp.teams_catalog : []);
@@ -2332,7 +2332,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (btnDb) {
       btnDb.addEventListener("click", async () => {
-        const data = await fetchJsonTry(["../../public/data/opponent_scouting_latest.json", "./public/data/opponent_scouting_latest.json"]);
+        const data = await fetchJsonTry(["../public/data/opponent_scouting_latest.json", "./public/data/opponent_scouting_latest.json"]);
         if (!data) { setStatus("DB adversaires indisponible"); return; }
         const count = (data.totals && data.totals.players) || 0;
         setStatus(`DB adversaires: ${count} joueurs, ${(data.opponents || []).length} matchs`);
