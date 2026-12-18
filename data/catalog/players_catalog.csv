@@ -1,8 +1,28 @@
-player_id,full_name,position,current_club_or_level,minutes_played,age,fit_score,status,source,last_seen_utc
-c_ext_02,Andres Rojas,DC,Regional Primera,1680,25,97.0,a_evaluer,fbref_export,2026-12-16T04:25:25Z
-c_tpm_01,Glody Likonza,MDC,Linafoot / Sélection RDC,1620,26,95.5,a_evaluer,case_study_rdc,2026-12-16T04:25:25Z
-c_ven_01,Rubert Quijada,DC,Liga FUTVE,1510,27,92.8,a_evaluer,case_study_venezuela,2026-12-16T04:25:25Z
-p_cat_01,Carlos Mendez,MDC,Liga FutVe 2 / Tercera,1420,23,90.5,a_evaluer,transfermarkt_export,2026-12-16T04:25:25Z
-c_bel_01,Bram Vermeulen,DEF,National Belge,1380,24,83.5,a_evaluer,case_study_belgique,2026-12-16T04:25:25Z
-c_ext_03,Yohan Briceño,DEF,Segunda Division,1190,22,78.8,a_evaluer,scouting_report,2026-12-16T04:25:25Z
-c_ext_04,Luis Castellanos,MIL,Liga FutVe Filial,1540,21,78.5,a_evaluer,api_football,2026-12-16T04:25:25Z
+player_id,club_id,full_name,primary_position,status,minutes_14d,workload_index,source
+nal_01,atletico_nacional,Franco Armani,GB,disponible,1980,72.0,local_delegal_sport_latest
+nal_25,atletico_nacional,Luis Marquínez,GB,disponible,900,66.0,local_delegal_sport_latest
+nal_44,atletico_nacional,Kevin Cataño,GB,incertain,360,62.0,local_delegal_sport_latest
+nal_06,atletico_nacional,Andrés Román,DD,disponible,3410,86.5,local_delegal_sport_latest
+nal_27,atletico_nacional,Yeicar Perlaza,DD,disponible,1350,76.0,local_delegal_sport_latest
+nal_20,atletico_nacional,Milton Casco,DG,disponible,2520,82.0,local_delegal_sport_latest
+nal_33,atletico_nacional,Samuel Velásquez,DG,disponible,1642,77.0,local_delegal_sport_latest
+nal_16,atletico_nacional,William Tesillo,DC,disponible,3074,84.0,local_delegal_sport_latest
+nal_04,atletico_nacional,César Haydar,DC,disponible,2092,79.0,local_delegal_sport_latest
+nal_03,atletico_nacional,Néider Parra,DC,disponible,1729,76.5,local_delegal_sport_latest
+nal_15,atletico_nacional,Andrés Reyes,DC,blesse,1052,58.0,local_delegal_sport_latest
+nal_05,atletico_nacional,Cristián Uribe,DD,blesse,450,54.0,local_delegal_sport_latest
+nal_21,atletico_nacional,Jorman Campuzano,MDC,disponible,2708,86.0,local_delegal_sport_latest
+nal_08,atletico_nacional,Mateus Uribe,MC,disponible,1994,81.5,local_delegal_sport_latest
+nal_80,atletico_nacional,Juan Zapata,MDC,disponible,1566,77.5,local_delegal_sport_latest
+nal_14,atletico_nacional,Elkin Rivero,MDC,disponible,980,72.0,local_delegal_sport_latest
+nal_10,atletico_nacional,Edwin Cardona,MC,disponible,1899,79.0,local_delegal_sport_latest
+nal_19,atletico_nacional,Juan Manuel Rengifo,MC,disponible,2560,82.5,local_delegal_sport_latest
+nal_22,atletico_nacional,Elías Cabrera,MC,disponible,1177,74.0,local_delegal_sport_latest
+nal_29,atletico_nacional,Andrés Sarmiento,MOG,disponible,2463,83.0,local_delegal_sport_latest
+nal_99,atletico_nacional,Ian Poveda,MOD,disponible,1290,75.5,local_delegal_sport_latest
+nal_07,atletico_nacional,Marlos Moreno,MOG,disponible,1778,78.5,local_delegal_sport_latest
+nal_13,atletico_nacional,Nicolás Rodríguez,MOG,disponible,1439,76.0,local_delegal_sport_latest
+nal_30,atletico_nacional,Kevin Parra,MOD,disponible,840,71.0,local_delegal_sport_latest
+nal_09,atletico_nacional,Alfredo Morelos,AC,disponible,2634,84.5,local_delegal_sport_latest
+nal_17,atletico_nacional,Cristian Arango,AC,disponible,2100,81.0,local_delegal_sport_latest
+nal_32,atletico_nacional,Emilio Aristizábal,AC,blesse,620,56.0,local_delegal_sport_latest

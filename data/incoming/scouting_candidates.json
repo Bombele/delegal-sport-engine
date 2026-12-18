@@ -1,10 +1,13 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-16T04:25:25Z",
+  "generated_at_utc": "2026-12-18T14:08:59Z",
   "source_csv": "data/incoming/scouting_candidates.csv",
   "candidates_count": 7,
-  "catalog_players_count": 7,
-  "catalog_clubs_count": 6,
+  "catalog_players_count": 27,
+  "catalog_clubs_count": 1,
+  "sources_used": [
+    "local_only"
+  ],
   "candidates": [
     {
       "candidate_id": "c_ext_02",
@@ -14,7 +17,7 @@
       "minutes_played": 1680,
       "age": 25,
       "source": "fbref_export",
-      "fit_score": 97.0,
+      "fit_score": 95.7,
       "status": "a_evaluer"
     },
     {
@@ -25,7 +28,18 @@
       "minutes_played": 1620,
       "age": 26,
       "source": "case_study_rdc",
-      "fit_score": 95.5,
+      "fit_score": 95.0,
+      "status": "a_evaluer"
+    },
+    {
+      "candidate_id": "c_ext_04",
+      "full_name": "Luis Castellanos",
+      "position": "MC",
+      "current_club_or_level": "Liga FutVe Filial",
+      "minutes_played": 1540,
+      "age": 21,
+      "source": "api_football",
+      "fit_score": 94.1,
       "status": "a_evaluer"
     },
     {
@@ -36,7 +50,7 @@
       "minutes_played": 1510,
       "age": 27,
       "source": "case_study_venezuela",
-      "fit_score": 92.8,
+      "fit_score": 93.8,
       "status": "a_evaluer"
     },
     {
@@ -47,40 +61,29 @@
       "minutes_played": 1420,
       "age": 23,
       "source": "transfermarkt_export",
-      "fit_score": 90.5,
+      "fit_score": 92.8,
       "status": "a_evaluer"
     },
     {
       "candidate_id": "c_bel_01",
       "full_name": "Bram Vermeulen",
-      "position": "DEF",
+      "position": "DC",
       "current_club_or_level": "National Belge",
       "minutes_played": 1380,
       "age": 24,
       "source": "case_study_belgique",
-      "fit_score": 83.5,
+      "fit_score": 92.3,
       "status": "a_evaluer"
     },
     {
       "candidate_id": "c_ext_03",
       "full_name": "Yohan Briceño",
-      "position": "DEF",
+      "position": "DC",
       "current_club_or_level": "Segunda Division",
       "minutes_played": 1190,
       "age": 22,
       "source": "scouting_report",
-      "fit_score": 78.8,
-      "status": "a_evaluer"
-    },
-    {
-      "candidate_id": "c_ext_04",
-      "full_name": "Luis Castellanos",
-      "position": "MIL",
-      "current_club_or_level": "Liga FutVe Filial",
-      "minutes_played": 1540,
-      "age": 21,
-      "source": "api_football",
-      "fit_score": 78.5,
+      "fit_score": 90.2,
       "status": "a_evaluer"
     }
   ]
