@@ -318,9 +318,15 @@ def main() -> int:
   }
   write_json_atomic(incoming_dir / "scouting_candidates.json", cand_json_payload)
 
+  thresholds_cfg = _read_json_dict(repo_arg / "config" / "thresholds.json")
+  wl_cfg = thresholds_cfg.get("workload") if isinstance(thresholds_cfg.get("workload"), dict) else {}
+  max_minutes_14d = float(wl_cfg.get("max_minutes_14d") or 270.0)
+  max_workload_idx = float(wl_cfg.get("max_workload_index") or 85.0)
+
   alerts = [
       p for p in player_rows
-      if float(p.get("workload_index") or 0.0) >= 85.0 or float(p.get("minutes_14d") or 0.0) >= 240.0
+      if float(p.get("workload_index") or 0.0) >= max_workload_idx
+      and float(p.get("minutes_14d") or 0.0) >= max_minutes_14d
   ]
   brief_json = {
       "schema_version": "1.0.0",

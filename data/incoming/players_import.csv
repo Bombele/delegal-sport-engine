@@ -1,1 +1,3 @@
 player_id,club_id,full_name,primary_position,status,minutes_14d,workload_index
+test_crit_01,atletico_nacional,Mateo Uribe Test,MDC,disponible,295,92.0
+test_ok_02,atletico_nacional,Samuel Martinez Test,MC,disponible,140,64.0

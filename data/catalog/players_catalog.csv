@@ -26,3 +26,5 @@ nal_30,atletico_nacional,Kevin Parra,MOD,disponible,840,71.0,local_delegal_sport
 nal_09,atletico_nacional,Alfredo Morelos,AC,disponible,2634,84.5,local_delegal_sport_latest
 nal_17,atletico_nacional,Cristian Arango,AC,disponible,2100,81.0,local_delegal_sport_latest
 nal_32,atletico_nacional,Emilio Aristizábal,AC,blesse,620,56.0,local_delegal_sport_latest
+test_crit_01,atletico_nacional,Mateo Uribe Test,MDC,disponible,295,92.0,manual_csv
+test_ok_02,atletico_nacional,Samuel Martinez Test,MC,disponible,140,64.0,manual_csv
