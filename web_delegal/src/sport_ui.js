@@ -2355,3 +2355,165 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 })();
+;(function () {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  if (window.__DELEGAL_FM_WIRED__) return;
+  window.__DELEGAL_FM_WIRED__ = true;
+
+  const DATA_CANDIDATES = [
+    "../public/data/delegal_sport_latest.json",
+    "../../public/data/delegal_sport_latest.json",
+    "./public/data/delegal_sport_latest.json"
+  ];
+  const OPP_CANDIDATES = [
+    "../public/data/opponent_scouting_latest.json",
+    "../../public/data/opponent_scouting_latest.json",
+    "./public/data/opponent_scouting_latest.json"
+  ];
+
+  async function fetchFirstJson(urls) {
+    for (const u of urls) {
+      try {
+        const res = await fetch(u, { cache: "no-store" });
+        if (res.ok) return await res.json();
+      } catch (_err) {}
+    }
+    return null;
+  }
+
+  function esc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function normalizePlayer(p, idx, fallbackClub) {
+    return {
+      player_id: p.player_id || p.id || `p_${idx + 1}`,
+      club_id: p.club_id || fallbackClub || "atletico_nacional",
+      full_name: p.full_name || p.name || p.player_id || `Joueur ${idx + 1}`,
+      primary_position: p.primary_position || p.position || "MC",
+      status: p.status || "disponible",
+      minutes_14d: Number(p.minutes_14d ?? 0),
+      workload_index: Number(p.workload_index ?? 70),
+      source: p.source || "delegal_sport_latest"
+    };
+  }
+
+  function renderFmRoster(players, label) {
+    const kpiPlayers = document.getElementById("kpi-players");
+    if (kpiPlayers) kpiPlayers.textContent = String(players.length);
+
+    const statusEl = document.getElementById("team-loader-status");
+    if (statusEl) statusEl.textContent = `${label} · ${players.length} joueurs`;
+
+    const tbodies = Array.from(document.querySelectorAll("tbody"));
+    const rosterTbody = tbodies.find((tb) => tb.closest("table")) || null;
+    if (rosterTbody && players.length > 0) {
+      rosterTbody.innerHTML = players.slice(0, 60).map((p) => (
+        "<tr>"
+        + `<td>${esc(p.primary_position)}</td>`
+        + `<td>${esc(p.full_name)}</td>`
+        + `<td>${esc(p.status)}</td>`
+        + `<td>${esc(p.minutes_14d)}</td>`
+        + `<td>${esc(p.workload_index)}</td>`
+        + "</tr>"
+      )).join("");
+    }
+  }
+
+  function parseCsvRoster(text, fallbackClub) {
+    const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length < 2) return [];
+    const headers = lines[0].split(",").map((h) => h.trim());
+    return lines.slice(1).map((line, i) => {
+      const cols = line.split(",").map((c) => c.trim());
+      const row = {};
+      headers.forEach((h, idx) => { row[h] = cols[idx] || ""; });
+      return normalizePlayer({
+        player_id: row.player_id,
+        club_id: row.club_id || fallbackClub,
+        full_name: row.full_name || row.name,
+        primary_position: row.primary_position || row.position,
+        status: row.status,
+        minutes_14d: row.minutes_14d,
+        workload_index: row.workload_index,
+        source: "local_csv_import"
+      }, i, fallbackClub);
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    const latest = await fetchFirstJson(DATA_CANDIDATES);
+    const opp = await fetchFirstJson(OPP_CANDIDATES);
+
+    const sel = document.getElementById("team-catalog-select");
+    const btnDb = document.getElementById("btn-load-opponent-db");
+    const fileInp = document.getElementById("team-file-input");
+
+    const teams = (latest && Array.isArray(latest.available_teams) && latest.available_teams.length)
+      ? latest.available_teams
+      : ((opp && Array.isArray(opp.teams_catalog)) ? opp.teams_catalog : []);
+
+    if (sel && teams.length > 0) {
+      const seen = new Set(Array.from(sel.options).map((o) => o.value));
+      teams.forEach((t) => {
+        const key = String(t.club_id || t.club_name || "");
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = `${t.club_name || key} (${t.players_count || (t.players || []).length})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    const baseClub = (latest && latest.club_id) || "atletico_nacional";
+    const basePlayers = ((latest && Array.isArray(latest.players)) ? latest.players : [])
+      .map((p, i) => normalizePlayer(p, i, baseClub));
+
+    if (basePlayers.length > 0) {
+      renderFmRoster(basePlayers, `Catalogue ${baseClub}`);
+    }
+
+    if (sel) {
+      sel.addEventListener("change", () => {
+        if (sel.value === "active") {
+          renderFmRoster(basePlayers, `Catalogue ${baseClub}`);
+          return;
+        }
+        const team = teams.find((t) => String(t.club_id || t.club_name) === sel.value);
+        const list = ((team && team.players) || []).map((p, i) => normalizePlayer(p, i, sel.value));
+        renderFmRoster(list, `Équipe ${sel.value}`);
+      });
+    }
+
+    if (btnDb) {
+      btnDb.addEventListener("click", async () => {
+        const dbData = opp || await fetchFirstJson(OPP_CANDIDATES);
+        const opps = (dbData && Array.isArray(dbData.opponents)) ? dbData.opponents : [];
+        const merged = [];
+        opps.forEach((o) => {
+          const cid = o.opponent_club_id || o.opponent_name || "adversaire";
+          (o.players || []).forEach((p, i) => merged.push(normalizePlayer({ ...p, club_id: cid, source: "sqlite_wal" }, i, cid)));
+        });
+        renderFmRoster(merged, `DB Adversaires (${opps.length} matchs)`);
+      });
+    }
+
+    if (fileInp) {
+      fileInp.addEventListener("change", async (ev) => {
+        const f = ev.target && ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const txt = await f.text();
+        if (f.name.toLowerCase().endsWith(".json")) {
+          const parsed = JSON.parse(txt);
+          const arr = Array.isArray(parsed) ? parsed : (parsed.players || []);
+          renderFmRoster(arr.map((p, i) => normalizePlayer(p, i, "import_json")), `JSON ${f.name}`);
+        } else {
+          renderFmRoster(parseCsvRoster(txt, "import_csv"), `CSV ${f.name}`);
+        }
+      });
+    }
+  });
+})();
