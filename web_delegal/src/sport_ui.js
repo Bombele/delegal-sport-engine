@@ -2289,6 +2289,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let latestCache = null;
   let oppCache = null;
+  let activeSourceMode = "catalog_latest";
+  let syncBusy = false;
 
   async function loadFirst(urls) {
     for (const u of urls) {
@@ -2311,24 +2313,50 @@ document.addEventListener("DOMContentLoaded", () => {
     if (el) el.textContent = msg;
   }
 
-  function applyPlayersToUi(players, titleLabel) {
-    if (!Array.isArray(players) || players.length === 0) return;
-    const kpiP = document.getElementById("kpi-players");
-    if (kpiP) kpiP.textContent = String(players.length);
+  function normalizePlayer(p, idx, fallbackClub) {
+    return {
+      player_id: p.player_id || p.id || `p_${idx + 1}`,
+      club_id: p.club_id || fallbackClub || "atletico_nacional",
+      full_name: p.full_name || p.name || p.player_id || `Joueur ${idx + 1}`,
+      primary_position: p.primary_position || p.position || "MC",
+      status: p.status || "disponible",
+      minutes_14d: Number(p.minutes_14d ?? 0),
+      workload_index: Number(p.workload_index ?? 70),
+      source: p.source || activeSourceMode
+    };
+  }
 
-    const firstTableBody = document.querySelector("table tbody");
-    if (firstTableBody) {
-      firstTableBody.innerHTML = players.slice(0, 60).map((p) => (
-        "<tr>"
-        + `<td>${esc(p.primary_position || p.position || "MC")}</td>`
-        + `<td>${esc(p.full_name || p.name || p.player_id)}</td>`
-        + `<td>${esc(p.status || "disponible")}</td>`
-        + `<td>${esc(p.minutes_14d ?? 0)}</td>`
-        + `<td>${esc(p.workload_index ?? 70)}</td>`
-        + "</tr>"
-      )).join("");
+  function applyPlayersToUi(players, titleLabel) {
+    if (!Array.isArray(players) || players.length === 0 || syncBusy) return;
+    syncBusy = true;
+    try {
+      const kpiP = document.getElementById("kpi-players");
+      if (kpiP) kpiP.textContent = String(players.length);
+
+      const firstTableBody = document.querySelector("table tbody");
+      if (firstTableBody) {
+        const frag = document.createDocumentFragment();
+        players.slice(0, 60).forEach((p) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            `<td>${esc(p.primary_position || p.position || "MC")}</td>`
+            + `<td>${esc(p.full_name || p.name || p.player_id)}</td>`
+            + `<td>${esc(p.status || "disponible")}</td>`
+            + `<td>${esc(p.minutes_14d ?? 0)}</td>`
+            + `<td>${esc(p.workload_index ?? 70)}</td>`;
+          frag.appendChild(tr);
+        });
+        firstTableBody.replaceChildren(frag);
+      }
+
+      const hdr = document.querySelector("h1, h2, [data-roster-title]");
+      if (hdr && hdr.textContent && hdr.textContent.includes("joueurs")) {
+        hdr.textContent = hdr.textContent.replace(/\(\d+\s+joueurs[^)]*\)/, `(${players.length} joueurs)`);
+      }
+      setStatus(`${titleLabel} · ${players.length} joueurs`);
+    } finally {
+      syncBusy = false;
     }
-    setStatus(`${titleLabel} · ${players.length} joueurs`);
   }
 
   function parseCsv(text, fallbackClub) {
@@ -2339,17 +2367,26 @@ document.addEventListener("DOMContentLoaded", () => {
       const cols = line.split(",").map((c) => c.trim());
       const row = {};
       headers.forEach((h, idx) => { row[h] = cols[idx] || ""; });
-      return {
-        player_id: row.player_id || `csv_${i + 1}`,
+      return normalizePlayer({
+        player_id: row.player_id,
         club_id: row.club_id || fallbackClub,
-        full_name: row.full_name || row.name || `Joueur ${i + 1}`,
-        primary_position: row.primary_position || row.position || "MC",
-        status: row.status || "disponible",
-        minutes_14d: Number(row.minutes_14d || 0),
-        workload_index: Number(row.workload_index || 70),
+        full_name: row.full_name || row.name,
+        primary_position: row.primary_position || row.position,
+        status: row.status,
+        minutes_14d: row.minutes_14d,
+        workload_index: row.workload_index,
         source: "local_csv_import"
-      };
+      }, i, fallbackClub);
     });
+  }
+
+  function resolveTeamPlayers(teams, key, fallbackPlayers) {
+    if (!key || key === "active") return fallbackPlayers;
+    const team = teams.find((t) => String(t.club_id || t.club_name) === key);
+    if (team && Array.isArray(team.players) && team.players.length > 0) {
+      return team.players.map((p, i) => normalizePlayer(p, i, key));
+    }
+    return fallbackPlayers;
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
@@ -2357,6 +2394,8 @@ document.addEventListener("DOMContentLoaded", () => {
     oppCache = await loadFirst(OPP_URLS);
 
     const sel = document.getElementById("team-catalog-select");
+    const presetSel = document.getElementById("preset-scenario-select");
+    const btnPreset = document.getElementById("btn-apply-preset");
     const btnOpp = document.getElementById("btn-load-opponent-db");
     const fileInp = document.getElementById("team-file-input");
 
@@ -2377,34 +2416,45 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    const basePlayers = (latestCache && Array.isArray(latestCache.players)) ? latestCache.players : [];
+    const basePlayers = ((latestCache && Array.isArray(latestCache.players)) ? latestCache.players : [])
+      .map((p, i) => normalizePlayer(p, i, "atletico_nacional"));
+
     if (basePlayers.length > 0) {
       applyPlayersToUi(basePlayers, "Catalogue actif");
     }
 
+    // Intercepte le clic preset pour éviter le repli à 3 joueurs
+    if (btnPreset) {
+      btnPreset.addEventListener("click", (ev) => {
+        ev.stopImmediatePropagation();
+        const chosen = (presetSel && presetSel.value) || (sel && sel.value) || "atletico_nacional";
+        activeSourceMode = "catalog_override";
+        const list = resolveTeamPlayers(teams, chosen, basePlayers);
+        applyPlayersToUi(list, `Catalogue ${chosen}`);
+      }, true);
+    }
+
     if (sel) {
       sel.addEventListener("change", () => {
-        if (sel.value === "active") {
-          applyPlayersToUi(basePlayers, "Catalogue actif");
-          return;
-        }
-        const team = teams.find((t) => String(t.club_id || t.club_name) === sel.value);
-        if (team && Array.isArray(team.players) && team.players.length > 0) {
-          applyPlayersToUi(team.players, team.club_name || sel.value);
-        }
+        activeSourceMode = "catalog_select";
+        const list = resolveTeamPlayers(teams, sel.value, basePlayers);
+        applyPlayersToUi(list, sel.value === "active" ? "Catalogue actif" : `Équipe ${sel.value}`);
       });
     }
 
     if (btnOpp) {
       btnOpp.addEventListener("click", async () => {
+        activeSourceMode = "sqlite_wal";
         const dbData = oppCache || await loadFirst(OPP_URLS);
         const opps = (dbData && Array.isArray(dbData.opponents)) ? dbData.opponents : [];
         const merged = [];
         opps.forEach((o) => {
           const cid = o.opponent_club_id || o.opponent_name || "adversaire";
-          (o.players || []).forEach((p) => merged.push({ ...p, club_id: cid }));
+          (o.players || []).forEach((p, i) => merged.push(normalizePlayer({ ...p, club_id: cid, source: "sqlite_wal" }, i, cid)));
         });
-        applyPlayersToUi(merged, `DB Adversaires (${opps.length} clubs)`);
+        if (merged.length > 0) {
+          applyPlayersToUi(merged, `DB Adversaires (${opps.length} clubs)`);
+        }
       });
     }
 
@@ -2412,11 +2462,12 @@ document.addEventListener("DOMContentLoaded", () => {
       fileInp.addEventListener("change", async (ev) => {
         const f = ev.target && ev.target.files && ev.target.files[0];
         if (!f) return;
+        activeSourceMode = "local_import";
         const txt = await f.text();
         if (f.name.toLowerCase().endsWith(".json")) {
           const obj = JSON.parse(txt);
           const arr = Array.isArray(obj) ? obj : (obj.players || []);
-          applyPlayersToUi(arr, `JSON ${f.name}`);
+          applyPlayersToUi(arr.map((p, i) => normalizePlayer(p, i, "import_json")), `JSON ${f.name}`);
         } else {
           applyPlayersToUi(parseCsv(txt, "import_csv"), `CSV ${f.name}`);
         }
