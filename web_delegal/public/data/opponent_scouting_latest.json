@@ -1,42 +1,284 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-18T14:29:30Z",
+  "generated_at_utc": "2026-12-19T13:08:21Z",
   "db_path": "data/catalog/delegal_sport.db",
   "journal_mode": "WAL",
-  "ttl_hours": 48,
-  "requests_used": 0,
-  "max_requests": 10,
   "totals": {
-    "clubs": 3,
-    "players": 0,
-    "manual_overrides": 2,
-    "opponents_analyzed": 3
+    "clubs": 7,
+    "players": 26,
+    "opponents_analyzed": 6
   },
   "opponents": [
     {
-      "fixture_id": "fix_1",
-      "opponent_club_id": "adversaire_j-6",
-      "opponent_name": "Adversaire J-6",
-      "competition": "Primera A / Audit POC",
-      "source": "sqlite_cache_ttl",
-      "players_count": 0,
-      "players": []
-    },
-    {
-      "fixture_id": "fix_2",
+      "fixture_id": "fix_adversaire_j-3",
       "opponent_club_id": "adversaire_j-3",
       "opponent_name": "Adversaire J-3",
-      "competition": "Primera A / Audit POC",
-      "source": "sqlite_cache_ttl",
+      "competition": "Liga/Coupe",
+      "source": "cache_or_seed",
       "players_count": 0,
       "players": []
     },
     {
-      "fixture_id": "fix_3",
+      "fixture_id": "fix_adversaire_j-6",
+      "opponent_club_id": "adversaire_j-6",
+      "opponent_name": "Adversaire J-6",
+      "competition": "Liga/Coupe",
+      "source": "cache_or_seed",
+      "players_count": 0,
+      "players": []
+    },
+    {
+      "fixture_id": "fix_america_de_cali",
+      "opponent_club_id": "america_de_cali",
+      "opponent_name": "América de Cali",
+      "competition": "Liga/Coupe",
+      "source": "seed_sqlite_wal",
+      "players_count": 8,
+      "players": [
+        {
+          "player_id": "ame_08",
+          "full_name": "Adrián Ramos",
+          "primary_position": "AC",
+          "status": "disponible",
+          "minutes_14d": 1120.0,
+          "workload_index": 71.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_07",
+          "full_name": "Cristian Barrios",
+          "primary_position": "MOD",
+          "status": "disponible",
+          "minutes_14d": 1350.0,
+          "workload_index": 76.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_03",
+          "full_name": "Daniel Bocanegra",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 1240.0,
+          "workload_index": 73.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_05",
+          "full_name": "Franco Leys",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 1310.0,
+          "workload_index": 75.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_06",
+          "full_name": "Harold Rivera",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 1220.0,
+          "workload_index": 73.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_01",
+          "full_name": "Jorge Soto",
+          "primary_position": "GB",
+          "status": "disponible",
+          "minutes_14d": 1360.0,
+          "workload_index": 70.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_04",
+          "full_name": "Marcos Mina",
+          "primary_position": "DG",
+          "status": "disponible",
+          "minutes_14d": 1190.0,
+          "workload_index": 72.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_02",
+          "full_name": "Yerson Candelo",
+          "primary_position": "DD",
+          "status": "disponible",
+          "minutes_14d": 1290.0,
+          "workload_index": 74.5,
+          "source": "seed_sqlite_wal"
+        }
+      ]
+    },
+    {
+      "fixture_id": "fix_independiente_medellin",
+      "opponent_club_id": "independiente_medellin",
+      "opponent_name": "Independiente Medellin",
+      "competition": "Liga/Coupe",
+      "source": "seed_sqlite_wal",
+      "players_count": 8,
+      "players": [
+        {
+          "player_id": "dim_06",
+          "full_name": "Baldomero Perlaza",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 1350.0,
+          "workload_index": 75.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_08",
+          "full_name": "Brayan León",
+          "primary_position": "AC",
+          "status": "disponible",
+          "minutes_14d": 1260.0,
+          "workload_index": 77.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_04",
+          "full_name": "Daniel Londoño",
+          "primary_position": "DG",
+          "status": "disponible",
+          "minutes_14d": 1290.0,
+          "workload_index": 72.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_07",
+          "full_name": "Diego Moreno",
+          "primary_position": "MOD",
+          "status": "disponible",
+          "minutes_14d": 1180.0,
+          "workload_index": 73.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_05",
+          "full_name": "Jaime Alvarado",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 1410.0,
+          "workload_index": 78.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_03",
+          "full_name": "José Ortiz",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 1380.0,
+          "workload_index": 74.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_02",
+          "full_name": "Leyser Chaverra",
+          "primary_position": "DD",
+          "status": "disponible",
+          "minutes_14d": 1520.0,
+          "workload_index": 76.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_01",
+          "full_name": "Éder Chaux",
+          "primary_position": "GB",
+          "status": "disponible",
+          "minutes_14d": 1440.0,
+          "workload_index": 71.0,
+          "source": "seed_sqlite_wal"
+        }
+      ]
+    },
+    {
+      "fixture_id": "fix_millonarios",
+      "opponent_club_id": "millonarios",
+      "opponent_name": "Millonarios FC",
+      "competition": "Liga/Coupe",
+      "source": "seed_sqlite_wal",
+      "players_count": 8,
+      "players": [
+        {
+          "player_id": "mil_07",
+          "full_name": "Daniel Ruiz",
+          "primary_position": "MOG",
+          "status": "disponible",
+          "minutes_14d": 1160.0,
+          "workload_index": 73.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_04",
+          "full_name": "Danovis Banguero",
+          "primary_position": "DG",
+          "status": "disponible",
+          "minutes_14d": 1210.0,
+          "workload_index": 71.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_06",
+          "full_name": "David Mackalister Silva",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 1390.0,
+          "workload_index": 77.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_02",
+          "full_name": "Delvin Alfonzo",
+          "primary_position": "DD",
+          "status": "disponible",
+          "minutes_14d": 1320.0,
+          "workload_index": 74.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_03",
+          "full_name": "Juan Pablo Vargas",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 1440.0,
+          "workload_index": 76.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_08",
+          "full_name": "Leonardo Castro",
+          "primary_position": "AC",
+          "status": "disponible",
+          "minutes_14d": 1340.0,
+          "workload_index": 78.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_05",
+          "full_name": "Stiven Vega",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 1280.0,
+          "workload_index": 74.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_01",
+          "full_name": "Álvaro Montero",
+          "primary_position": "GB",
+          "status": "disponible",
+          "minutes_14d": 1500.0,
+          "workload_index": 72.0,
+          "source": "seed_sqlite_wal"
+        }
+      ]
+    },
+    {
+      "fixture_id": "fix_prochain_match_j+3",
       "opponent_club_id": "prochain_match_j+3",
       "opponent_name": "Prochain Match J+3",
-      "competition": "Primera A / Audit POC",
-      "source": "sqlite_cache_ttl",
+      "competition": "Liga/Coupe",
+      "source": "cache_or_seed",
       "players_count": 0,
       "players": []
     }
@@ -57,6 +299,276 @@
       "source": "cache_or_seed",
       "players_count": 0,
       "players": []
+    },
+    {
+      "club_id": "america_de_cali",
+      "club_name": "América de Cali",
+      "country": "Colombia",
+      "source": "seed_sqlite_wal",
+      "players_count": 8,
+      "players": [
+        {
+          "player_id": "ame_08",
+          "full_name": "Adrián Ramos",
+          "primary_position": "AC",
+          "status": "disponible",
+          "minutes_14d": 1120.0,
+          "workload_index": 71.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_07",
+          "full_name": "Cristian Barrios",
+          "primary_position": "MOD",
+          "status": "disponible",
+          "minutes_14d": 1350.0,
+          "workload_index": 76.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_03",
+          "full_name": "Daniel Bocanegra",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 1240.0,
+          "workload_index": 73.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_05",
+          "full_name": "Franco Leys",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 1310.0,
+          "workload_index": 75.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_06",
+          "full_name": "Harold Rivera",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 1220.0,
+          "workload_index": 73.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_01",
+          "full_name": "Jorge Soto",
+          "primary_position": "GB",
+          "status": "disponible",
+          "minutes_14d": 1360.0,
+          "workload_index": 70.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_04",
+          "full_name": "Marcos Mina",
+          "primary_position": "DG",
+          "status": "disponible",
+          "minutes_14d": 1190.0,
+          "workload_index": 72.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "ame_02",
+          "full_name": "Yerson Candelo",
+          "primary_position": "DD",
+          "status": "disponible",
+          "minutes_14d": 1290.0,
+          "workload_index": 74.5,
+          "source": "seed_sqlite_wal"
+        }
+      ]
+    },
+    {
+      "club_id": "atletico_nacional",
+      "club_name": "Atletico Nacional",
+      "country": "Local",
+      "source": "manual_override",
+      "players_count": 2,
+      "players": [
+        {
+          "player_id": "test_crit_01",
+          "full_name": "Mateo Uribe Test",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 295.0,
+          "workload_index": 92.0,
+          "source": "manual_override"
+        },
+        {
+          "player_id": "test_ok_02",
+          "full_name": "Samuel Martinez Test",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 140.0,
+          "workload_index": 64.0,
+          "source": "manual_override"
+        }
+      ]
+    },
+    {
+      "club_id": "independiente_medellin",
+      "club_name": "Independiente Medellin",
+      "country": "Colombia",
+      "source": "seed_sqlite_wal",
+      "players_count": 8,
+      "players": [
+        {
+          "player_id": "dim_06",
+          "full_name": "Baldomero Perlaza",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 1350.0,
+          "workload_index": 75.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_08",
+          "full_name": "Brayan León",
+          "primary_position": "AC",
+          "status": "disponible",
+          "minutes_14d": 1260.0,
+          "workload_index": 77.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_04",
+          "full_name": "Daniel Londoño",
+          "primary_position": "DG",
+          "status": "disponible",
+          "minutes_14d": 1290.0,
+          "workload_index": 72.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_07",
+          "full_name": "Diego Moreno",
+          "primary_position": "MOD",
+          "status": "disponible",
+          "minutes_14d": 1180.0,
+          "workload_index": 73.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_05",
+          "full_name": "Jaime Alvarado",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 1410.0,
+          "workload_index": 78.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_03",
+          "full_name": "José Ortiz",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 1380.0,
+          "workload_index": 74.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_02",
+          "full_name": "Leyser Chaverra",
+          "primary_position": "DD",
+          "status": "disponible",
+          "minutes_14d": 1520.0,
+          "workload_index": 76.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "dim_01",
+          "full_name": "Éder Chaux",
+          "primary_position": "GB",
+          "status": "disponible",
+          "minutes_14d": 1440.0,
+          "workload_index": 71.0,
+          "source": "seed_sqlite_wal"
+        }
+      ]
+    },
+    {
+      "club_id": "millonarios",
+      "club_name": "Millonarios FC",
+      "country": "Colombia",
+      "source": "seed_sqlite_wal",
+      "players_count": 8,
+      "players": [
+        {
+          "player_id": "mil_07",
+          "full_name": "Daniel Ruiz",
+          "primary_position": "MOG",
+          "status": "disponible",
+          "minutes_14d": 1160.0,
+          "workload_index": 73.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_04",
+          "full_name": "Danovis Banguero",
+          "primary_position": "DG",
+          "status": "disponible",
+          "minutes_14d": 1210.0,
+          "workload_index": 71.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_06",
+          "full_name": "David Mackalister Silva",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 1390.0,
+          "workload_index": 77.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_02",
+          "full_name": "Delvin Alfonzo",
+          "primary_position": "DD",
+          "status": "disponible",
+          "minutes_14d": 1320.0,
+          "workload_index": 74.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_03",
+          "full_name": "Juan Pablo Vargas",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 1440.0,
+          "workload_index": 76.5,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_08",
+          "full_name": "Leonardo Castro",
+          "primary_position": "AC",
+          "status": "disponible",
+          "minutes_14d": 1340.0,
+          "workload_index": 78.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_05",
+          "full_name": "Stiven Vega",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 1280.0,
+          "workload_index": 74.0,
+          "source": "seed_sqlite_wal"
+        },
+        {
+          "player_id": "mil_01",
+          "full_name": "Álvaro Montero",
+          "primary_position": "GB",
+          "status": "disponible",
+          "minutes_14d": 1500.0,
+          "workload_index": 72.0,
+          "source": "seed_sqlite_wal"
+        }
+      ]
     },
     {
       "club_id": "prochain_match_j+3",

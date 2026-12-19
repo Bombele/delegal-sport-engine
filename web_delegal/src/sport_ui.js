@@ -2306,77 +2306,31 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     });
   }
-  window.addEventListener("DOMContentLoaded", async () => {
-    const sel = document.getElementById("team-catalog-select");
-    const btnDb = document.getElementById("btn-load-opponent-db");
-    const fileInp = document.getElementById("team-file-input");
-    const latest = await fetchJsonTry(["../public/data/delegal_sport_latest.json", "./public/data/delegal_sport_latest.json"]);
-    const opp = await fetchJsonTry(["../public/data/opponent_scouting_latest.json", "./public/data/opponent_scouting_latest.json"]);
-    const teams = (latest && Array.isArray(latest.available_teams) && latest.available_teams.length)
-      ? latest.available_teams
-      : (opp && Array.isArray(opp.teams_catalog) ? opp.teams_catalog : []);
-    if (sel && teams.length) {
-      teams.forEach((t) => {
-        const opt = document.createElement("option");
-        opt.value = t.club_id || t.club_name;
-        opt.textContent = `${t.club_name || t.club_id} (${t.players_count || 0})`;
-        sel.appendChild(opt);
-      });
-    }
-    if (latest && Array.isArray(latest.players)) {
-      const kpiP = document.getElementById("kpi-players");
-      if (kpiP && Number(kpiP.textContent || "0") < latest.players.length) {
-        kpiP.textContent = String(latest.players.length);
-      }
-      setStatus(`Catalogue chargé: ${latest.players.length} joueurs`);
-    }
-    if (btnDb) {
-      btnDb.addEventListener("click", async () => {
-        const data = await fetchJsonTry(["../public/data/opponent_scouting_latest.json", "./public/data/opponent_scouting_latest.json"]);
-        if (!data) { setStatus("DB adversaires indisponible"); return; }
-        const count = (data.totals && data.totals.players) || 0;
-        setStatus(`DB adversaires: ${count} joueurs, ${(data.opponents || []).length} matchs`);
-      });
-    }
-    if (fileInp) {
-      fileInp.addEventListener("change", async (ev) => {
-        const f = ev.target && ev.target.files && ev.target.files[0];
-        if (!f) return;
-        const txt = await f.text();
-        if (f.name.toLowerCase().endsWith(".json")) {
-          const obj = JSON.parse(txt);
-          const n = Array.isArray(obj.players) ? obj.players.length : 0;
-          setStatus(`JSON chargé (${f.name}): ${n} joueurs`);
-        } else {
-          const rows = parseCsvText(txt);
-          setStatus(`CSV chargé (${f.name}): ${rows.length} joueurs`);
-        }
-      });
-    }
-  });
-})();
-;(function () {
+;(function delegalSingleFmSync() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
-  if (window.__DELEGAL_FM_WIRED__) return;
-  window.__DELEGAL_FM_WIRED__ = true;
+  if (window.__DELEGAL_FM_SYNCED__) return;
+  window.__DELEGAL_FM_SYNCED__ = true;
 
-  const DATA_CANDIDATES = [
+  const LATEST_URLS = [
     "../public/data/delegal_sport_latest.json",
     "../../public/data/delegal_sport_latest.json",
     "./public/data/delegal_sport_latest.json"
   ];
-  const OPP_CANDIDATES = [
+  const OPP_URLS = [
     "../public/data/opponent_scouting_latest.json",
     "../../public/data/opponent_scouting_latest.json",
     "./public/data/opponent_scouting_latest.json"
   ];
 
-  async function fetchFirstJson(urls) {
+  let latestCache = null;
+  let oppCache = null;
+
+  async function loadFirst(urls) {
     for (const u of urls) {
       try {
-        const res = await fetch(u, { cache: "no-store" });
-        if (res.ok) return await res.json();
-      } catch (_err) {}
+        const r = await fetch(u, { cache: "no-store" });
+        if (r.ok) return await r.json();
+      } catch (_e) {}
     }
     return null;
   }
@@ -2387,42 +2341,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }[c]));
   }
 
-  function normalizePlayer(p, idx, fallbackClub) {
-    return {
-      player_id: p.player_id || p.id || `p_${idx + 1}`,
-      club_id: p.club_id || fallbackClub || "atletico_nacional",
-      full_name: p.full_name || p.name || p.player_id || `Joueur ${idx + 1}`,
-      primary_position: p.primary_position || p.position || "MC",
-      status: p.status || "disponible",
-      minutes_14d: Number(p.minutes_14d ?? 0),
-      workload_index: Number(p.workload_index ?? 70),
-      source: p.source || "delegal_sport_latest"
-    };
+  function setStatus(msg) {
+    const el = document.getElementById("team-loader-status");
+    if (el) el.textContent = msg;
   }
 
-  function renderFmRoster(players, label) {
-    const kpiPlayers = document.getElementById("kpi-players");
-    if (kpiPlayers) kpiPlayers.textContent = String(players.length);
+  function applyPlayersToUi(players, titleLabel) {
+    if (!Array.isArray(players) || players.length === 0) return;
+    const kpiP = document.getElementById("kpi-players");
+    if (kpiP) kpiP.textContent = String(players.length);
 
-    const statusEl = document.getElementById("team-loader-status");
-    if (statusEl) statusEl.textContent = `${label} · ${players.length} joueurs`;
-
-    const tbodies = Array.from(document.querySelectorAll("tbody"));
-    const rosterTbody = tbodies.find((tb) => tb.closest("table")) || null;
-    if (rosterTbody && players.length > 0) {
-      rosterTbody.innerHTML = players.slice(0, 60).map((p) => (
+    const firstTableBody = document.querySelector("table tbody");
+    if (firstTableBody) {
+      firstTableBody.innerHTML = players.slice(0, 60).map((p) => (
         "<tr>"
-        + `<td>${esc(p.primary_position)}</td>`
-        + `<td>${esc(p.full_name)}</td>`
-        + `<td>${esc(p.status)}</td>`
-        + `<td>${esc(p.minutes_14d)}</td>`
-        + `<td>${esc(p.workload_index)}</td>`
+        + `<td>${esc(p.primary_position || p.position || "MC")}</td>`
+        + `<td>${esc(p.full_name || p.name || p.player_id)}</td>`
+        + `<td>${esc(p.status || "disponible")}</td>`
+        + `<td>${esc(p.minutes_14d ?? 0)}</td>`
+        + `<td>${esc(p.workload_index ?? 70)}</td>`
         + "</tr>"
       )).join("");
     }
+    setStatus(`${titleLabel} · ${players.length} joueurs`);
   }
 
-  function parseCsvRoster(text, fallbackClub) {
+  function parseCsv(text, fallbackClub) {
     const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
     if (lines.length < 2) return [];
     const headers = lines[0].split(",").map((h) => h.trim());
@@ -2430,30 +2374,30 @@ document.addEventListener("DOMContentLoaded", () => {
       const cols = line.split(",").map((c) => c.trim());
       const row = {};
       headers.forEach((h, idx) => { row[h] = cols[idx] || ""; });
-      return normalizePlayer({
-        player_id: row.player_id,
+      return {
+        player_id: row.player_id || `csv_${i + 1}`,
         club_id: row.club_id || fallbackClub,
-        full_name: row.full_name || row.name,
-        primary_position: row.primary_position || row.position,
-        status: row.status,
-        minutes_14d: row.minutes_14d,
-        workload_index: row.workload_index,
+        full_name: row.full_name || row.name || `Joueur ${i + 1}`,
+        primary_position: row.primary_position || row.position || "MC",
+        status: row.status || "disponible",
+        minutes_14d: Number(row.minutes_14d || 0),
+        workload_index: Number(row.workload_index || 70),
         source: "local_csv_import"
-      }, i, fallbackClub);
+      };
     });
   }
 
-  window.addEventListener("DOMContentLoaded", async () => {
-    const latest = await fetchFirstJson(DATA_CANDIDATES);
-    const opp = await fetchFirstJson(OPP_CANDIDATES);
+  document.addEventListener("DOMContentLoaded", async () => {
+    latestCache = await loadFirst(LATEST_URLS);
+    oppCache = await loadFirst(OPP_URLS);
 
     const sel = document.getElementById("team-catalog-select");
-    const btnDb = document.getElementById("btn-load-opponent-db");
+    const btnOpp = document.getElementById("btn-load-opponent-db");
     const fileInp = document.getElementById("team-file-input");
 
-    const teams = (latest && Array.isArray(latest.available_teams) && latest.available_teams.length)
-      ? latest.available_teams
-      : ((opp && Array.isArray(opp.teams_catalog)) ? opp.teams_catalog : []);
+    const teams = (latestCache && Array.isArray(latestCache.available_teams))
+      ? latestCache.available_teams
+      : ((oppCache && Array.isArray(oppCache.teams_catalog)) ? oppCache.teams_catalog : []);
 
     if (sel && teams.length > 0) {
       const seen = new Set(Array.from(sel.options).map((o) => o.value));
@@ -2468,36 +2412,34 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    const baseClub = (latest && latest.club_id) || "atletico_nacional";
-    const basePlayers = ((latest && Array.isArray(latest.players)) ? latest.players : [])
-      .map((p, i) => normalizePlayer(p, i, baseClub));
-
+    const basePlayers = (latestCache && Array.isArray(latestCache.players)) ? latestCache.players : [];
     if (basePlayers.length > 0) {
-      renderFmRoster(basePlayers, `Catalogue ${baseClub}`);
+      applyPlayersToUi(basePlayers, "Catalogue actif");
     }
 
     if (sel) {
       sel.addEventListener("change", () => {
         if (sel.value === "active") {
-          renderFmRoster(basePlayers, `Catalogue ${baseClub}`);
+          applyPlayersToUi(basePlayers, "Catalogue actif");
           return;
         }
         const team = teams.find((t) => String(t.club_id || t.club_name) === sel.value);
-        const list = ((team && team.players) || []).map((p, i) => normalizePlayer(p, i, sel.value));
-        renderFmRoster(list, `Équipe ${sel.value}`);
+        if (team && Array.isArray(team.players) && team.players.length > 0) {
+          applyPlayersToUi(team.players, team.club_name || sel.value);
+        }
       });
     }
 
-    if (btnDb) {
-      btnDb.addEventListener("click", async () => {
-        const dbData = opp || await fetchFirstJson(OPP_CANDIDATES);
+    if (btnOpp) {
+      btnOpp.addEventListener("click", async () => {
+        const dbData = oppCache || await loadFirst(OPP_URLS);
         const opps = (dbData && Array.isArray(dbData.opponents)) ? dbData.opponents : [];
         const merged = [];
         opps.forEach((o) => {
           const cid = o.opponent_club_id || o.opponent_name || "adversaire";
-          (o.players || []).forEach((p, i) => merged.push(normalizePlayer({ ...p, club_id: cid, source: "sqlite_wal" }, i, cid)));
+          (o.players || []).forEach((p) => merged.push({ ...p, club_id: cid }));
         });
-        renderFmRoster(merged, `DB Adversaires (${opps.length} matchs)`);
+        applyPlayersToUi(merged, `DB Adversaires (${opps.length} clubs)`);
       });
     }
 
@@ -2507,11 +2449,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!f) return;
         const txt = await f.text();
         if (f.name.toLowerCase().endsWith(".json")) {
-          const parsed = JSON.parse(txt);
-          const arr = Array.isArray(parsed) ? parsed : (parsed.players || []);
-          renderFmRoster(arr.map((p, i) => normalizePlayer(p, i, "import_json")), `JSON ${f.name}`);
+          const obj = JSON.parse(txt);
+          const arr = Array.isArray(obj) ? obj : (obj.players || []);
+          applyPlayersToUi(arr, `JSON ${f.name}`);
         } else {
-          renderFmRoster(parseCsvRoster(txt, "import_csv"), `CSV ${f.name}`);
+          applyPlayersToUi(parseCsv(txt, "import_csv"), `CSV ${f.name}`);
         }
       });
     }
