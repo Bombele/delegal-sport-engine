@@ -2271,41 +2271,6 @@ document.addEventListener("DOMContentLoaded", () => {
   loadDefaultPayload();
 });
 
-(function delegalInitTeamDbBridge() {
-  if (typeof window === "undefined" || typeof document === "undefined") return;
-  function setStatus(msg) {
-    const el = document.getElementById("team-loader-status");
-    if (el) el.textContent = msg;
-  }
-  async function fetchJsonTry(paths) {
-    for (const u of paths) {
-      try {
-        const r = await fetch(u, { cache: "no-store" });
-        if (r.ok) return await r.json();
-      } catch (_e) {}
-    }
-    return null;
-  }
-  function parseCsvText(text) {
-    const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-    if (lines.length < 2) return [];
-    const headers = lines[0].split(",").map((h) => h.trim());
-    return lines.slice(1).map((line, i) => {
-      const cols = line.split(",").map((c) => c.trim());
-      const row = {};
-      headers.forEach((h, idx) => { row[h] = cols[idx] || ""; });
-      return {
-        player_id: row.player_id || `csv_${i + 1}`,
-        club_id: row.club_id || "imported_team",
-        full_name: row.full_name || row.name || `Joueur ${i + 1}`,
-        primary_position: row.primary_position || row.position || "MC",
-        status: row.status || "disponible",
-        minutes_14d: Number(row.minutes_14d || 0),
-        workload_index: Number(row.workload_index || 70),
-        source: "local_csv_import",
-      };
-    });
-  }
 ;(function delegalSingleFmSync() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window.__DELEGAL_FM_SYNCED__) return;
@@ -2459,4 +2424,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 })();
-});

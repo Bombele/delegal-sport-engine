@@ -1,32 +1,14 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-19T13:08:21Z",
+  "generated_at_utc": "2026-12-19T13:19:09Z",
   "db_path": "data/catalog/delegal_sport.db",
   "journal_mode": "WAL",
   "totals": {
-    "clubs": 7,
-    "players": 26,
-    "opponents_analyzed": 6
+    "clubs": 4,
+    "players": 53,
+    "opponents_analyzed": 3
   },
   "opponents": [
-    {
-      "fixture_id": "fix_adversaire_j-3",
-      "opponent_club_id": "adversaire_j-3",
-      "opponent_name": "Adversaire J-3",
-      "competition": "Liga/Coupe",
-      "source": "cache_or_seed",
-      "players_count": 0,
-      "players": []
-    },
-    {
-      "fixture_id": "fix_adversaire_j-6",
-      "opponent_club_id": "adversaire_j-6",
-      "opponent_name": "Adversaire J-6",
-      "competition": "Liga/Coupe",
-      "source": "cache_or_seed",
-      "players_count": 0,
-      "players": []
-    },
     {
       "fixture_id": "fix_america_de_cali",
       "opponent_club_id": "america_de_cali",
@@ -272,34 +254,9 @@
           "source": "seed_sqlite_wal"
         }
       ]
-    },
-    {
-      "fixture_id": "fix_prochain_match_j+3",
-      "opponent_club_id": "prochain_match_j+3",
-      "opponent_name": "Prochain Match J+3",
-      "competition": "Liga/Coupe",
-      "source": "cache_or_seed",
-      "players_count": 0,
-      "players": []
     }
   ],
   "teams_catalog": [
-    {
-      "club_id": "adversaire_j-3",
-      "club_name": "Adversaire J-3",
-      "country": "Auto",
-      "source": "cache_or_seed",
-      "players_count": 0,
-      "players": []
-    },
-    {
-      "club_id": "adversaire_j-6",
-      "club_name": "Adversaire J-6",
-      "country": "Auto",
-      "source": "cache_or_seed",
-      "players_count": 0,
-      "players": []
-    },
     {
       "club_id": "america_de_cali",
       "club_name": "América de Cali",
@@ -383,11 +340,191 @@
     },
     {
       "club_id": "atletico_nacional",
-      "club_name": "Atletico Nacional",
+      "club_name": "Atlético Nacional S.A.",
       "country": "Local",
-      "source": "manual_override",
-      "players_count": 2,
+      "source": "players_catalog_csv",
+      "players_count": 29,
       "players": [
+        {
+          "player_id": "nal_09",
+          "full_name": "Alfredo Morelos",
+          "primary_position": "AC",
+          "status": "disponible",
+          "minutes_14d": 2634.0,
+          "workload_index": 84.5,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_15",
+          "full_name": "Andrés Reyes",
+          "primary_position": "DC",
+          "status": "blesse",
+          "minutes_14d": 1052.0,
+          "workload_index": 58.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_06",
+          "full_name": "Andrés Román",
+          "primary_position": "DD",
+          "status": "disponible",
+          "minutes_14d": 3410.0,
+          "workload_index": 86.5,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_29",
+          "full_name": "Andrés Sarmiento",
+          "primary_position": "MOG",
+          "status": "disponible",
+          "minutes_14d": 2463.0,
+          "workload_index": 83.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_17",
+          "full_name": "Cristian Arango",
+          "primary_position": "AC",
+          "status": "disponible",
+          "minutes_14d": 2100.0,
+          "workload_index": 81.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_05",
+          "full_name": "Cristián Uribe",
+          "primary_position": "DD",
+          "status": "blesse",
+          "minutes_14d": 450.0,
+          "workload_index": 54.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_04",
+          "full_name": "César Haydar",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 2092.0,
+          "workload_index": 79.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_10",
+          "full_name": "Edwin Cardona",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 1899.0,
+          "workload_index": 79.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_14",
+          "full_name": "Elkin Rivero",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 980.0,
+          "workload_index": 72.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_22",
+          "full_name": "Elías Cabrera",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 1177.0,
+          "workload_index": 74.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_32",
+          "full_name": "Emilio Aristizábal",
+          "primary_position": "AC",
+          "status": "blesse",
+          "minutes_14d": 620.0,
+          "workload_index": 56.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_01",
+          "full_name": "Franco Armani",
+          "primary_position": "GB",
+          "status": "disponible",
+          "minutes_14d": 1980.0,
+          "workload_index": 72.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_99",
+          "full_name": "Ian Poveda",
+          "primary_position": "MOD",
+          "status": "disponible",
+          "minutes_14d": 1290.0,
+          "workload_index": 75.5,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_21",
+          "full_name": "Jorman Campuzano",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 2708.0,
+          "workload_index": 86.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_19",
+          "full_name": "Juan Manuel Rengifo",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 2560.0,
+          "workload_index": 82.5,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_80",
+          "full_name": "Juan Zapata",
+          "primary_position": "MDC",
+          "status": "disponible",
+          "minutes_14d": 1566.0,
+          "workload_index": 77.5,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_44",
+          "full_name": "Kevin Cataño",
+          "primary_position": "GB",
+          "status": "incertain",
+          "minutes_14d": 360.0,
+          "workload_index": 62.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_30",
+          "full_name": "Kevin Parra",
+          "primary_position": "MOD",
+          "status": "disponible",
+          "minutes_14d": 840.0,
+          "workload_index": 71.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_25",
+          "full_name": "Luis Marquínez",
+          "primary_position": "GB",
+          "status": "disponible",
+          "minutes_14d": 900.0,
+          "workload_index": 66.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_07",
+          "full_name": "Marlos Moreno",
+          "primary_position": "MOG",
+          "status": "disponible",
+          "minutes_14d": 1778.0,
+          "workload_index": 78.5,
+          "source": "local_delegal_sport_latest"
+        },
         {
           "player_id": "test_crit_01",
           "full_name": "Mateo Uribe Test",
@@ -398,6 +535,42 @@
           "source": "manual_override"
         },
         {
+          "player_id": "nal_08",
+          "full_name": "Mateus Uribe",
+          "primary_position": "MC",
+          "status": "disponible",
+          "minutes_14d": 1994.0,
+          "workload_index": 81.5,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_20",
+          "full_name": "Milton Casco",
+          "primary_position": "DG",
+          "status": "disponible",
+          "minutes_14d": 2520.0,
+          "workload_index": 82.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_13",
+          "full_name": "Nicolás Rodríguez",
+          "primary_position": "MOG",
+          "status": "disponible",
+          "minutes_14d": 1439.0,
+          "workload_index": 76.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_03",
+          "full_name": "Néider Parra",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 1729.0,
+          "workload_index": 76.5,
+          "source": "local_delegal_sport_latest"
+        },
+        {
           "player_id": "test_ok_02",
           "full_name": "Samuel Martinez Test",
           "primary_position": "MC",
@@ -405,6 +578,33 @@
           "minutes_14d": 140.0,
           "workload_index": 64.0,
           "source": "manual_override"
+        },
+        {
+          "player_id": "nal_33",
+          "full_name": "Samuel Velásquez",
+          "primary_position": "DG",
+          "status": "disponible",
+          "minutes_14d": 1642.0,
+          "workload_index": 77.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_16",
+          "full_name": "William Tesillo",
+          "primary_position": "DC",
+          "status": "disponible",
+          "minutes_14d": 3074.0,
+          "workload_index": 84.0,
+          "source": "local_delegal_sport_latest"
+        },
+        {
+          "player_id": "nal_27",
+          "full_name": "Yeicar Perlaza",
+          "primary_position": "DD",
+          "status": "disponible",
+          "minutes_14d": 1350.0,
+          "workload_index": 76.0,
+          "source": "local_delegal_sport_latest"
         }
       ]
     },
@@ -569,14 +769,6 @@
           "source": "seed_sqlite_wal"
         }
       ]
-    },
-    {
-      "club_id": "prochain_match_j+3",
-      "club_name": "Prochain Match J+3",
-      "country": "Auto",
-      "source": "cache_or_seed",
-      "players_count": 0,
-      "players": []
     }
   ]
 }
