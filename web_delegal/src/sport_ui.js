@@ -2326,6 +2326,22 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
+  function renderPlayersListContainer(container, players) {
+    const frag = document.createDocumentFragment();
+    players.slice(0, 80).forEach((p) => {
+      const card = document.createElement("div");
+      card.className = "player-row";
+      card.innerHTML =
+        `<strong>${esc(p.full_name)}</strong>`
+        + ` <span>[${esc(p.primary_position)}]</span>`
+        + ` <span>${esc(p.status)}</span>`
+        + ` <span>${esc(p.minutes_14d)} min</span>`
+        + ` <span>Charge ${esc(p.workload_index)}</span>`;
+      frag.appendChild(card);
+    });
+    container.replaceChildren(frag);
+  }
+
   function applyPlayersToUi(players, titleLabel) {
     if (!Array.isArray(players) || players.length === 0 || syncBusy) return;
     syncBusy = true;
@@ -2333,17 +2349,22 @@ document.addEventListener("DOMContentLoaded", () => {
       const kpiP = document.getElementById("kpi-players");
       if (kpiP) kpiP.textContent = String(players.length);
 
+      const listPlayers = document.getElementById("list-players");
+      if (listPlayers) {
+        renderPlayersListContainer(listPlayers, players);
+      }
+
       const firstTableBody = document.querySelector("table tbody");
       if (firstTableBody) {
         const frag = document.createDocumentFragment();
-        players.slice(0, 60).forEach((p) => {
+        players.slice(0, 80).forEach((p) => {
           const tr = document.createElement("tr");
           tr.innerHTML =
-            `<td>${esc(p.primary_position || p.position || "MC")}</td>`
-            + `<td>${esc(p.full_name || p.name || p.player_id)}</td>`
-            + `<td>${esc(p.status || "disponible")}</td>`
-            + `<td>${esc(p.minutes_14d ?? 0)}</td>`
-            + `<td>${esc(p.workload_index ?? 70)}</td>`;
+            `<td>${esc(p.primary_position)}</td>`
+            + `<td>${esc(p.full_name)}</td>`
+            + `<td>${esc(p.status)}</td>`
+            + `<td>${esc(p.minutes_14d)}</td>`
+            + `<td>${esc(p.workload_index)}</td>`;
           frag.appendChild(tr);
         });
         firstTableBody.replaceChildren(frag);
@@ -2423,7 +2444,6 @@ document.addEventListener("DOMContentLoaded", () => {
       applyPlayersToUi(basePlayers, "Catalogue actif");
     }
 
-    // Intercepte le clic preset pour éviter le repli à 3 joueurs
     if (btnPreset) {
       btnPreset.addEventListener("click", (ev) => {
         ev.stopImmediatePropagation();
