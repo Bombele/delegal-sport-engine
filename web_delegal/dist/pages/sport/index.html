@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeLegalSport Football Manager</title>
+  <style>
+    :root{--bg:#0b1120;--panel:#131c31;--card:#0f172a;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--border:#26344d}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+    header{padding:14px 18px;border-bottom:1px solid var(--border);background:#080d18;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+    header h1{margin:0;font-size:1.15rem}
+    main{max-width:1180px;margin:0 auto;padding:16px 18px 44px;display:grid;gap:14px}
+    .bar{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    select,button,input{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:0.85rem}
+    button{background:#0284c7;border-color:#0284c7;font-weight:700;cursor:pointer}
+    button.secondary{background:var(--card);border-color:var(--border)}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+    .kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+    .kpi .val{font-size:1.25rem;font-weight:700}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px}
+    .tab-btn{background:var(--panel);border:1px solid var(--border);color:#cbd5e1}
+    .tab-btn.active{background:var(--accent);color:#06101e;border-color:var(--accent)}
+    [data-tab-panel]{display:none}
+    [data-tab-panel].active{display:block}
+    .grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+    .player-row{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>DeLegalSport Football Manager</h1>
+      <div style="font-size:0.82rem;color:var(--muted)">Desk Club &amp; Scouting · Source unique</div>
+    </div>
+    <a href="../../index.html" style="color:#38bdf8;text-decoration:none;font-size:0.85rem">Accueil</a>
+  </header>
+  <main>
+    <section class="bar">
+      <div class="controls">
+        <select id="preset-scenario-select">
+          <option value="atletico_nacional">Atlético Nacional (NAL)</option>
+          <option value="millonarios">Millonarios FC</option>
+          <option value="america_de_cali">América de Cali</option>
+          <option value="independiente_medellin">Independiente Medellín</option>
+        </select>
+        <button type="button" id="btn-apply-preset">Charger</button>
+        <select id="team-catalog-select"><option value="active">Catalogue actif</option></select>
+        <button type="button" class="secondary" id="btn-load-opponent-db">Charger DB Adversaires</button>
+        <input type="file" id="team-file-input" accept=".csv,.json,application/json,text/csv" />
+      </div>
+      <span id="team-loader-status" style="font-size:0.84rem;color:#7dd3fc">Initialisation...</span>
+    </section>
+    <section class="kpis">
+      <div class="kpi"><div style="font-size:0.75rem;color:var(--muted)">Joueurs</div><div class="val" id="kpi-players">0</div></div>
+      <div class="kpi"><div style="font-size:0.75rem;color:var(--muted)">Clubs</div><div class="val" id="kpi-clubs">0</div></div>
+      <div class="kpi"><div style="font-size:0.75rem;color:var(--muted)">Lacunes</div><div class="val" id="kpi-gaps">0</div></div>
+      <div class="kpi"><div style="font-size:0.75rem;color:var(--muted)">Candidats</div><div class="val" id="kpi-candidates">0</div></div>
+    </section>
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" data-tab-btn="effectif">Effectif &amp; Charge</button>
+      <button type="button" class="tab-btn" data-tab-btn="lacunes">Lacunes &amp; Plans</button>
+      <button type="button" class="tab-btn" data-tab-btn="scouting">Scouting</button>
+      <button type="button" class="tab-btn" data-tab-btn="seances">Séances &amp; Matchs</button>
+      <button type="button" class="tab-btn" data-tab-btn="evenements">Événements</button>
+      <button type="button" class="tab-btn" data-tab-btn="conseil">Conseil &amp; Missions</button>
+    </nav>
+    <section data-tab-panel="effectif" class="active">
+      <div class="grid-cards" id="list-players"></div>
+    </section>
+    <section data-tab-panel="lacunes"><div class="grid-cards" id="list-gaps"></div></section>
+    <section data-tab-panel="scouting"><div class="grid-cards" id="list-candidates"></div></section>
+    <section data-tab-panel="seances"><div class="grid-cards" id="list-sessions"></div></section>
+    <section data-tab-panel="evenements"><div class="grid-cards" id="list-events"></div></section>
+    <section data-tab-panel="conseil"><div class="grid-cards" id="list-consulting"></div></section>
+  </main>
+  <script src="../../src/sport_ui.js"></script>
+</body>
+</html>
