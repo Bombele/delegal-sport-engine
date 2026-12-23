@@ -33,6 +33,44 @@
     };
   }
 
+
+  function renderPitchXi(players) {
+    const pitch = document.getElementById("fm-pitch-xi");
+    if (!pitch) return;
+    const rowsSpec = [
+      ["AC", "MOG", "MOC", "MOD"],
+      ["MC", "MDC"],
+      ["DG", "DC", "DD"],
+      ["GB"]
+    ];
+    const used = new Set();
+    const pick = (pos) => {
+      const idx = players.findIndex((p, i) => !used.has(i) && String(p.primary_position || "").toUpperCase() === pos);
+      if (idx !== -1) { used.add(idx); return players[idx]; }
+      const fallback = players.findIndex((_p, i) => !used.has(i));
+      if (fallback !== -1) { used.add(fallback); return players[fallback]; }
+      return null;
+    };
+    const frag = document.createDocumentFragment();
+    const line = document.createElement("div"); line.className = "fm-pitch-line"; frag.appendChild(line);
+    const half = document.createElement("div"); half.className = "fm-pitch-half"; frag.appendChild(half);
+    rowsSpec.forEach((group) => {
+      const rowEl = document.createElement("div");
+      rowEl.className = "fm-pitch-row";
+      group.forEach((pos) => {
+        const p = pick(pos);
+        if (!p) return;
+        const cond = Math.max(45, Math.min(100, Math.round(100 - (Number(p.workload_index ?? 70) - 50) * 0.6)));
+        const slot = document.createElement("div");
+        slot.className = "fm-slot";
+        slot.innerHTML = `<span class="pos">${esc(pos)}</span><span class="name">${esc(p.full_name.split(" ").slice(-1)[0])}</span><span class="cond">${cond}%</span>`;
+        rowEl.appendChild(slot);
+      });
+      frag.appendChild(rowEl);
+    });
+    pitch.replaceChildren(frag);
+  }
+
   function renderPlayers(players, label) {
     if (!Array.isArray(players) || state.busy) return;
     state.busy = true;
@@ -40,6 +78,8 @@
       const kpiP = document.getElementById("kpi-players");
       if (kpiP) kpiP.textContent = String(players.length);
 
+      const hdrClub = document.getElementById("fm-header-club");
+      if (hdrClub && players[0]) hdrClub.textContent = String(players[0].club_id || 'Atlético Nacional').replaceAll('_', ' ').toUpperCase();
       const list = document.getElementById("list-players");
       if (list) {
         const frag = document.createDocumentFragment();
@@ -50,6 +90,9 @@
           frag.appendChild(row);
         });
         list.replaceChildren(frag);
+        renderPitchXi(players);
+        const sc = document.getElementById('fm-squad-count');
+        if (sc) sc.textContent = `${players.length} joueurs`;
       }
       const st = document.getElementById("team-loader-status");
       if (st) st.textContent = `${label} · ${players.length} joueurs`;

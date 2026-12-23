@@ -229,7 +229,7 @@
   function mount(options) {
     if (!options || typeof options.onChange !== "function") return;
     onChangeCb = options.onChange;
-    const listAnchor = document.querySelector('[data-tab-panel="effectif"]');
+    const listAnchor = document.getElementById("fm-tactical-mount") || document.querySelector('[data-tab-panel="effectif"]');
     const bar = ensureToolbar(listAnchor);
     if (!bar || bound) return;
     bound = true;
