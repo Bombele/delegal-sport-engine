@@ -70,6 +70,30 @@
     });
   }
 
+
+  let lastRawPlayers = [];
+  let lastLabel = "Catalogue actif";
+  const origRender = renderPlayers;
+  renderPlayers = function renderPlayersWithSelectors(players, label) {
+    if (Array.isArray(players)) {
+      lastRawPlayers = players.slice();
+      lastLabel = label || lastLabel;
+    }
+    const selApi = window.DeLegalFmSelectors;
+    let rows = lastRawPlayers;
+    if (selApi) {
+      selApi.updateSummaryPills(lastRawPlayers);
+      rows = selApi.apply(lastRawPlayers, selApi.getState());
+      selApi.mount({
+        onChange: () => {
+          const filtered = selApi.apply(lastRawPlayers, selApi.getState());
+          origRender(filtered, `${lastLabel} (filtré)`);
+        }
+      });
+    }
+    origRender(rows, rows.length !== lastRawPlayers.length ? `${lastLabel} (filtré)` : lastLabel);
+  };
+
   document.addEventListener("DOMContentLoaded", async () => {
     bindTabs();
     state.latest = await loadJson(LATEST_URLS);
