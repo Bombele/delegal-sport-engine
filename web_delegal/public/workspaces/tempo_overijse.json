@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "workspace_id": "tempo_overijse",
+    "club_name": "Tempo Overijse",
+    "mode": "production",
+    "country": "Belgique",
+    "season": "2026-2027",
+    "schema_version": "2.0.0"
+  },
+  "thresholds": {
+    "workload_warn": 75,
+    "workload_alert": 85
+  },
+  "players": [
+    {
+      "player_id": "to_01",
+      "club_id": "tempo_overijse",
+      "full_name": "Gardien Titulaire (TO)",
+      "primary_position": "GB",
+      "status": "disponible",
+      "minutes_14d": 180,
+      "workload_index": 62
+    },
+    {
+      "player_id": "to_02",
+      "club_id": "tempo_overijse",
+      "full_name": "Défenseur Central 1 (TO)",
+      "primary_position": "DC",
+      "status": "disponible",
+      "minutes_14d": 180,
+      "workload_index": 74
+    },
+    {
+      "player_id": "to_03",
+      "club_id": "tempo_overijse",
+      "full_name": "Défenseur Central 2 (TO)",
+      "primary_position": "DC",
+      "status": "disponible",
+      "minutes_14d": 165,
+      "workload_index": 78
+    },
+    {
+      "player_id": "to_04",
+      "club_id": "tempo_overijse",
+      "full_name": "Latéral Gauche (TO)",
+      "primary_position": "DG",
+      "status": "disponible",
+      "minutes_14d": 180,
+      "workload_index": 82
+    },
+    {
+      "player_id": "to_05",
+      "club_id": "tempo_overijse",
+      "full_name": "Latéral Droit (TO)",
+      "primary_position": "DD",
+      "status": "incertain",
+      "minutes_14d": 140,
+      "workload_index": 79
+    },
+    {
+      "player_id": "to_06",
+      "club_id": "tempo_overijse",
+      "full_name": "Milieu Défensif (TO)",
+      "primary_position": "MDC",
+      "status": "disponible",
+      "minutes_14d": 180,
+      "workload_index": 86
+    },
+    {
+      "player_id": "to_07",
+      "club_id": "tempo_overijse",
+      "full_name": "Milieu Relayeur (TO)",
+      "primary_position": "MC",
+      "status": "disponible",
+      "minutes_14d": 150,
+      "workload_index": 71
+    },
+    {
+      "player_id": "to_08",
+      "club_id": "tempo_overijse",
+      "full_name": "Milieu Offensif (TO)",
+      "primary_position": "MOC",
+      "status": "disponible",
+      "minutes_14d": 135,
+      "workload_index": 68
+    },
+    {
+      "player_id": "to_09",
+      "club_id": "tempo_overijse",
+      "full_name": "Ailier Droit (TO)",
+      "primary_position": "MOD",
+      "status": "disponible",
+      "minutes_14d": 160,
+      "workload_index": 73
+    },
+    {
+      "player_id": "to_10",
+      "club_id": "tempo_overijse",
+      "full_name": "Ailier Gauche (TO)",
+      "primary_position": "MOG",
+      "status": "blesse",
+      "minutes_14d": 45,
+      "workload_index": 58
+    },
+    {
+      "player_id": "to_11",
+      "club_id": "tempo_overijse",
+      "full_name": "Avant-Centre (TO)",
+      "primary_position": "AC",
+      "status": "disponible",
+      "minutes_14d": 180,
+      "workload_index": 81
+    }
+  ],
+  "gaps": [],
+  "candidates": [],
+  "sessions": [],
+  "events": [],
+  "consulting": []
+}

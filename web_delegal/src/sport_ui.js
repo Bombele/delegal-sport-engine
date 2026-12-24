@@ -1,7 +1,8 @@
 /* web_delegal/src/sport_ui.js
- * Rôle : Orchestrateur unique DeLegalSport Football Manager.
- * Alimenté par : public/data/delegal_sport_latest.json, public/data/opponent_scouting_latest.json, DeLegalFmSelectors.
- * Alimente : #fm-pitch-xi, #list-players, #fm-squad-count, #kpi-players, #kpi-clubs, #team-loader-status.
+ * Rôle : Orchestrateur unique Multi-Workspace DeLegalSport Football Manager.
+ * Routage : ?ws=<workspace_id> charge /public/workspaces/<workspace_id>.json.
+ *           Sans ?ws=, charge le preset DÉMO (/public/data/delegal_sport_latest.json).
+ * Alimente : #fm-header-club, #fm-pitch-xi, #list-players, #fm-squad-count, #kpi-players, #kpi-clubs, #team-loader-status.
  */
 ;(function delegalFmCore() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -11,7 +12,19 @@
   const LATEST_URLS = ["../../public/data/delegal_sport_latest.json", "../public/data/delegal_sport_latest.json"];
   const OPP_URLS = ["../../public/data/opponent_scouting_latest.json", "../public/data/opponent_scouting_latest.json"];
 
-  const state = { latest: null, opp: null, busy: false, rawPlayers: [], label: "Catalogue actif" };
+  const params = new URLSearchParams(window.location.search);
+  const requestedWs = (params.get("ws") || "").replace(/[^a-zA-Z0-9_-]/g, "").toLowerCase();
+
+  const state = {
+    workspaceId: requestedWs || "demo",
+    workspaceMode: requestedWs ? "production" : "demo",
+    clubName: requestedWs ? requestedWs.replaceAll("_", " ").toUpperCase() : "MODE DÉMO",
+    latest: null,
+    opp: null,
+    busy: false,
+    rawPlayers: [],
+    label: "Initialisation"
+  };
 
   async function loadJson(urls) {
     for (const u of urls) {
@@ -29,14 +42,16 @@
     }[c]));
   }
 
-  function norm(p, i, club) {
+  function norm(p, i, club, sourceScope) {
     return {
+      player_id: p.player_id || p.id || `p_${i + 1}`,
       full_name: p.full_name || p.name || p.player_id || `Joueur ${i + 1}`,
-      club_id: p.club_id || club || "atletico_nacional",
+      club_id: p.club_id || club || state.workspaceId,
       primary_position: String(p.primary_position || p.position || "MC").toUpperCase(),
-      status: p.status || "disponible",
+      status: String(p.status || "disponible").toLowerCase(),
       minutes_14d: Number(p.minutes_14d ?? 0),
-      workload_index: Number(p.workload_index ?? 70)
+      workload_index: Number(p.workload_index ?? 70),
+      source_scope: sourceScope || state.workspaceId
     };
   }
 
@@ -45,10 +60,9 @@
   }
 
   function fitClass(p) {
-    const st = String(p.status || "").toLowerCase();
     const w = Number(p.workload_index ?? 70);
-    if (st === "blesse" || w >= 85) return "fit-alert";
-    if (st === "incertain" || w >= 75) return "fit-warn";
+    if (p.status === "blesse" || w >= 85) return "fit-alert";
+    if (p.status === "incertain" || w >= 75) return "fit-warn";
     return "fit-ok";
   }
 
@@ -103,14 +117,14 @@
       const list = document.getElementById("list-players");
       if (list) {
         const frag = document.createDocumentFragment();
-        rows.slice(0, 100).forEach((p) => {
+        rows.slice(0, 120).forEach((p) => {
           const row = document.createElement("div");
           row.className = "player-row";
           const pct = fitnessPct(p.workload_index);
           row.innerHTML =
             `<span class="pos-tag">${esc(p.primary_position)}</span>`
-            + `<div style="min-width:0"><strong>${esc(p.full_name)}</strong>`
-            + `<small>${esc(p.club_id)} · ${esc(p.status)} · ${esc(p.minutes_14d)} min · Charge ${esc(p.workload_index)}</small></div>`
+            + `<div class="player-meta"><strong>${esc(p.full_name)}</strong>`
+            + `<small>${esc(p.status)} · ${esc(p.minutes_14d)} min · Charge ${esc(p.workload_index)}</small></div>`
             + `<span class="fit-pill ${fitClass(p)}">${pct}%</span>`;
           frag.appendChild(row);
         });
@@ -124,12 +138,18 @@
       if (sc) sc.textContent = `${rows.length} joueurs`;
 
       const hdrClub = document.getElementById("fm-header-club");
-      if (hdrClub && rows[0]) {
-        hdrClub.textContent = String(rows[0].club_id || "atletico_nacional").replaceAll("_", " ").toUpperCase();
+      if (hdrClub) {
+        const badge = state.workspaceMode === "production" ? "WORKSPACE" : "DÉMO";
+        hdrClub.textContent = `${state.clubName} [${badge}]`;
       }
 
       const st = document.getElementById("team-loader-status");
       if (st) st.textContent = `${label} · ${rows.length} joueurs`;
+
+      // Source unique des feux Vert/Orange/Rouge : déléguée à fm_selectors.js
+      if (window.DeLegalFmSelectors && typeof window.DeLegalFmSelectors.updateSummaryPills === "function") {
+        window.DeLegalFmSelectors.updateSummaryPills(rows);
+      }
 
       renderPitchXi(rows);
     } finally {
@@ -145,16 +165,27 @@
     const selApi = window.DeLegalFmSelectors;
     let rows = state.rawPlayers;
     if (selApi) {
-      selApi.updateSummaryPills(state.rawPlayers);
-      rows = selApi.apply(state.rawPlayers, selApi.getState());
       selApi.mount({
         onChange: () => {
           const filtered = selApi.apply(state.rawPlayers, selApi.getState());
           renderListOnly(filtered, `${state.label} (filtré)`);
         }
       });
+      rows = selApi.apply(state.rawPlayers, selApi.getState());
     }
     renderListOnly(rows, rows.length !== state.rawPlayers.length ? `${state.label} (filtré)` : state.label);
+  }
+
+  function parseCsv(text) {
+    const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length < 2) return [];
+    const headers = lines[0].split(",").map((h) => h.trim());
+    return lines.slice(1).map((line, i) => {
+      const cols = line.split(",").map((c) => c.trim());
+      const row = {};
+      headers.forEach((h, idx) => { row[h] = cols[idx] || ""; });
+      return norm(row, i, state.workspaceId, `local_csv:${state.workspaceId}`);
+    });
   }
 
   function bindTabs() {
@@ -181,46 +212,77 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     bindTabs();
-    state.latest = await loadJson(LATEST_URLS);
-    state.opp = await loadJson(OPP_URLS);
 
-    const teams = (state.latest && Array.isArray(state.latest.available_teams)) ? state.latest.available_teams : [];
-    const kpiC = document.getElementById("kpi-clubs");
-    if (kpiC) kpiC.textContent = String(teams.length || 4);
-
-    const sel = document.getElementById("team-catalog-select");
-    if (sel && teams.length) {
-      teams.forEach((t) => {
-        const opt = document.createElement("option");
-        opt.value = t.club_id || t.club_name;
-        opt.textContent = `${t.club_name || t.club_id} (${t.players_count || (t.players || []).length})`;
-        sel.appendChild(opt);
-      });
+    if (requestedWs) {
+      const wsUrls = [
+        `../../public/workspaces/${requestedWs}.json`,
+        `../public/workspaces/${requestedWs}.json`
+      ];
+      const wsData = await loadJson(wsUrls);
+      if (wsData && Array.isArray(wsData.players)) {
+        state.workspaceMode = "production";
+        state.clubName = (wsData.meta && wsData.meta.club_name) || state.clubName;
+        const kpiC = document.getElementById("kpi-clubs");
+        if (kpiC) kpiC.textContent = "1";
+        renderPlayers(
+          wsData.players.map((p, i) => norm(p, i, requestedWs, `workspace:${requestedWs}`)),
+          `Workspace ${state.clubName}`
+        );
+      } else {
+        const st = document.getElementById("team-loader-status");
+        if (st) st.textContent = `Workspace introuvable (${requestedWs}) — repli Mode Démo`;
+      }
     }
 
-    const base = ((state.latest && state.latest.players) || []).map((p, i) => norm(p, i, "atletico_nacional"));
-    renderPlayers(base, "Catalogue actif");
+    if (state.rawPlayers.length === 0) {
+      state.latest = await loadJson(LATEST_URLS);
+      state.opp = await loadJson(OPP_URLS);
+      const teams = (state.latest && Array.isArray(state.latest.available_teams)) ? state.latest.available_teams : [];
+      const kpiC = document.getElementById("kpi-clubs");
+      if (kpiC) kpiC.textContent = String(teams.length || 4);
 
-    const btnPreset = document.getElementById("btn-apply-preset");
-    const presetSel = document.getElementById("preset-scenario-select");
-    if (btnPreset) {
-      btnPreset.addEventListener("click", (ev) => {
-        ev.stopImmediatePropagation();
-        const key = (presetSel && presetSel.value) || "atletico_nacional";
-        const found = teams.find((t) => (t.club_id || t.club_name) === key);
-        const rows = (found && Array.isArray(found.players) && found.players.length)
-          ? found.players.map((p, i) => norm(p, i, key))
-          : base;
-        renderPlayers(rows, `Club ${key}`);
-      }, true);
-    }
+      const sel = document.getElementById("team-catalog-select");
+      if (sel && teams.length) {
+        teams.forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t.club_id || t.club_name;
+          opt.textContent = `${t.club_name || t.club_id} (${t.players_count || (t.players || []).length})`;
+          sel.appendChild(opt);
+        });
+      }
 
-    if (sel) {
-      sel.addEventListener("change", () => {
-        if (sel.value === "active") return renderPlayers(base, "Catalogue actif");
-        const found = teams.find((t) => (t.club_id || t.club_name) === sel.value);
-        renderPlayers(((found && found.players) || base).map((p, i) => norm(p, i, sel.value)), `Club ${sel.value}`);
-      });
+      const base = ((state.latest && state.latest.players) || []).map((p, i) => norm(p, i, "atletico_nacional", "demo"));
+      state.clubName = "Atletico Nacional";
+      state.workspaceMode = "demo";
+      renderPlayers(base, "Mode Démo");
+
+      const btnPreset = document.getElementById("btn-apply-preset");
+      const presetSel = document.getElementById("preset-scenario-select");
+      if (btnPreset) {
+        btnPreset.addEventListener("click", (ev) => {
+          ev.stopImmediatePropagation();
+          const key = (presetSel && presetSel.value) || "atletico_nacional";
+          if (key === "tempo_overijse") {
+            window.location.search = "?ws=tempo_overijse";
+            return;
+          }
+          const found = teams.find((t) => (t.club_id || t.club_name) === key);
+          const rows = (found && Array.isArray(found.players) && found.players.length)
+            ? found.players.map((p, i) => norm(p, i, key, "demo"))
+            : base;
+          state.clubName = key.replaceAll("_", " ");
+          renderPlayers(rows, `Démo ${state.clubName}`);
+        }, true);
+      }
+
+      if (sel) {
+        sel.addEventListener("change", () => {
+          if (sel.value === "active") return renderPlayers(base, "Mode Démo");
+          const found = teams.find((t) => (t.club_id || t.club_name) === sel.value);
+          state.clubName = sel.value.replaceAll("_", " ");
+          renderPlayers(((found && found.players) || base).map((p, i) => norm(p, i, sel.value, "demo")), `Démo ${state.clubName}`);
+        });
+      }
     }
 
     const btnOpp = document.getElementById("btn-load-opponent-db");
@@ -231,9 +293,29 @@
         const merged = [];
         opps.forEach((o) => {
           const cid = o.opponent_club_id || o.opponent_name || "adversaire";
-          (o.players || []).forEach((p, i) => merged.push(norm({ ...p, club_id: cid }, i, cid)));
+          (o.players || []).forEach((p, i) => merged.push(norm({ ...p, club_id: cid }, i, cid, `opponent_db:${state.workspaceId}`)));
         });
-        renderPlayers(merged, `DB Adversaires (${opps.length} clubs)`);
+        if (merged.length > 0) renderPlayers(merged, `DB Adversaires (${opps.length} clubs)`);
+      });
+    }
+
+    const fileInp = document.getElementById("team-file-input");
+    if (fileInp) {
+      fileInp.addEventListener("change", async (ev) => {
+        const f = ev.target && ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const txt = await f.text();
+        if (f.name.toLowerCase().endsWith(".json")) {
+          const obj = JSON.parse(txt);
+          const arr = Array.isArray(obj) ? obj : (obj.players || []);
+          const importName = (obj.meta && obj.meta.club_name) || f.name.replace(/\.json$/i, "");
+          renderPlayers(
+            arr.map((p, i) => norm(p, i, state.workspaceId, `local_json:${state.workspaceId}`)),
+            `Import JSON (${importName} → ${state.workspaceId})`
+          );
+        } else {
+          renderPlayers(parseCsv(txt), `Import CSV (${f.name} → ${state.workspaceId})`);
+        }
       });
     }
   });
