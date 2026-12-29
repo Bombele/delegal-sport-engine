@@ -15,6 +15,46 @@
   const params = new URLSearchParams(window.location.search);
   const requestedWs = (params.get("ws") || "").replace(/[^a-zA-Z0-9_-]/g, "").toLowerCase();
 
+
+  const FORMATIONS = {
+    "4-4-2": [
+      ["AC", "AC"],
+      ["MG", "MC", "MC", "MD"],
+      ["DG", "DC", "DC", "DD"],
+      ["GB"]
+    ],
+    "4-3-3": [
+      ["AG", "AC", "AD"],
+      ["MC", "MDC", "MC"],
+      ["DG", "DC", "DC", "DD"],
+      ["GB"]
+    ],
+    "4-2-3-1": [
+      ["AC"],
+      ["MOG", "MOC", "MOD"],
+      ["MDC", "MDC"],
+      ["DG", "DC", "DC", "DD"],
+      ["GB"]
+    ],
+    "4-1-2-2-1": [
+      ["AC"],
+      ["MOG", "MOD"],
+      ["MC", "MC"],
+      ["MDC"],
+      ["DG", "DC", "DC", "DD"],
+      ["GB"]
+    ],
+    "3-5-2": [
+      ["AC", "AC"],
+      ["LG", "MC", "MOC", "MC", "LD"],
+      ["DC", "DC", "DC"],
+      ["GB"]
+    ]
+  };
+  let activeFormation = "4-4-2";
+  let lineupSlots = [];
+  let selectedSlotIdx = -1;
+
   const state = {
     workspaceId: requestedWs || "demo",
     workspaceMode: requestedWs ? "production" : "demo",
@@ -68,42 +108,125 @@
     return "fit-ok";
   }
 
+  function ensureFormationSelect() {
+    const pitch = document.getElementById("fm-pitch-xi");
+    if (!pitch || !pitch.parentElement || document.getElementById("fm-tactic-bar")) return;
+    const bar = document.createElement("div");
+    bar.id = "fm-tactic-bar";
+    bar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:.78rem;color:#cbd5e1";
+    const lbl = document.createElement("span");
+    lbl.textContent = "Stratégie (clic 2 cases pour permuter)";
+    const sel = document.createElement("select");
+    sel.id = "fm-tactic-select";
+    sel.style.cssText = "background:#070d19;color:#f8fafc;border:1px solid #2b456e;border-radius:6px;padding:4px 8px";
+    Object.keys(FORMATIONS).forEach((code) => {
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = code;
+      if (code === activeFormation) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener("change", () => {
+      activeFormation = FORMATIONS[sel.value] ? sel.value : "4-4-2";
+      selectedSlotIdx = -1;
+      buildLineupSlots(state.rawPlayers);
+      renderPitchXi(state.rawPlayers);
+    });
+    bar.append(lbl, sel);
+    pitch.parentElement.insertBefore(bar, pitch);
+  }
+
+  function buildLineupSlots(players) {
+    const rows = FORMATIONS[activeFormation] || FORMATIONS["4-4-2"];
+    const pool = Array.isArray(players) ? players.slice() : [];
+    const used = new Set();
+    const slots = [];
+    rows.forEach((group) => {
+      group.forEach((targetPos) => {
+        let idx = pool.findIndex((p, i) => !used.has(i) && p.primary_position === targetPos);
+        if (idx === -1) idx = pool.findIndex((_p, i) => !used.has(i));
+        const player = idx !== -1 ? (used.add(idx), pool[idx]) : null;
+        slots.push({ slotPos: targetPos, player });
+      });
+    });
+    lineupSlots = slots.slice(0, 11);
+  }
+
+  function swapSlots(idxA, idxB) {
+    if (idxA === idxB || !lineupSlots[idxA] || !lineupSlots[idxB]) return;
+    const playerA = lineupSlots[idxA].player;
+    const playerB = lineupSlots[idxB].player;
+    lineupSlots[idxA].player = playerB;
+    lineupSlots[idxB].player = playerA;
+    // Le poste affiché suit la case cible où arrive le joueur
+    if (lineupSlots[idxA].player) lineupSlots[idxA].player.active_position = lineupSlots[idxA].slotPos;
+    if (lineupSlots[idxB].player) lineupSlots[idxB].player.active_position = lineupSlots[idxB].slotPos;
+  }
+
   function renderPitchXi(players) {
     const pitch = document.getElementById("fm-pitch-xi");
     if (!pitch || !Array.isArray(players)) return;
+    ensureFormationSelect();
+    if (!lineupSlots.length) buildLineupSlots(players);
 
-    const rowsSpec = [
-      ["GB"],
-      ["DG", "DC", "DD"],
-      ["MC", "MDC"],
-      ["AC", "MOG", "MOC", "MOD"]
-    ];
-    const used = new Set();
-    const pick = (pos) => {
-      let idx = players.findIndex((p, i) => !used.has(i) && p.primary_position === pos);
-      if (idx === -1) idx = players.findIndex((_p, i) => !used.has(i));
-      if (idx === -1) return null;
-      used.add(idx);
-      return players[idx];
-    };
-
+    const rowsSpec = FORMATIONS[activeFormation] || FORMATIONS["4-4-2"];
     const frag = document.createDocumentFragment();
     const line = document.createElement("div"); line.className = "fm-pitch-line"; frag.appendChild(line);
     const half = document.createElement("div"); half.className = "fm-pitch-half"; frag.appendChild(half);
 
+    let cursor = 0;
     rowsSpec.forEach((group) => {
       const rowEl = document.createElement("div");
       rowEl.className = "fm-pitch-row";
-      group.forEach((pos) => {
-        const p = pick(pos);
-        if (!p) return;
-        const shortName = p.full_name.split(" ").filter(Boolean).slice(-1)[0] || p.full_name;
-        const slot = document.createElement("div");
+      group.forEach((targetPos) => {
+        const slotIdx = cursor++;
+        const entry = lineupSlots[slotIdx] || { slotPos: targetPos, player: null };
+        entry.slotPos = targetPos;
+        const p = entry.player;
+        const shortName = p ? (p.full_name.split(" ").filter(Boolean).slice(-1)[0] || p.full_name) : "Libre";
+        const pct = p ? fitnessPct(p.workload_index) : 0;
+        const slot = document.createElement("button");
+        slot.type = "button";
         slot.className = "fm-slot";
+        slot.dataset.slotIdx = String(slotIdx);
+        slot.draggable = true;
+        if (slotIdx === selectedSlotIdx) {
+          slot.style.outline = "2px solid #38bdf8";
+        }
         slot.innerHTML =
-          `<span class="pos">${esc(pos)}</span>`
+          `<span class="pos">${esc(targetPos)}</span>`
           + `<span class="name">${esc(shortName)}</span>`
-          + `<span class="cond">${fitnessPct(p.workload_index)}%</span>`;
+          + `<span class="cond">${p ? pct + "%" : "--"}</span>`;
+
+        slot.addEventListener("click", () => {
+          if (selectedSlotIdx === -1) {
+            selectedSlotIdx = slotIdx;
+            renderPitchXi(state.rawPlayers);
+            return;
+          }
+          swapSlots(selectedSlotIdx, slotIdx);
+          const st = document.getElementById("team-loader-status");
+          if (st) st.textContent = `${activeFormation} · Permutation -> ${targetPos}`;
+          selectedSlotIdx = -1;
+          renderPitchXi(state.rawPlayers);
+        });
+
+        slot.addEventListener("dragstart", (e) => {
+          e.dataTransfer && e.dataTransfer.setData("text/plain", String(slotIdx));
+        });
+        slot.addEventListener("dragover", (e) => e.preventDefault());
+        slot.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const fromIdx = Number(e.dataTransfer && e.dataTransfer.getData("text/plain"));
+          if (!Number.isNaN(fromIdx)) {
+            swapSlots(fromIdx, slotIdx);
+            selectedSlotIdx = -1;
+            const st = document.getElementById("team-loader-status");
+            if (st) st.textContent = `${activeFormation} · Déplacé en ${targetPos}`;
+            renderPitchXi(state.rawPlayers);
+          }
+        });
+
         rowEl.appendChild(slot);
       });
       frag.appendChild(rowEl);
