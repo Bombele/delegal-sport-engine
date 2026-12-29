@@ -89,7 +89,7 @@
     bar.id = "fm-connector-bar";
     bar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;padding-top:6px;border-top:1px solid #1e3252;";
     bar.innerHTML = [
-      '<input type="search" id="fm-ext-team-input" placeholder="Charger n'importe quelle équipe (ex: Ajax, Anderlecht, PSG...)" style="flex:1 1 220px;background:#070d19;color:#f8fafc;border:1px solid #2b456e;border-radius:7px;padding:6px 9px;font-size:.8rem" />',
+      '<input type="search" id="fm-ext-team-input" placeholder="Charger n\'importe quelle équipe (ex: Ajax, Anderlecht, PSG...)" style="flex:1 1 220px;background:#070d19;color:#f8fafc;border:1px solid #2b456e;border-radius:7px;padding:6px 9px;font-size:.8rem" />',
       '<button type="button" id="fm-ext-team-btn" style="background:#0f766e;border:1px solid #2dd4bf;color:#fff;border-radius:7px;padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer">Charger DB Sportive</button>',
       '<span id="fm-connector-status" style="font-size:.76rem;color:#94a3b8">Connecteur prêt</span>'
     ].join("");
