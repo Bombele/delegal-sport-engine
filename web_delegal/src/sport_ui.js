@@ -23,6 +23,8 @@
     opp: null,
     busy: false,
     rawPlayers: [],
+    workspacePlayers: [],
+    workspaceLabel: "",
     label: "Initialisation"
   };
 
@@ -71,10 +73,10 @@
     if (!pitch || !Array.isArray(players)) return;
 
     const rowsSpec = [
-      ["AC", "MOG", "MOC", "MOD"],
-      ["MC", "MDC"],
+      ["GB"],
       ["DG", "DC", "DD"],
-      ["GB"]
+      ["MC", "MDC"],
+      ["AC", "MOG", "MOC", "MOD"]
     ];
     const used = new Set();
     const pick = (pos) => {
@@ -161,6 +163,10 @@
     if (!Array.isArray(players)) return;
     state.rawPlayers = players.slice();
     state.label = label || state.label;
+    if (!state.workspacePlayers.length && String(label || "").indexOf("[DB ->") === -1) {
+      state.workspacePlayers = state.rawPlayers.slice();
+      state.workspaceLabel = state.label;
+    }
 
     const selApi = window.DeLegalFmSelectors;
     let rows = state.rawPlayers;
@@ -218,6 +224,11 @@
         getWorkspaceId: () => state.workspaceId,
         onLoadSquad: (rows, label) => {
           renderPlayers(rows, label);
+        },
+        onResetWorkspace: () => {
+          if (state.workspacePlayers.length) {
+            renderPlayers(state.workspacePlayers, state.workspaceLabel || `Workspace ${state.clubName}`);
+          }
         }
       });
     }
