@@ -1,8 +1,7 @@
 /* web_delegal/src/fm_connectors.js
- * Rôle : Connecteur externe borné (recherche d'équipe -> normalisation contrat DeLegalSport).
- * Alimenté par : sport_ui.js (workspace actif + callback de réinjection).
- * Alimente : #fm-connector-status et callback onLoadSquad(players, label).
- * Contrainte : timeout strict (AbortController), zéro mutation directe de #list-players.
+ * Role : Connecteur externe borne (recherche d equipe -> normalisation contrat DeLegalSport).
+ * Alimente par : sport_ui.js (workspace actif + callbacks onLoadSquad / onResetWorkspace).
+ * Alimente : #fm-connector-bar, #fm-connector-status et callbacks (zero mutation directe de #list-players).
  */
 ;(function initDeLegalFmConnectors() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -21,7 +20,7 @@
     if (p.includes("ATTACKING MID") || p === "CAM" || p === "MOC") return "MOC";
     if (p.includes("LEFT WING") || p === "LW" || p === "MOG") return "MOG";
     if (p.includes("RIGHT WING") || p === "RW" || p === "MOD") return "MOD";
-    if (p.includes("STRIKER") || p.includes("FORWARD") || p === "ST" || p === "CF" || p === "AC") return "AC";
+    if (p.includes("STRIKER") || p === "FORWARD" || p === "ST" || p === "CF" || p === "AC") return "AC";
     return "MC";
   }
 
@@ -39,9 +38,16 @@
 
   async function searchTheSportsDbSquad(teamQuery, workspaceId) {
     const q = String(teamQuery || "").trim();
-    if (!q) throw new Error("Nom d'équipe requis");
+    if (!q) throw new Error("Nom d equipe requis");
     const cacheKey = q.toLowerCase();
-    if (cache.has(cacheKey)) return cache.get(cacheKey);
+    const cached = cache.get(cacheKey);
+    if (cached) {
+      return {
+        teamName: cached.teamName,
+        teamId: cached.teamId,
+        players: cached.players.map((p) => ({ ...p, club_id: workspaceId || "external" }))
+      };
+    }
 
     const searchUrl = `https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${encodeURIComponent(q)}`;
     const teamData = await fetchJsonWithTimeout(searchUrl);
@@ -50,7 +56,7 @@
       : null;
 
     if (!team || !team.idTeam) {
-      throw new Error(`Équipe introuvable : ${q}`);
+      throw new Error(`Equipe introuvable : ${q}`);
     }
 
     const playersUrl = `https://www.thesportsdb.com/api/v1/json/3/lookup_all_players.php?id=${encodeURIComponent(team.idTeam)}`;
@@ -88,40 +94,62 @@
     const bar = document.createElement("div");
     bar.id = "fm-connector-bar";
     bar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;padding-top:6px;border-top:1px solid #1e3252;";
-    bar.innerHTML = [
-      '<input type="search" id="fm-ext-team-input" placeholder="Charger n\'importe quelle équipe (ex: Ajax, Anderlecht, PSG...)" style="flex:1 1 220px;background:#070d19;color:#f8fafc;border:1px solid #2b456e;border-radius:7px;padding:6px 9px;font-size:.8rem" />',
-      '<button type="button" id="fm-ext-team-btn" style="background:#0f766e;border:1px solid #2dd4bf;color:#fff;border-radius:7px;padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer">Charger DB Sportive</button>',
-      '<span id="fm-connector-status" style="font-size:.76rem;color:#94a3b8">Connecteur prêt</span>'
-    ].join("");
+
+    const inp = document.createElement("input");
+    inp.type = "search";
+    inp.id = "fm-ext-team-input";
+    inp.placeholder = "Equipe externe (ex: Ajax, Anderlecht, PSG...)";
+    inp.style.cssText = "flex:1 1 200px;background:#070d19;color:#f8fafc;border:1px solid #2b456e;border-radius:7px;padding:6px 9px;font-size:.8rem";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "fm-ext-team-btn";
+    btn.textContent = "Charger DB Sportive";
+    btn.style.cssText = "background:#0f766e;border:1px solid #2dd4bf;color:#fff;border-radius:7px;padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer";
+
+    const btnReset = document.createElement("button");
+    btnReset.type = "button";
+    btnReset.id = "fm-ext-reset-btn";
+    btnReset.textContent = "Retour Workspace";
+    btnReset.style.cssText = "background:#1e293b;border:1px solid #475569;color:#e2e8f0;border-radius:7px;padding:6px 10px;font-size:.78rem;cursor:pointer";
+
+    const statusEl = document.createElement("span");
+    statusEl.id = "fm-connector-status";
+    statusEl.textContent = "Connecteur pret";
+    statusEl.style.cssText = "font-size:.76rem;color:#94a3b8";
+
+    bar.append(inp, btn, btnReset, statusEl);
     anchor.appendChild(bar);
 
-    const inp = document.getElementById("fm-ext-team-input");
-    const btn = document.getElementById("fm-ext-team-btn");
-    const statusEl = document.getElementById("fm-connector-status");
-
     const run = async () => {
-      const q = inp ? inp.value.trim() : "";
+      const q = inp.value.trim();
       if (!q) return;
-      if (btn) btn.disabled = true;
-      if (statusEl) statusEl.textContent = `Recherche ${q}...`;
+      btn.disabled = true;
+      statusEl.textContent = `Recherche ${q}...`;
       try {
         const wsId = typeof options.getWorkspaceId === "function" ? options.getWorkspaceId() : "workspace";
         const res = await searchTheSportsDbSquad(q, wsId);
         if (!res.players.length) {
-          if (statusEl) statusEl.textContent = `Aucun joueur retourné pour ${res.teamName}`;
+          statusEl.textContent = `Aucun joueur retourne pour ${res.teamName}`;
           return;
         }
         options.onLoadSquad(res.players, `${res.teamName} [DB -> ${wsId}]`);
-        if (statusEl) statusEl.textContent = `${res.teamName} chargé (${res.players.length} joueurs, isolé en session)`;
+        statusEl.textContent = `${res.teamName} charge (${res.players.length} joueurs, isole en session)`;
       } catch (err) {
-        if (statusEl) statusEl.textContent = `Erreur connecteur : ${err && err.message ? err.message : "timeout/CORS"}`;
+        statusEl.textContent = `Erreur connecteur : ${err && err.message ? err.message : "timeout/CORS"}`;
       } finally {
-        if (btn) btn.disabled = false;
+        btn.disabled = false;
       }
     };
 
-    if (btn) btn.addEventListener("click", run);
-    if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+    btn.addEventListener("click", run);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+    btnReset.addEventListener("click", () => {
+      if (typeof options.onResetWorkspace === "function") {
+        options.onResetWorkspace();
+        statusEl.textContent = "Effectif workspace restaure";
+      }
+    });
   }
 
   window.DeLegalFmConnectors = { mount, searchTheSportsDbSquad };
