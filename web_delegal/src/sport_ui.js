@@ -213,6 +213,16 @@
   document.addEventListener("DOMContentLoaded", async () => {
     bindTabs();
 
+    if (window.DeLegalFmConnectors && typeof window.DeLegalFmConnectors.mount === "function") {
+      window.DeLegalFmConnectors.mount({
+        getWorkspaceId: () => state.workspaceId,
+        onLoadSquad: (rows, label) => {
+          renderPlayers(rows, label);
+        }
+      });
+    }
+
+
     if (requestedWs) {
       const wsUrls = [
         `../../public/workspaces/${requestedWs}.json`,
