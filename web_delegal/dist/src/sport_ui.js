@@ -16,6 +16,14 @@
   const requestedWs = (params.get("ws") || "").replace(/[^a-zA-Z0-9_-]/g, "").toLowerCase();
 
 
+
+  const ALL_POSITIONS = [
+    "GB", "DG", "DC", "DD", "LG", "LD",
+    "MDC", "MG", "MC", "MD",
+    "MOG", "MOC", "MOD", "AG", "AC", "AD"
+  ];
+  let slotPosMenuIdx = -1;
+
   const FORMATIONS = {
     "4-4-2": [
       ["AC", "AC"],
@@ -152,15 +160,33 @@
     lineupSlots = slots.slice(0, 11);
   }
 
-  function swapSlots(idxA, idxB) {
+  function moveOrSwapSlots(idxA, idxB) {
     if (idxA === idxB || !lineupSlots[idxA] || !lineupSlots[idxB]) return;
-    const playerA = lineupSlots[idxA].player;
-    const playerB = lineupSlots[idxB].player;
-    lineupSlots[idxA].player = playerB;
-    lineupSlots[idxB].player = playerA;
-    // Le poste affiché suit la case cible où arrive le joueur
-    if (lineupSlots[idxA].player) lineupSlots[idxA].player.active_position = lineupSlots[idxA].slotPos;
-    if (lineupSlots[idxB].player) lineupSlots[idxB].player.active_position = lineupSlots[idxB].slotPos;
+    const slotA = lineupSlots[idxA];
+    const slotB = lineupSlots[idxB];
+    const playerA = slotA.player;
+    const playerB = slotB.player;
+
+    if (!playerB) {
+      // Déplacement vers une case libre : libère l'origine, affecte la cible avec son poste
+      slotB.player = playerA;
+      slotA.player = null;
+      if (slotB.player) slotB.player.active_position = slotB.slotPos;
+      return;
+    }
+
+    slotA.player = playerB;
+    slotB.player = playerA;
+    if (slotA.player) slotA.player.active_position = slotA.slotPos;
+    if (slotB.player) slotB.player.active_position = slotB.slotPos;
+  }
+
+  function setSlotPosition(slotIdx, nextPos) {
+    if (!lineupSlots[slotIdx] || !ALL_POSITIONS.includes(nextPos)) return;
+    lineupSlots[slotIdx].slotPos = nextPos;
+    if (lineupSlots[slotIdx].player) {
+      lineupSlots[slotIdx].player.active_position = nextPos;
+    }
   }
 
   function renderPitchXi(players) {
@@ -204,9 +230,9 @@
             renderPitchXi(state.rawPlayers);
             return;
           }
-          swapSlots(selectedSlotIdx, slotIdx);
+          moveOrSwapSlots(selectedSlotIdx, slotIdx);
           const st = document.getElementById("team-loader-status");
-          if (st) st.textContent = `${activeFormation} · Permutation -> ${targetPos}`;
+          if (st) st.textContent = `${activeFormation} · Affectation -> ${targetPos}`;
           selectedSlotIdx = -1;
           renderPitchXi(state.rawPlayers);
         });
@@ -219,7 +245,7 @@
           e.preventDefault();
           const fromIdx = Number(e.dataTransfer && e.dataTransfer.getData("text/plain"));
           if (!Number.isNaN(fromIdx)) {
-            swapSlots(fromIdx, slotIdx);
+            moveOrSwapSlots(fromIdx, slotIdx);
             selectedSlotIdx = -1;
             const st = document.getElementById("team-loader-status");
             if (st) st.textContent = `${activeFormation} · Déplacé en ${targetPos}`;
@@ -232,6 +258,36 @@
       frag.appendChild(rowEl);
     });
 
+    let posBar = document.getElementById("fm-slot-pos-bar");
+    if (!posBar && pitch.parentElement) {
+      posBar = document.createElement("div");
+      posBar.id = "fm-slot-pos-bar";
+      posBar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:.76rem;color:#cbd5e1";
+      const lbl = document.createElement("span");
+      lbl.textContent = "Poste de la case active :";
+      const sel = document.createElement("select");
+      sel.id = "fm-slot-pos-select";
+      sel.style.cssText = "background:#070d19;color:#f8fafc;border:1px solid #2b456e;border-radius:6px;padding:4px 8px";
+      ALL_POSITIONS.forEach((code) => {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = code;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => {
+        const idx = selectedSlotIdx >= 0 ? selectedSlotIdx : 0;
+        setSlotPosition(idx, sel.value);
+        const st = document.getElementById("team-loader-status");
+        if (st) st.textContent = `${activeFormation} · Case #${idx + 1} -> ${sel.value}`;
+        renderPitchXi(state.rawPlayers);
+      });
+      posBar.append(lbl, sel);
+      pitch.parentElement.appendChild(posBar);
+    }
+    const selPos = document.getElementById("fm-slot-pos-select");
+    if (selPos && lineupSlots[selectedSlotIdx >= 0 ? selectedSlotIdx : 0]) {
+      selPos.value = lineupSlots[selectedSlotIdx >= 0 ? selectedSlotIdx : 0].slotPos;
+    }
     pitch.replaceChildren(frag);
   }
 
