@@ -221,8 +221,7 @@
         }
         slot.innerHTML =
           `<span class="pos">${esc(targetPos)}</span>`
-          + `<span class="name">${esc(shortName)}</span>`
-          + `<span class="cond">${p ? pct + "%" : "--"}</span>`;
+          + `<span class="name">${esc(shortName)}</span>`;
 
         slot.addEventListener("click", () => {
           if (selectedSlotIdx === -1) {
@@ -320,7 +319,7 @@
             `<span class="pos-tag">${esc(p.primary_position)}</span>`
             + `<div class="player-meta"><strong>${esc(p.full_name)}</strong>`
             + `<small>${esc(p.status)} · ${esc(p.minutes_14d)} min · Charge ${esc(p.workload_index)}</small></div>`
-            + `<span class="fit-pill ${fitClass(p)}">${pct}%</span>`;
+            + ``;
           frag.appendChild(row);
         });
         list.replaceChildren(frag);
