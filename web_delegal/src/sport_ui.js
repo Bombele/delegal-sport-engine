@@ -281,7 +281,21 @@
         if (st) st.textContent = `${activeFormation} · Case #${idx + 1} -> ${sel.value}`;
         renderPitchXi(state.rawPlayers);
       });
-      posBar.append(lbl, sel);
+      const btnClear = document.createElement("button");
+      btnClear.type = "button";
+      btnClear.id = "fm-slot-clear-btn";
+      btnClear.textContent = "Libérer case";
+      btnClear.style.cssText = "background:#1e293b;border:1px solid #475569;color:#e2e8f0;border-radius:6px;padding:4px 8px;cursor:pointer";
+      btnClear.addEventListener("click", () => {
+        const idx = selectedSlotIdx >= 0 ? selectedSlotIdx : 0;
+        if (lineupSlots[idx]) {
+          lineupSlots[idx].player = null;
+          const st = document.getElementById("team-loader-status");
+          if (st) st.textContent = `${activeFormation} · Case ${lineupSlots[idx].slotPos} libérée`;
+          renderPitchXi(state.rawPlayers);
+        }
+      });
+      posBar.append(lbl, sel, btnClear);
       pitch.parentElement.appendChild(posBar);
     }
     const selPos = document.getElementById("fm-slot-pos-select");
